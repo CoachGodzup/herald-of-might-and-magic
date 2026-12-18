@@ -26,13 +26,19 @@ test('la plancia ha tutte le rocce e i terreni che usa, e nient\'altro', () => {
 });
 
 test('immagini e icone dell\'interfaccia esistono tutte, e nessuna avanza', () => {
-  const text = ['ui.css', 'plancia.html', 'creazione-scudo.html'].map(f => read('mock/' + f)).join('\n');
+  const text = ['ui.css', 'plancia.html', 'creazione-scudo.html', 'capo.js'].map(f => read('mock/' + f)).join('\n');
   const used = new Set([...text.matchAll(/assets\/kenney\/ui\/([\w-]+\.\w+)/g)].map(m => m[1]));
   assert.deepEqual([...used].sort(), readdirSync(at('assets/kenney/ui')).filter(f => f !== 'License.txt').sort());
   const icons = Object.keys(JSON.parse(read('mock/icone.js').match(/^window\.ICONE = (.*);$/m)[1]));
   const asked = [...text.matchAll(/data-ico="(\w+)"|icona\('(\w+)'\)/g)].map(m => m[1] || m[2]);
   assert.ok(asked.length > 12); for (const n of asked) assert.ok(icons.includes(n), n);
   for (const n of icons) assert.ok(new RegExp(`["']${n}["']`).test(text), n + ' non è usata');
+});
+
+test('ogni capo con un\'insegna ha la sua immagine, citata nei crediti', () => {
+  const used = [...read('mock/plancia.html').matchAll(/^ {4}\w+: +\{ name:'Capo.*img:'(\w+)'/gm)].map(m => m[1] + '.png').sort(), credits = read('CREDITS.md');
+  assert.equal(used.length, 5); assert.deepEqual(readdirSync(at('assets/insegne')).sort(), used);
+  for (const f of used) assert.ok(credits.includes('`' + f + '`'), f);
 });
 
 test('ogni pacchetto Kenney ha licenza e voce nei crediti', () => {

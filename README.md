@@ -2,7 +2,7 @@
 
 > Titolo di lavoro — tattico a turni su griglia esagonale isometrica, schermaglia 1v1 nel browser (desktop), senza installazione.
 
-Disegni uno **scudo araldico** e quello che disegni scende in campo: ogni **figura** è una truppa, il suo **colore** dà un piccolo vantaggio e un piccolo svantaggio, lo **sfondo** è la magia. Vince chi **abbatte la torre** dell'altra casata.
+Disegni uno **scudo araldico** e quello che disegni scende in campo: ogni **figura** è una truppa, il suo **colore** dà un piccolo vantaggio e un piccolo svantaggio, lo **sfondo** è la magia, e il **capo** (la fascia in cima, facoltativa) aiuta tutto l'esercito in cambio del 20% della salute. Vince chi **abbatte la torre** dell'altra casata.
 
 **Stato attuale: bozza 0.6**, due pagine giocabili senza dipendenze, collegate tra loro.
 
@@ -12,7 +12,7 @@ Si aprono direttamente nel browser (doppio clic sul file):
 
 | File | Cosa fa |
 |---|---|
-| [`mock/creazione-scudo.html`](mock/creazione-scudo.html) | **Editor dello scudo**: si clicca un campo e si scelgono figura, colore e sfondo. Tre forme: 3 truppe uguali, 2 + 2, oppure 4 diverse. |
+| [`mock/creazione-scudo.html`](mock/creazione-scudo.html) | **Editor dello scudo**: si clicca un campo e si scelgono figura, colore e sfondo. Tre forme: 3 truppe uguali, 2 + 2, oppure 4 diverse. Ogni scudo a caso ha un **seme**: riscriverlo lo rigenera uguale. |
 | [`mock/plancia.html`](mock/plancia.html) | **Battaglia** contro l'IA: truppe numerate, una torre per squadra, magie con una riserva di mana. Avversario e mappa generati da un seed riutilizzabile (`#seed=...`). |
 
 **Sono collegati**: nell'editor il pulsante **Gioca** salva lo stemma e apre la plancia con la compagnia appena creata; dalla plancia **Modifica scudo** (nel menu e a fine partita) riporta all'editor con lo stemma e la compagnia correnti. Lo stesso collegamento funziona anche via `localStorage` (ultimo stemma salvato).
@@ -29,6 +29,8 @@ DESIGN.md                        # documento di design (bozza 0.6)
 CREDITS.md                       # crediti e licenze degli asset
 mock/creazione-scudo.html        # mock standalone dell'editor dello stemma
 mock/plancia.html                # mock standalone della plancia di gioco
+mock/capo.js                     # la fascia in cima allo scudo, disegnata per entrambe le pagine
+assets/insegne/                  # insegne dei capi, da stemmi di Wikimedia Commons (tools/build-insegne.py)
 mock/ui.css, mock/icone.js       # aspetto condiviso dalle due pagine: finestre, pulsanti, icone
 assets/sodacan/                  # SVG sorgente Sodacan + manifest (autori, licenze)
 assets/tokens/                   # 119 token PNG (17 creature × 6 tinte + al naturale)
@@ -58,10 +60,10 @@ Servono **Node 22+** e **Chrome** (altro percorso: `CHROME_PATH=...`), nessuna d
 |---|---|
 | `tests/editor.test.mjs` | scelte nel popup, vantaggi dei colori, tutorial, regole dello scudo, scudi salvati in passato, tastiera, passaggio alla plancia e ritorno |
 | `tests/plancia.test.mjs` | 4 partite intere confrontate riga per riga con `tests/golden/`, torri, movimento, terreno, zoom, suoni, comandi, magie, menu, impaginazione a 4 dimensioni con 2 e 4 magie |
-| `tests/balance.test.mjs` | tutte le regole sul motore vero, valori uguali nelle due pagine, creature, colori, forme, stili e magie tra 36% e 64% di vittorie |
+| `tests/balance.test.mjs` | tutte le regole sul motore vero, valori uguali nelle due pagine, creature, colori, capi, forme, stili e magie tra 36% e 64% di vittorie |
 | `tests/assets.test.mjs` | token, ricoloro, terreno incorporato, effetti, suoni, licenze e crediti |
 
-Per i valori: `node tools/balance.mjs creature 200` (oppure `colori`, `scudi`, `mappe`, `magie`, `forme`, `stili`) fa giocare l'IA contro sé stessa e stampa le percentuali di vittoria. `--stat '{"leone":{"forza":4}}'` e `--vals '{"rosso":[8,10,13]}'` provano valori diversi senza toccare i file.
+Per i valori: `node tools/balance.mjs creature 200` (oppure `colori`, `capi`, `assalti`, `scudi`, `mappe`, `magie`, `forme`, `stili`) fa giocare l'IA contro sé stessa e stampa le percentuali di vittoria. `--stat '{"leone":{"forza":4}}'` e `--vals '{"rosso":[8,10,13]}'` provano valori diversi senza toccare i file.
 
 Le partite di riferimento segnalano ogni cambio alle regole. Se il cambio è voluto: `UPDATE_GOLDEN=1 node --test tests/plancia.test.mjs`, poi si controlla il diff di `tests/golden/`.
 

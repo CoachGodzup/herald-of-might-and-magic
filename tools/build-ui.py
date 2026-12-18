@@ -37,6 +37,11 @@ ICONS = {
     'dadi': 'dice_3D_detailed', 'vittoria': 'award', 'sconfitta': 'skull', 'plancia': 'hexagon_tile',
 }
 
+# insegna disegnata per il gioco (nei pacchetti non c'è)
+DRAWN = {
+    'croce': 'M-3 -3 -13 -29 0 -21 13 -29 3 -3 3 -3 29 -13 21 0 29 13 3 3 3 3 13 29 0 21 -13 29 -3 3 -3 3 -29 13 -21 0 -29 -13 -3 -3Z',
+}
+
 
 def white_pixels(path):
     """PNG a 1 bit con tavolozza: insieme dei pixel opachi."""
@@ -125,8 +130,9 @@ def main():
     for name, src in ICONS.items():
         art = open(os.path.join(board, 'Vector', 'Icons', src + '.svg'), encoding='utf-8').read()
         icons[name] = ''.join(f'<path d="{d}"/>' for d in re.findall(r'<path[^>]*\bd="([^"]+)"', art))
+    icons.update((name, f'<path fill-rule="evenodd" d="{d}"/>') for name, d in DRAWN.items())
     open(os.path.join(ROOT, 'mock', 'icone.js'), 'w', encoding='utf-8').write(
-        '/* Icone di Kenney, Board Game Icons (CC0). File scritto da tools/build-ui.py: non modificarlo a mano. */\n'
+        '/* Icone di Kenney, Board Game Icons (CC0); croce di Malta disegnata per il gioco. File scritto da tools/build-ui.py: non modificarlo a mano. */\n'
         f'window.ICONE = {json.dumps(icons, separators=(",", ":"), ensure_ascii=False)};\n'
         '/* icona("scudo") è decorativa; icona("scudo", "Scudo") ha un nome per i lettori di schermo */\n'
         'window.icona = (nome, label) => `<svg class="ico" viewBox="-32 -32 64 64" ${label ? `role="img" aria-label="${label}"` : \'aria-hidden="true"\'}>${window.ICONE[nome]}</svg>`;\n'

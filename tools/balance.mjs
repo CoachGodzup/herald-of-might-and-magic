@@ -4,10 +4,12 @@
      node tools/balance.mjs colori [partite per coppia]     ogni colore della figura contro gli altri e al naturale
      node tools/balance.mjs mappe [partite per coppia]      terra, volo e tiro su ogni tipo di mappa
      node tools/balance.mjs scudi [partite per scudo]       scudi di una sola creatura e un solo colore, contro scudi a caso
+     node tools/balance.mjs capi [partite per coppia]       ogni capo contro gli altri e contro nessun capo, a parità di truppe
+     node tools/balance.mjs assalti [partite per scudo]     scudi di una sola creatura e un solo colore, con ogni capo: solo i casi sopra il 60%
      node tools/balance.mjs magie [partite per coppia]      ogni sfondo contro gli altri, a parità di truppe
      node tools/balance.mjs forme [partite per coppia]      semplice, bipartito e quadripartito
      node tools/balance.mjs stili [partite per coppia]      correre alla torre, giocare misto, eliminare prima le truppe
-   Prove senza toccare i file: --stat '{"leone":{"forza":4}}'  --vals '{"rosso":[6,10,14]}' */
+   Prove senza toccare i file: --stat '{"leone":{"forza":4}}'  --vals '{"rosso":[6,10,14]}'  --capi '{"cannone":{"scoppio":0.6}}' */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -24,7 +26,7 @@ export function loadGame() {
   const end = js.lastIndexOf('})();');
   js = js.slice(0, end).replace(/\n {2}init\(\);\s*$/, '\n').replace(/\n {2}function render\(\) \{/, '\n  function render() { return;')
     .replace(/\n {2}function (renderAll|renderLog|addLog|animateClash|pushFx|pushFloat)\(([^)]*)\) \{/g, '\n  function $1($2) { return;')
-    + '\n  globalThis.__game = { T, COMP, CREATURES, ROSTER, FORMS, FOCUS, MANA, TINT_FX, RECRUIT, RAM, statsOf, MAX_ROUNDS, company, count, newGame, startRound, alive, towerOf, inBoard, neighbors, canHit, isRock, isWall, makeMap, MAPS, twin, hexDist, effSpeed, reachable, attackPreview, doAttack, endTurn, bless, spellTargets, castSpell, state: () => S };\n' + js.slice(end);
+    + '\n  globalThis.__game = { T, COMP, CREATURES, ROSTER, FORMS, FOCUS, MANA, TINT_FX, CAPI, CAPO_COSTO, TOWER_HEAL, RECRUIT, RAM, statsOf, MAX_ROUNDS, company, count, newGame, startRound, alive, towerOf, inBoard, neighbors, canHit, isRock, isWall, makeMap, MAPS, twin, hexDist, effSpeed, reachable, attackPreview, doAttack, endTurn, bless, spellTargets, castSpell, state: () => S };\n' + js.slice(end);
   const queue = [];
   const stub = new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => '' : k === 'matches' ? false : stub, apply: () => stub, set: () => true });
   const box = {};
@@ -107,6 +109,19 @@ export const MODES = {
     }
     return [t, +(50 * s / half).toFixed(1)];
   }))])),
+  capi: (g, n) => duel(g, [...Object.keys(g.CAPI), 'nessuno'], n, (k, rnd) => ({ ...squad(g, rnd, rnd.of(Object.keys(g.FORMS))), capo: k === 'nessuno' ? null : k })),
+  assalti: (g, n, only = g.ROSTER, tints = [...Object.keys(g.T), 'naturale'], capi = [null, ...Object.keys(g.CAPI)]) => {
+    const out = [];
+    for (const cre of only) for (const t of tints) for (const capo of capi) {
+      const rnd = random(99), half = Math.ceil(n / 2); let s = 0;
+      for (let k = 0; k < half; k++) {
+        const foe = squad(g, rnd, rnd.of(Object.keys(g.FORMS))), me = g.company('m', 'semplice', [{ cre, animal: t === 'naturale' ? null : t, bg: rnd.of(Object.keys(g.T).filter(x => x !== t)) }], capo);
+        s += g.play(me, foe, 's' + k).score + 1 - g.play(foe, me, 's' + k).score;
+      }
+      out.push({ cre, colore: t, capo: capo || '–', pct: +(50 * s / half).toFixed(1) });
+    }
+    return out.sort((a, b) => b.pct - a.pct);
+  },
   magie: (g, n) => Object.fromEntries([1, 2, 3].map(level => [level, duel(g, Object.keys(g.T), n, (t, rnd) => ({ ...squad(g, rnd, ['quadripartito', 'bipartito', 'semplice'][level - 1]), magic: [{ tid: t, level }] }))]))
 };
 
@@ -115,10 +130,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const option = name => { const i = args.indexOf(name); return i < 0 ? {} : JSON.parse(args.splice(i, 2)[1]); };
   for (const [t, v] of Object.entries(option('--vals'))) g.T[t].vals = v;
   for (const [c, v] of Object.entries(option('--stat'))) Object.assign(g.CREATURES[c], v);
+  for (const [c, v] of Object.entries(option('--capi'))) Object.assign(g.CAPI[c], v);
   const [mode = 'creature', games = 200] = args;
   if (!MODES[mode]) throw new Error(`modalità sconosciuta: ${mode}. Usa ${Object.keys(MODES).join(', ')}`);
   const res = MODES[mode](g, +games);
   if (mode === 'magie') console.table(Object.fromEntries(Object.entries(res).map(([l, r]) => ['livello ' + l, Object.fromEntries(Object.entries(r.table).map(([t, row]) => [g.T[t].spell, row.media]))])));
+  else if (mode === 'assalti') console.table(res.filter(r => r.pct > 60));
   else if (mode === 'scudi') console.table(res);
   else if (mode === 'mappe') console.table(Object.fromEntries(Object.entries(res).map(([t, r]) => [g.MAPS[t].name, { ...Object.fromEntries(Object.entries(r.table).map(([k, row]) => [k, row.media])), ...r.stats }])));
   else { console.table(res.table); console.log(res.stats); }

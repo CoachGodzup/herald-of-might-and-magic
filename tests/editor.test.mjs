@@ -79,6 +79,26 @@ test('uno scudo salvato con le creature di prima si apre lo stesso', async () =>
   await done(p);
 });
 
+test('il capo si sceglie in cima allo scudo, cambia i numeri, si toglie e arriva alla plancia', async () => {
+  const p = await editor();
+  await p.click(field(0));
+  const health = () => p.eval(() => +document.querySelectorAll('.sheet dd')[2].textContent), full = await health();
+  await p.key('Escape'); await p.click('.chief'); assert.ok(await p.popOpen());
+  assert.equal(await p.eval(() => document.querySelectorAll('.capo').length), 8);
+  await p.click(opt('k:croce')); assert.equal((await p.stemma()).capo, 'croce');
+  if (process.env.SHOTS) await p.screenshot(`${process.env.SHOTS}/capo.png`);
+  assert.equal(await p.eval(() => document.querySelectorAll('#shield .beast').length), 4);
+  await p.key('Escape'); assert.equal(await p.eval(() => document.activeElement.dataset.i), 'capo');
+  await p.click(field(0)); assert.ok(await health() < full);
+  assert.match(await p.eval(() => document.querySelector('.sheet').textContent), /Capo di Malta.*−\d+% salute/);
+  let load = p.nextLoad(); await p.click('#btnPlay'); await load;
+  assert.match(await p.eval(() => document.querySelector('#capoA svg').getAttribute('aria-label')), /Capo di Malta/);
+  await p.click('[popovertarget="menu"]'); load = p.nextLoad(); await p.click('#btnEdit'); await load;
+  assert.equal((await p.stemma()).capo, 'croce');
+  await p.click('.chief'); await p.click(opt('k:no')); assert.equal((await p.stemma()).capo, null);
+  await done(p);
+});
+
 test('tastiera: Invio apre, Esc chiude e ridà il fuoco al campo', async () => {
   const p = await editor();
   await p.eval(() => document.querySelector('.field[data-i="1"]').focus());
@@ -87,6 +107,25 @@ test('tastiera: Invio apre, Esc chiude e ridà il fuoco al campo', async () => {
   await p.key('Escape');
   assert.ok(!(await p.popOpen()));
   assert.equal(await p.eval(() => document.activeElement.dataset.i), '1');
+  await done(p);
+});
+
+test('ogni scudo a caso ha un seme: riscritto ridà lo stesso scudo, anche dopo averlo modificato', async () => {
+  const p = await editor(); await p.key('Escape');
+  const seed = () => p.eval(() => document.getElementById('seedInput').value), undo = () => p.eval(() => !document.getElementById('btnSeed').hidden);
+  const type = v => p.eval(v => { const i = document.getElementById('seedInput'); i.value = v; i.dispatchEvent(new Event('change')); }, v);
+  assert.equal(await seed(), '');
+  await p.click('#btnRandom'); const first = await p.stemma(), s = await seed();
+  assert.match(s, /^[a-z0-9]{6}$/); assert.equal(first.seme, s); assert.equal(await undo(), false);
+  await p.click('#btnRandom'); assert.notEqual(await seed(), s);
+  await type(' ' + s.toUpperCase()); assert.deepEqual(await p.stemma(), first);
+  await p.click('.chief'); await p.click(opt(first.capo === 'api' ? 'k:no' : 'k:api'));
+  assert.equal(await seed(), s); await p.key('Escape'); assert.equal(await undo(), true);
+  await p.click('#btnSeed'); assert.deepEqual(await p.stemma(), first); assert.equal(await undo(), false);
+  let load = p.nextLoad(); await p.click('#btnPlay'); await load;
+  assert.match(await p.eval(() => document.getElementById('seedLine').textContent), new RegExp(s));
+  await p.click('[popovertarget="menu"]'); load = p.nextLoad(); await p.click('#btnEdit'); await load;
+  assert.equal(await seed(), s);
   await done(p);
 });
 
