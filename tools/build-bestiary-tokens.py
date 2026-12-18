@@ -7,6 +7,10 @@ con Inkscape un PNG trasparente 128×128 (o --size) in assets/tokens/.
 Scrive anche assets/tokens.json con i data URL base64 pronti per i mock.
 
 Uso: python3 tools/build-bestiary-tokens.py [--size 96] [--only leone,serpente]
+
+Con --out i PNG vanno in un'altra cartella e tokens.json non viene toccato.
+I token grandi dell'editor dello stemma si generano con:
+  python3 tools/build-bestiary-tokens.py --size 512 --out assets/tokens-hd
 """
 import argparse
 import base64
@@ -76,11 +80,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--size', type=int, default=96)
     ap.add_argument('--only', default='')
+    ap.add_argument('--out', default='', help='cartella alternativa per i PNG (non aggiorna tokens.json)')
     args = ap.parse_args()
     only = set(x.strip() for x in args.only.split(',') if x.strip())
     inkscape = find_inkscape()
     manifest = json.load(open(MANIFEST, encoding='utf-8'))
-    os.makedirs(OUT_DIR, exist_ok=True)
+    out_dir = os.path.abspath(args.out) if args.out else OUT_DIR
+    os.makedirs(out_dir, exist_ok=True)
     tokens = {}
     tmpdir = tempfile.mkdtemp(prefix='bestiary-')
     total = 0
@@ -92,7 +98,7 @@ def main():
             src = os.path.join(SRC_DIR, c['file'])
             entry = {}
             # versione al naturale: ricolorata con la palette non comune (colori naturali)
-            nat_png = os.path.join(OUT_DIR, f'{key}-nat.png')
+            nat_png = os.path.join(out_dir, f'{key}-nat.png')
             nat_steps = (c.get('natural') or {}).get('steps')
             flatten = c.get('flatten')
             if nat_steps:
@@ -105,7 +111,7 @@ def main():
             for tid, pal in TINCTURES.items():
                 svg = os.path.join(tmpdir, f'{key}-{tid}.svg')
                 recolour(src, svg, [{'source': fam, 'tincture': pal} for fam in c['sources']], flatten)
-                png = os.path.join(OUT_DIR, f'{key}-{tid}.png')
+                png = os.path.join(out_dir, f'{key}-{tid}.png')
                 render(inkscape, svg, png, args.size)
                 entry[tid] = png
             tokens[key] = entry
@@ -114,6 +120,9 @@ def main():
             print(f"{key:<10} 7 token ({args.size}px), {sz/1024:.0f} KB")
     finally:
         shutil.rmtree(tmpdir, ignore_errors=True)
+    if args.out:
+        print(f"Token generati in {out_dir}: {total/1024:.0f} KB (tokens.json invariato).")
+        return
     # aggiorna tokens.json (mantiene eventuali creature non rigenerate)
     data = {}
     if os.path.exists(TOKENS_JSON):

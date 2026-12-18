@@ -11,7 +11,7 @@
 | **Versione** | Bozza 0.5 — 18 dicembre 2026 |
 
 > **Mock interattivi** (si aprono direttamente nel browser, senza dipendenze, e sono **collegati tra loro**):
-> - [`mock/creazione-scudo.html`](mock/creazione-scudo.html) — **editor dello stemma v0.5**: per ogni campo si sceglie l'animale, il suo colore (tinta o *Al naturale* come opzione) e lo sfondo libero (che è la magia; unica regola: non lo stesso colore dell'animale). Il pulsante *⚔ Gioca la schermaglia →* salva lo stemma e apre la plancia con la compagnia appena creata.
+> - [`mock/creazione-scudo.html`](mock/creazione-scudo.html) — **editor dello stemma v0.5**: per ogni campo si sceglie l'animale, il suo colore (tinta o *Al naturale* come opzione) e lo sfondo libero (che è la magia; unica regola: non lo stesso colore dell'animale). Si clicca direttamente sul campo dello scudo e un popup mostra le scelte; i Punti Arma non si possono superare. Il pulsante *Gioca* salva lo stemma e apre la plancia con la compagnia appena creata.
 > - [`mock/plancia.html`](mock/plancia.html) — **plancia di gioco v0.5**: schermaglia completa giocabile contro un'IA semplice sulla mappa *Passo delle Rocche* (regole del cap. 6). Senza uno stemma dell'editor gioca la compagnia dimostrativa *Casa del Grifone*; il pulsante *✎ Modifica stemma* riporta all'editor con lo stemma corrente.
 >
 > **Crediti e licenze degli asset**: [`CREDITS.md`](CREDITS.md) (bestiario in stile Sodacan: Ashoppio, Sodacan, LuminousityLotusWiki, Eugenio Hansen OFS, CoachGodzup — CC BY-SA / CC0 / CC BY).
@@ -149,20 +149,22 @@ Lo stemma produce quattro effetti concreti:
 
 ### 3.5 Editor dello stemma (UI/UX)
 
-- **Anteprima scudo** in SVG (forma *heater*), aggiornata in tempo reale: sfondo di ogni campo con il suo tratteggio, **animale disegnato sullo scudo** (una volta per campo, con la sagoma della creatura come maschera ricolorabile), ombreggiatura e cornice metallica. Il pannello laterale mostra la ruota dei contrasti.
-- **Forma**: 3 pulsanti illustrati (Semplice / Bipartito / Quadripartito) con campi, pedine, animali e livello descritti.
-- **Campi**: per ogni campo, in quest'ordine:
-  1. **Colore dell'animale**: 7 pastiglie uguali — 6 tinte con sigla, nome francese e italiano, tipo, contrasti (▲ contrasta bene X, ▼ debole contro Y) + **Al naturale** (NAT) come selezione uguale alle altre.
-  2. **Sfondo = magia**: tutte le 6 tinte, libere e ripetibili tra i campi; è disabilitata solo la tinta uguale al colore dell'animale (con *Al naturale* tutte abilitate). Sotto: incantesimo risultante, tipo (offensiva/difensiva), bersaglio, raggio e nota di contrasto.
-  3. **Animale**: menu con le 7 creature (statistiche e costo) oppure *Niente*; stepper *Pedine* 1..N; etichetta PA spese. *Niente* = 0 pedine, N slot vuoti.
-  4. **Riga di riepilogo** del campo: pedine schierate (es. «4 × Grifone rosso · V6 F6 R11»), tratto dell'animale, slot vuoti → livello risultante, avviso se il livello supera il tetto 5.
-- **Nome della casata** (max 24 caratteri, facoltativo) e **Punti Arma** spesi (x/240).
-- **Riepilogo live** per ogni magia: sfondo, incantesimo, livello, Carica necessaria, effetto ai vari livelli, indicatori degli slot (pieni/vuoti).
-- **Validazione**: ogni campo ha uno sfondo valido (diverso dal solo colore dell'animale); Punti Arma ≤ 240; conferma obbligatoria per proseguire.
-- **Lingua**: etichette delle tinte in francese (Or, Argent, Gueules, Azur, Sable, Sinople) con spiegazioni in italiano.
-- **Persistenza**: salvataggio automatico in `localStorage`; fino a 5 stemmi recenti; esportazione/importazione JSON.
-- Regola estetica consigliata ma non vincolante: alternare metalli e smalti tra campi adiacenti. Nessun effetto meccanico nel MVP oltre al divieto di stesso colore sfondo/animale.
-- **Implementazione attuale**: `mock/creazione-scudo.html` (v0.5), pagina autonoma con i token Sodacan delle 7 creature (6 tinte + al naturale) incorporati in base64. Il pulsante **⚔ Gioca la schermaglia →** (attivo solo con almeno una pedina e PA ≤ 240; anche il link *Vai alla plancia di gioco →* a fondo pagina) salva lo stato compatto in `localStorage` e apre `mock/plancia.html#stemma=…`; la plancia applica lo stemma, mostra la compagnia schierata e offre **✎ Modifica stemma** per tornare all'editor con lo stesso stato (round-trip completo, anche per quadripartiti con campi *Niente* o animali *al naturale*).
+Principio: **si gioca con lo scudo, non con un modulo**. Poche parole, tutto si tocca.
+
+- **Scudo gigante** al centro (SVG, forma *heater*), aggiornato in tempo reale: sfondo con il suo tratteggio, animale e una borchia con il numero di pedine. Un campo vuoto mostra un **+**.
+- **Popup del campo**: si apre cliccando sul campo, accanto allo scudo (dal basso su schermi stretti), mentre gli altri campi si scuriscono. Contiene, in quest'ordine:
+  1. **Animale**: le 7 creature oppure *Nessuno* (0 pedine, magia più forte). Statistiche e abilità nel tooltip.
+  2. **Colore**: l'animale scelto nelle 6 tinte e *al naturale*.
+  3. **Sfondo e magia**: 6 scudetti con il nome della magia; è disabilitata solo la tinta uguale al colore dell'animale.
+  4. **Pedine**: un gettone per slot, si clicca quante schierarne; accanto, i Punti Arma totali.
+  5. Due righe: incantesimo con livello in stelle ed effetto; forte/debole contro.
+- **Sotto lo scudo**: nastro con il nome della casata (max 24 caratteri, facoltativo), 3 forme a icona, dado per uno scudo a caso, **Gioca**.
+- **Punti Arma**: il limite di 240 non si può superare; le pedine in eccesso non vengono schierate e i gettoni troppo cari sono disabilitati.
+- **Colore della scena**: porpora, l'unica tinta araldica non usata dal gioco, così nessuno scudo si confonde col fondo.
+- **Lingua**: nell'editor le tinte sono in italiano semplice (oro, rosso…).
+- **Tastiera**: i campi sono raggiungibili con Tab, Invio apre, Esc chiude.
+- **Persistenza**: salvataggio automatico in `localStorage`. Da fare: fino a 5 stemmi recenti, esportazione/importazione JSON.
+- **Implementazione attuale**: `mock/creazione-scudo.html` (v0.5), con i token a 96px incorporati e quelli a 512px caricati da `assets/tokens-hd/` (se mancano restano i primi). **Gioca** richiede almeno un animale, salva lo stato compatto e apre `mock/plancia.html#stemma=…`; da lì **✎ Modifica stemma** riporta all'editor con lo stesso stato.
 
 ### 3.6 Incantesimi di stemma
 
