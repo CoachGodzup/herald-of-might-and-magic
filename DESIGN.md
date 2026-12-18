@@ -10,9 +10,11 @@
 | **Lingue** | Italiano, Inglese |
 | **Versione** | Bozza 0.5 — 18 dicembre 2026 |
 
-> **Mock interattivi** (si aprono direttamente nel browser, senza dipendenze):
-> - [`mock/creazione-scudo.html`](mock/creazione-scudo.html) — **editor dello stemma v0.5**: per ogni campo si sceglie l'animale, il suo colore e lo sfondo a contrasto (che è la magia).
-> - [`mock/plancia.html`](mock/plancia.html) — **plancia di gioco v0.5**: schermaglia completa giocabile contro un'IA semplice sulla mappa *Passo delle Rocche* (regole del cap. 6).
+> **Mock interattivi** (si aprono direttamente nel browser, senza dipendenze, e sono **collegati tra loro**):
+> - [`mock/creazione-scudo.html`](mock/creazione-scudo.html) — **editor dello stemma v0.5**: per ogni campo si sceglie l'animale, il suo colore e lo sfondo a contrasto (che è la magia). Il pulsante *⚔ Gioca la schermaglia →* salva lo stemma e apre la plancia con la compagnia appena creata.
+> - [`mock/plancia.html`](mock/plancia.html) — **plancia di gioco v0.5**: schermaglia completa giocabile contro un'IA semplice sulla mappa *Passo delle Rocche* (regole del cap. 6). Senza uno stemma dell'editor gioca la compagnia dimostrativa *Casa del Grifone*; il pulsante *✎ Modifica stemma* riporta all'editor con lo stemma corrente.
+>
+> **Crediti e licenze degli asset**: [`CREDITS.md`](CREDITS.md) (sagome delle creature: pubblico dominio, `{{PD-old-70-1923}}`).
 
 ---
 
@@ -160,7 +162,7 @@ Lo stemma produce quattro effetti concreti:
 - **Lingua**: etichette delle tinte in francese (Or, Argent, Gueules, Azur, Sable, Sinople) con spiegazioni in italiano.
 - **Persistenza**: salvataggio automatico in `localStorage`; fino a 5 stemmi recenti; esportazione/importazione JSON.
 - Regola estetica consigliata ma non vincolante: alternare metalli e smalti tra campi adiacenti. Nessun effetto meccanico nel MVP oltre al vincolo di contrasto sfondo/animale.
-- **Implementazione attuale**: `mock/creazione-scudo.html` (v0.5), pagina autonoma con le sagome delle 6 creature incorporate come maschere.
+- **Implementazione attuale**: `mock/creazione-scudo.html` (v0.5), pagina autonoma con le sagome delle 6 creature incorporate come maschere. Il pulsante **⚔ Gioca la schermaglia →** (attivo solo con almeno una pedina e PA ≤ 240; anche il link *Vai alla plancia di gioco →* a fondo pagina) salva lo stato compatto in `localStorage` e apre `mock/plancia.html#stemma=…`; la plancia applica lo stemma, mostra la compagnia schierata e offre **✎ Modifica stemma** per tornare all'editor con lo stesso stato (round-trip completo, anche per quadripartiti con campi *Niente* o animali *al naturale*).
 
 ### 3.6 Incantesimi di stemma
 
@@ -242,7 +244,7 @@ Tutte le immagini del MVP sono **di pubblico dominio** (illustrazioni di inizio 
 | Lupo | [Coa Illustration Elements Animal Wolf Passant.svg](https://commons.wikimedia.org/wiki/File:Coa_Illustration_Elements_Animal_Wolf_Passant.svg) | Arthur Charles Fox-Davies | Public domain | 292×271 |
 | Viverna | [Coa Illustration Elements Animal Wyvern Rampant.svg](https://commons.wikimedia.org/wiki/File:Coa_Illustration_Elements_Animal_Wyvern_Rampant.svg) | Arthur Charles Fox-Davies | Public domain | 400×479 |
 
-Le opere provengono da *A Complete Guide to Heraldry* di A. C. Fox-Davies (ill. Graham Johnston), edizione dei primi del Novecento, digitalizzate su Wikimedia Commons.
+Le opere provengono da *A Complete Guide to Heraldry* di A. C. Fox-Davies (ill. Graham Johnston), edizione del 1909, digitalizzate su Wikimedia Commons. Su Commons tutti e sei i file sono marcati `{{PD-old-70-1923}}` (licenza `pd`); autori, fonti, modifiche effettuate (riduzione a silhouette 128×128) e licenza applicabile agli asset sono documentati in [`CREDITS.md`](CREDITS.md).
 
 **Alternative già verificate** (per sostituzioni o varianti; richiedono attribuzione e, per alcune, condivisione allo stesso modo):
 [Lion rampant - Heraldry.svg](https://commons.wikimedia.org/wiki/File:Lion_rampant_-_Heraldry.svg) (CC BY-SA 2.5) · [Heraldic figures - Griffin.svg](https://commons.wikimedia.org/wiki/File:Heraldic_figures_-_Griffin.svg) (CC BY-SA 2.5) · [Heraldic Eagle 01.svg](https://commons.wikimedia.org/wiki/File:Heraldic_Eagle_01.svg) / [06.svg](https://commons.wikimedia.org/wiki/File:Heraldic_Eagle_06.svg) di David Liuzzo (attribuzione) · [Unicorn Supporter (Heraldry).svg](https://commons.wikimedia.org/wiki/File:Unicorn_Supporter_(Heraldry).svg) di Sodacan (CC BY-SA 3.0).
@@ -377,20 +379,20 @@ Non esistono attacchi a distanza fisici né attacchi di opportunità nel MVP.
 - Totali sempre visibili: pedine schierate (x/8), Punti Arma spesi (x/240) con avviso se si supera il budget.
 
 ### Schermata di battaglia — mock v0.5 (`mock/plancia.html`)
-Il mock giocabile attuale è una schermaglia dimostrativa a compagnie fisse:
-- **Casa del Grifone** (giocatore): stemma bipartito; campo 1 sfondo Gueules (Vampa L2) con 4 × Grifone rosso (Or→Gueules), campo 2 sfondo Or (Egida dell'Aurora L2) con 4 × Leone d'oro (Gueules→Or).
+Il mock giocabile attuale usa la compagnia creata nell'editor (semplice, bipartito o quadripartito, anche con campi *Niente* o animali *al naturale*); se non c'è uno stemma salvato, gioca la schermaglia dimostrativa:
+- **Casa del Grifone** (giocatore): stemma bipartito; campo 1 sfondo Gueules (Vampa L2) con 4 × Grifone rosso (Or→Gueules), campo 2 sfondo Or (Egida dell'Aurora L2) con 4 × Leone d'oro (Gueules→Or), 240 PA.
 - **Casa del Cinghiale** (IA): stemma bipartito; campo 1 sfondo Azur (Onda d'Urto L2) con 4 × Grifone d'argento (Argent→Azur), campo 2 sfondo Or (Egida dell'Aurora) con 4 × Cinghiale nero (Sable→Or).
-- **Mappa**: *Passo delle Rocche* (4 rocce disposte a 180°).
+- **Mappa**: *Passo delle Rocche* (4 rocce disposte a 180°). Lo schieramento del giocatore usa le 2 colonne posteriori del proprio lato (semplice: 8 esagoni; bipartito: campo 0 davanti, campo 1 dietro; quadripartito: campi 0–1 davanti, 2–3 dietro).
 
 Disposizione (desktop, 1440×900):
-- **Alto**: stemma in miniatura e nome delle due casate (con composizione della compagnia), round, turno corrente, pulsante *Nuova battaglia*.
+- **Alto**: stemma in miniatura (con l'animale di ogni campo, o il solo sfondo se *Niente*) e nome delle due casate (con composizione della compagnia e magie su due righe), round, turno corrente, pulsanti *✎ Modifica stemma* (torna all'editor con lo stemma corrente) e *↺ Nuova battaglia* (stessa compagnia).
 - **Sinistra**: ordine di iniziativa verticale con ritratti, Resistenza, stato (scudo, rallentato, bloccato, ✓ se ha già agito).
 - **Centro**: plancia esagonale isometrica 11×9 con evidenziazione dell'esagono attivo (oro tratteggiato), esagoni raggiungibili (blu), bersagli attaccabili (rosso), bersagli delle magie (arancione per offensiva, verde per difensiva, tratteggio per l'area dell'Onda d'Urto); legenda in alto; barra dei suggerimenti sotto la plancia (anteprima di danno, moltiplicatore, ritorsione, costo in esagoni). Sopra ogni creatura: sagoma nel colore dell'animale (o naturale), badge della sigla della tinta, cerchietto della barriera, barra della Resistenza, lettere R/B per *rallentato/bloccato*.
 - **Destra**: registro compatto degli eventi con righe rientrate per i sotto-risultati (danno, scudo, ritorsione, morte) e separatori di round; scroll automatico in fondo.
-- **Basso**: scheda della creatura attiva (ritratto, nome, tipo con nota di contrasto, Vel./Forza/Res., abilità, stati), pulsante *Attendi* (`Spazio`), magie del lato attivo con tipo, livello, **pip di Carica**, effetto, nota di contrasto, pulsante *Lancia* e motivo per cui non è lanciabile (Carica insufficiente, già lanciato nel round, nessun bersaglio, non è il tuo turno).
+- **Basso**: scheda della creatura attiva (ritratto, nome, tipo con nota di contrasto, Vel./Forza/Res., abilità, stati), pulsante *Attendi* (`Spazio`), magie del lato attivo con tipo, livello, **pip di Carica**, effetto, nota di contrasto, pulsante *Lancia* e motivo per cui non è lanciabile (Carica insufficiente, già lanciato nel round, nessun bersaglio, non è il tuo turno). Con 2 magie (semplice, bipartito) le schede sono su una riga; con 4 magie (quadripartito) su schermi larghi (≥ 1360 px) stanno su una sola riga da 4, altrimenti su due righe.
 - **Interazione**: clic su un esagono blu per muoversi (anche in più tratti entro il budget); clic su un nemico adiacente per attaccarlo (l'attivazione termina); *Lancia* (o tasti `1`/`2`) arma l'incantesimo, clic sul bersaglio per lanciarlo, `Esc` annulla; `Spazio` attende. L'IA avversaria gioca da sola con pause brevi e rende visibili le proprie mosse nel registro.
-- **Fine partita**: overlay con *Vittoria!*, *Sconfitta* o *Pareggio* e pulsante *Nuova battaglia*; la barra dei suggerimenti e la scheda attiva lo confermano.
-- **Semplificazioni del mock** (da rivedere in produzione): compagnie e mappa fisse; IA greedy a 1 passo; origine degli incantesimi = alleato più vicino entro il raggio; nessuna animazione di movimento (solo numeri fluttuanti); schermata unica senza schermate Home/Compagnia/Schieramento.
+- **Fine partita**: overlay con *Vittoria!*, *Sconfitta* o *Pareggio*, pulsante *Nuova battaglia* e link *✎ Cambia stemma*; la barra dei suggerimenti e la scheda attiva lo confermano. Il piè di pagina riporta la composizione delle due compagnie, il link all'editor e l'attribuzione delle sagome (`CREDITS.md`).
+- **Semplificazioni del mock** (da rivedere in produzione): avversario e mappa fissi (la compagnia del giocatore arriva dall'editor); IA greedy a 1 passo; origine degli incantesimi = alleato più vicino entro il raggio; nessuna animazione di movimento (solo numeri fluttuanti); schermata unica senza schermate Home/Compagnia/Schieramento; per il quadripartito su schermi bassi la barra delle magie può richiedere un piccolo scroll.
 
 Schermata di battaglia completa (MVP): come il mock, con in più scelta del percorso passo-passo con anteprima, animazione di attacco (mezzo secondo), lampo di colore della tinta e audio.
 
@@ -418,9 +420,11 @@ Schermata di battaglia completa (MVP): come il mock, con in più scelta del perc
 
 ```
 /index.html
-/src/main.ts
+/README.md                   # presentazione del progetto e dei mock
+/CREDITS.md                  # crediti e licenze degli asset (sagome: pubblico dominio)
 /mock/creazione-scudo.html   # mock interattivo standalone dell'editor stemma (v0.5)
 /mock/plancia.html           # mock interattivo standalone della plancia di gioco (v0.5)
+/src/main.ts
 /src/core/                   # regole pure, deterministiche, senza DOM
   hex.ts                     # coordinate assiali/cubiche, distanza, vicini, raggiungibilità
   battle.ts                  # stato, round, iniziativa, azioni, condizioni di fine
@@ -541,7 +545,7 @@ Schermata di battaglia completa (MVP): come il mock, con in più scelta del perc
 | Tema | Nota |
 |---|---|
 | **Nome** | "Herald of Might and Magic" evoca il marchio *Heroes of Might and Magic* (Ubisoft): usarlo solo come titolo di lavoro; per la pubblicazione scegliere un titolo originale. |
-| **Licenze** | Per il MVP usare solo file PD/CC0 e tenere `CREDITS.md` aggiornato; le alternative CC BY-SA richiedono attribuzione e condivisione allo stesso modo delle immagini derivate. |
+| **Licenze** | Per il MVP usare solo file PD/CC0 e tenere `CREDITS.md` aggiornato: le 6 sagome attuali sono pubblico dominio (`{{PD-old-70-1923}}`, *A Complete Guide to Heraldry*, 1909) e sono già documentate in `CREDITS.md` con fonti, modifiche e licenza; le alternative CC BY-SA richiedono attribuzione e condivisione allo stesso modo delle immagini derivate. La licenza di codice e documentazione resta da scegliere. |
 | **Recolor SVG** | I file Commons possono avere struttura complessa: la normalizzazione a silhouette va verificata su tutti e 6 i file prima del via libera. |
 | **Al naturale** | Capire in playtest se la neutralità basta o se serve un piccolo incentivo (es. +1 Resistenza). |
 | **Magie difensive** | Egida dell'Aurora (barriera) e Rugiada Lunare (cura) non usano il contrasto e la barriera si somma: verificare che non rendano i metalli troppo forti, che la barriera non vada limitata (tetto o scadenza a fine round) e che l'assenza di contrasto non le renda troppo deboli contro i danni alti. |

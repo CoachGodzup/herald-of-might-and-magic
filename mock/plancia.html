@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="license" content="Sagome delle creature: pubblico dominio (A. C. Fox-Davies / G. Johnston, Wikimedia Commons) — vedi CREDITS.md">
 <title>Herald of Might and Magic · Plancia di gioco (mock v0.5)</title>
 <style>
 :root{--parchment:#f3ead6;--ink:#2a2118;--ink-soft:#6b5b45;--card:#fbf6e9;--brass:#b88a2a;--crimson:#7a1f1f;--line:#d8c7a3;--navy:#1e3f66;--ok:#1d6b3a;--bad:#a12828}
@@ -12,6 +13,7 @@ body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,s
 h1,h2,h3,.serif{font-family:Georgia,"Times New Roman",serif}
 button{font:inherit;cursor:pointer}
 button:disabled{cursor:not-allowed}
+a.btn{text-decoration:none;display:inline-flex;align-items:center;gap:4px;color:var(--ink)}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 26px rgba(50,35,10,.13)}
 .muted{color:var(--ink-soft)}
 .small{font-size:.78rem}
@@ -26,7 +28,7 @@ kbd,.kbd{font:600 .68rem ui-sans-serif,system-ui,sans-serif;background:#fffdf7;b
 .side-txt{min-width:0}
 .house{font-family:Georgia,serif;font-weight:700;font-size:1.04rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .side.a .house{color:var(--crimson)} .side.b .house{color:var(--navy)}
-.co-sub{font-size:.72rem;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.co-sub{font-size:.72rem;color:var(--ink-soft);line-height:1.32;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .status{text-align:center;display:flex;flex-direction:column;align-items:center;gap:1px}
 .round{font-family:Georgia,serif;font-size:1.22rem;font-weight:700;letter-spacing:.02em;line-height:1.15}
 .turn{font-size:.78rem;color:var(--ink-soft);white-space:nowrap}
@@ -35,7 +37,8 @@ kbd,.kbd{font:600 .68rem ui-sans-serif,system-ui,sans-serif;background:#fffdf7;b
 .btn{border:1px solid var(--line);background:#fffdf7;border-radius:9px;padding:6px 12px;font-size:.82rem;font-weight:600;color:var(--ink);transition:border-color .15s,background .15s}
 .btn:hover:not(:disabled){border-color:var(--brass);background:#fff3cf}
 .btn:disabled{opacity:.45}
-.btn.small{padding:2px 10px;font-size:.72rem;margin-top:2px}
+.btn.small{padding:2px 10px;font-size:.72rem}
+.status-btns{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:2px}
 .btn.primary{background:var(--crimson);border-color:#5a1414;color:#fff4e2}
 .btn.primary:hover{background:#8d2626;border-color:#5a1414}
 
@@ -89,6 +92,7 @@ svg.can-move .hex{cursor:pointer}
 .ov-card h2{margin:0 0 6px;font-size:1.65rem}
 .ov-card p{margin:0 0 14px;color:var(--ink-soft);font-size:.9rem}
 .ov-crest{font-size:1.6rem;line-height:1;margin-bottom:4px}
+.ov-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 
 /* Registro */
 .log-panel{position:relative;min-height:280px}
@@ -129,7 +133,8 @@ svg.can-move .hex{cursor:pointer}
 .spells-h{font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:4px}
 .spells-h strong{color:var(--ink)}
 .spells-h .muted{text-transform:none;letter-spacing:0}
-.spells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;flex:1}
+.spells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;flex:1;align-content:start}
+@media (min-width:1360px){.spells.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .spell{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;background:#fffdf7;padding:6px 10px 7px;display:flex;flex-direction:column;gap:2px;min-width:0;transition:box-shadow .15s,border-color .15s}
 .spell.armed{border-color:var(--crimson);box-shadow:0 0 0 2px rgba(122,31,31,.25);background:#fff6ee}
 .spell-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -153,7 +158,8 @@ svg.can-move .hex{cursor:pointer}
 .cast:disabled{opacity:.45}
 .spell.armed .cast{border-color:var(--crimson);background:#f6dcdc}
 .spell-why{font-size:.66rem;color:var(--ink-soft);line-height:1.25}
-footer.foot{max-width:1520px;margin:8px auto 0;font-size:.7rem;color:var(--ink-soft);text-align:center;line-height:1.4}
+footer.foot{max-width:1520px;margin:8px auto 0;font-size:.7rem;color:var(--ink-soft);text-align:center;line-height:1.45}
+footer.foot a{color:var(--crimson);font-weight:600}
 
 @media (max-width:1180px){
   .layout{grid-template-columns:178px minmax(0,1fr)}
@@ -177,16 +183,19 @@ footer.foot{max-width:1520px;margin:8px auto 0;font-size:.7rem;color:var(--ink-s
 <div class="topbar panel">
   <div class="side a">
     <svg class="mini-shield" id="shieldA" viewBox="0 0 300 360" role="img" aria-label="Stemma della Casa del Grifone"></svg>
-    <div class="side-txt"><div class="house">Casa del Grifone</div><div class="co-sub" id="subA"></div></div>
+    <div class="side-txt"><div class="house" id="houseA">Casa del Grifone</div><div class="co-sub" id="subA"></div></div>
   </div>
   <div class="status">
     <div class="round" id="roundLabel">Round 1</div>
     <div class="turn" id="turnLabel"></div>
-    <button class="btn small" id="btnNew" title="Ricomincia la schermaglia">↺ Nuova battaglia</button>
+    <div class="status-btns">
+      <a class="btn small" id="btnEdit" href="creazione-scudo.html" title="Torna all'editor dello stemma con la compagnia attuale">✎ Modifica stemma</a>
+      <button class="btn small" id="btnNew" title="Ricomincia la schermaglia con la stessa compagnia">↺ Nuova battaglia</button>
+    </div>
   </div>
   <div class="side b">
     <svg class="mini-shield" id="shieldB" viewBox="0 0 300 360" role="img" aria-label="Stemma della Casa del Cinghiale"></svg>
-    <div class="side-txt"><div class="house">Casa del Cinghiale</div><div class="co-sub" id="subB"></div></div>
+    <div class="side-txt"><div class="house" id="houseB">Casa del Cinghiale</div><div class="co-sub" id="subB"></div></div>
   </div>
 </div>
 
@@ -212,7 +221,7 @@ footer.foot{max-width:1520px;margin:8px auto 0;font-size:.7rem;color:var(--ink-s
 
 <div class="panel actionbar" id="actionbar"></div>
 
-<footer class="foot">Mock della plancia di gioco — bozza v0.5 · Schermaglia dimostrativa: <strong>Casa del Grifone</strong> (bipartito: sfondo Gueules → Vampa, sfondo Or → Egida dell'Aurora; 4 Leoni d'oro, 4 Grifoni rossi) contro <strong>Casa del Cinghiale</strong> (bipartito: sfondo Azur → Onda d'Urto, sfondo Or → Egida dell'Aurora; 4 Grifoni d'argento, 4 Cinghiali neri).</footer>
+<footer class="foot" id="foot"></footer>
 
 <script>
 (() => {
@@ -224,6 +233,7 @@ footer.foot{max-width:1520px;margin:8px auto 0;font-size:.7rem;color:var(--ink-s
      ============================================================ */
 
   const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   /* Silhouette 128×128 (bianche su trasparente) dai file PD di Wikimedia Commons */
   const SIL = {
@@ -318,6 +328,104 @@ footer.foot{max-width:1520px;margin:8px auto 0;font-size:.7rem;color:var(--ink-s
   const DEPLOY_ROWS = [1, 3, 5, 7];
   const DEPLOY_Q = { A: [1, 0], B: [10, 9] };   // campo 0 → prima colonna, campo 1 → seconda
 
+  /* ---------- Stemma del giocatore (collegamento con l'editor) ---------- */
+  const STEM_KEY = 'hornm.stemma.v05';
+  const FORM_FIELDS = { semplice: 1, bipartito: 2, quadripartito: 4 };
+  const FORM_PER = { semplice: 8, bipartito: 4, quadripartito: 2 };
+  const FORM_BASE = { semplice: 3, bipartito: 2, quadripartito: 1 };
+  const FORM_NAME = { 1: 'semplice', 2: 'bipartito', 4: 'quadripartito' };
+  let editHref = 'creazione-scudo.html';   // link all'editor con lo stemma corrente
+
+  function b64urlEncode(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    bytes.forEach(b => { bin += String.fromCharCode(b); });
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function b64urlDecode(str) {
+    let t = str.replace(/-/g, '+').replace(/_/g, '/');
+    while (t.length % 4) t += '=';
+    const bin = atob(t), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function stemmaFromHash() {
+    const m = (location.hash || '').match(/[#&]stemma=([A-Za-z0-9_-]+)/);
+    if (!m) return null;
+    try { return { o: JSON.parse(b64urlDecode(m[1])), b64: m[1] }; } catch (e) { return null; }
+  }
+  function stemmaFromStore() {
+    try { const str = localStorage.getItem(STEM_KEY); return str ? JSON.parse(str) : null; } catch (e) { return null; }
+  }
+
+  /* Costruisce la compagnia del giocatore (COMP.A) dallo stemma creato nell'editor:
+     lo SFONDO dà la magia (livello = base + slot vuoti, max 5), il COLORE DELL'ANIMALE dà il tipo alle pedine. */
+  function applyStemma(o) {
+    const forma = o && o.forma;
+    if (!FORM_FIELDS[forma] || !Array.isArray(o.campi)) return false;
+    const n = FORM_FIELDS[forma], per = FORM_PER[forma], base = FORM_BASE[forma];
+    const fields = [], magic = [], seenBg = new Set();
+    let total = 0;
+    for (let i = 0; i < n; i++) {
+      const c = o.campi[i] || {};
+      const bg = c.sfondo;
+      if (!T[bg] || seenBg.has(bg)) return false;
+      seenBg.add(bg);
+      const cre = c.cre && CREATURES[c.cre] ? c.cre : null;
+      const nat = !!(cre && c.nat);
+      const animal = nat ? null : (c.animale && T[c.animale] ? c.animale : (!cre ? 'oro' : null));
+      if (cre && !nat && !animal) return false;
+      if (cre && !nat && T[bg].tipo === T[animal].tipo) return false;   // lo sfondo deve essere a contrasto con l'animale
+      const raw = cre ? (c.pedine == null ? per : c.pedine | 0) : 0;
+      const count = Math.max(0, Math.min(per, raw));
+      fields.push({ bg, animal, cre: count > 0 ? cre : null, nat, count, per, base });
+      magic.push({ tid: bg, level: Math.min(5, base + (per - count)) });
+      total += count;
+    }
+    if (total <= 0) return false;
+    const raw = String(o.nome || '').trim().replace(/\s+/g, ' ').slice(0, 24);
+    COMP.A = { name: !raw ? 'Casa senza nome' : (/^casa(\s|$)/i.test(raw) ? raw : 'Casa ' + raw), fields, magic };
+    return true;
+  }
+
+  /* Stato compatto dello stemma corrente (stesso formato dell'editor). */
+  function stemmaCompact() {
+    const fs = COMP.A.fields, n = fs.length;
+    return {
+      forma: FORM_NAME[n],
+      nome: COMP.A.name === 'Casa senza nome' ? '' : COMP.A.name,
+      campi: fs.map(f => {
+        const per = f.per || FORM_PER[n];
+        return { cre: f.cre, animale: f.animal || 'oro', nat: !!f.nat, sfondo: f.bg, pedine: f.count, slot: per, vuoti: per - f.count };
+      })
+    };
+  }
+
+  /* Esagoni di schieramento delle pedine (colonne posteriori del proprio lato). */
+  function deployCells(side) {
+    const fields = COMP[side].fields, n = fields.length, cells = [];
+    if (side === 'B') {                      // avversario: campo 0 in q=10 (retro), campo 1 in q=9 (fronte)
+      fields.forEach((f, fi) => { for (let k = 0; k < f.count && k < DEPLOY_ROWS.length; k++) cells.push({ fi, q: DEPLOY_Q.B[fi], r: DEPLOY_ROWS[k] }); });
+      return cells;
+    }
+    const FRONT = 1, BACK = 0, R4 = DEPLOY_ROWS;
+    if (n === 1) {                           // semplice: 8 pedine → 4 in prima colonna, 4 in seconda
+      const order = [...R4.map(r => ({ q: FRONT, r })), ...R4.map(r => ({ q: BACK, r }))];
+      for (let k = 0; k < fields[0].count && k < order.length; k++) cells.push({ fi: 0, q: order[k].q, r: order[k].r });
+      return cells;
+    }
+    if (n === 2) {                           // bipartito: campo 0 in prima colonna, campo 1 in seconda
+      fields.forEach((f, fi) => { const q = fi === 0 ? FRONT : BACK; for (let k = 0; k < f.count && k < R4.length; k++) cells.push({ fi, q, r: R4[k] }); });
+      return cells;
+    }
+    fields.forEach((f, fi) => {              // quadripartito: campi 0,1 in prima colonna (righe 1,3 / 5,7), 2,3 in seconda
+      const q = fi < 2 ? FRONT : BACK;
+      const rows = (fi % 2 === 0) ? [R4[0], R4[1]] : [R4[2], R4[3]];
+      for (let k = 0; k < f.count && k < rows.length; k++) cells.push({ fi, q, r: rows[k] });
+    });
+    return cells;
+  }
+
   /* ---------- Testi e helper araldici ---------- */
   const tinctureFill = tid => T[tid].grad ? `url(#${T[tid].grad})` : T[tid].hex;
   const frLower = tid => T[tid].fr.toLowerCase();
@@ -371,19 +479,17 @@ footer.foot{max-width:1520px;margin:8px auto 0;font-size:.7rem;color:var(--ink-s
     S = { round: 0, ptr: 0, order: [], active: null, units: [], magic: { A: [], B: [] }, floats: [], log: [], over: null };
     let id = 1;
     ['A', 'B'].forEach(side => {
-      COMP[side].fields.forEach((f, fi) => {
-        const q = DEPLOY_Q[side][fi];
-        for (let k = 0; k < f.count; k++) {
-          S.units.push({
-            id: id++, side, cre: f.cre, tid: f.nat ? null : f.animal, nat: !!f.nat,
-            q, r: DEPLOY_ROWS[k], hp: CREATURES[f.cre].res, maxHp: CREATURES[f.cre].res,
-            barrier: 0, slowed: 0, blocked: 0, caparbio: true, done: false, retaliated: false, movedThisTurn: 0
-          });
-        }
+      deployCells(side).forEach(c => {
+        const f = COMP[side].fields[c.fi];
+        S.units.push({
+          id: id++, side, cre: f.cre, tid: f.nat ? null : f.animal, nat: !!f.nat,
+          q: c.q, r: c.r, hp: CREATURES[f.cre].res, maxHp: CREATURES[f.cre].res,
+          barrier: 0, slowed: 0, blocked: 0, caparbio: true, done: false, retaliated: false, movedThisTurn: 0
+        });
       });
       S.magic[side] = COMP[side].magic.map(m => ({ tid: m.tid, level: m.level, charge: 0, used: false }));
     });
-    addLog('sys', `Schermaglia sul <b>Passo delle Rocche</b>: <b>${COMP.A.name}</b> contro <b>${COMP.B.name}</b>. Obiettivo: sconfiggere tutte le creature nemiche.`);
+    addLog('sys', `Schermaglia sul <b>Passo delle Rocche</b>: <b>${esc(COMP.A.name)}</b> contro <b>${esc(COMP.B.name)}</b>. Obiettivo: sconfiggere tutte le creature nemiche.`);
     startRound(1);
     renderAll();
     nextTurn();
@@ -538,8 +644,8 @@ footer.foot{max-width:1520px;margin:8px auto 0;font-size:.7rem;color:var(--ink-s
     S.over = a === 0 && b === 0 ? 'draw' : (b === 0 ? 'win' : 'lose');
     clearTimeout(aiTimer);
     ui.mode = 'idle';
-    const msg = S.over === 'win' ? `Vittoria! La ${COMP.B.name} è sconfitta al round ${S.round}.`
-      : S.over === 'lose' ? `Sconfitta: la ${COMP.A.name} non ha più creature (round ${S.round}).`
+    const msg = S.over === 'win' ? `Vittoria! La ${esc(COMP.B.name)} è sconfitta al round ${S.round}.`
+      : S.over === 'lose' ? `Sconfitta: la ${esc(COMP.A.name)} non ha più creature (round ${S.round}).`
       : `Pareggio al round ${S.round}: entrambe le compagnie sono annientate.`;
     addLog('sys', `<b>${msg}</b>`, 'sep');
     render();
@@ -611,7 +717,7 @@ footer.foot{max-width:1520px;margin:8px auto 0;font-size:.7rem;color:var(--ink-s
 
   function castSpell(side, idx, target) {
     const m = S.magic[side][idx], sp = T[m.tid];
-    const val = spellVal(m), whose = COMP[side].name;
+    const val = spellVal(m), whose = esc(COMP[side].name);
     const origin = nearestOrigin(side, target, sp.range);
     if (!origin || m.used || m.charge < m.level) return false;
     m.charge -= m.level; m.used = true;
@@ -690,6 +796,7 @@ footer.foot{max-width:1520px;margin:8px auto 0;font-size:.7rem;color:var(--ink-s
       const a = areas[i], bg = T[f.bg];
       body += `<rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" fill="${tinctureFill(f.bg)}"/>`
         + (bg.pat ? `<rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" fill="url(#pat-${bg.pat})"/>` : '');
+      if (!f.cre) return;
       clips += `<clipPath id="fc-${side}-${i}"><rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}"/></clipPath>`;
       const g = boxes[i], sc = g.size / 128;
       const layer = (k, col, op) =>
@@ -699,9 +806,11 @@ footer.foot{max-width:1520px;margin:8px auto 0;font-size:.7rem;color:var(--ink-s
     const divide = n === 1 ? '' : `<path d="${n === 2 ? 'M150 0 V360' : 'M150 0 V360 M0 180 H300'}" stroke="#20160c" stroke-opacity=".55" stroke-width="3"/>`;
     const desc = fs.map(f => {
       const bg = T[f.bg];
-      return `sfondo ${byFr(f.bg)} (${bg.kind}: ${bg.spell}), animale ${CREATURES[f.cre].name} ${f.nat ? 'al naturale' : adjFor(f.cre, f.animal) + ' (' + frLower(f.animal) + ')'}`;
+      return `sfondo ${byFr(f.bg)} (${bg.kind}: ${bg.spell}), ` + (f.cre
+        ? `animale ${CREATURES[f.cre].name} ${f.nat ? 'al naturale' : adjFor(f.cre, f.animal) + ' (' + frLower(f.animal) + ')'}`
+        : 'nessun animale');
     }).join('; ');
-    return `<title>Stemma di ${comp.name}: ${desc}</title><defs>${maskDefs(mp, fs.map(f => f.cre))}${clips}</defs>
+    return `<title>Stemma di ${esc(comp.name)}: ${desc}</title><defs>${maskDefs(mp, fs.filter(f => f.cre).map(f => f.cre))}${clips}</defs>
       <g clip-path="url(#shieldClip)"><rect width="300" height="360" fill="#2a2118"/>${body}${animals}<rect width="300" height="360" fill="url(#shade)"/>${divide}</g>
       <path d="${SHIELD_PATH}" fill="none" stroke="url(#rim)" stroke-width="12" stroke-linejoin="round"/>
       <path d="${SHIELD_PATH}" fill="none" stroke="#3a2a12" stroke-width="2.5" stroke-linejoin="round"/>`
@@ -710,17 +819,31 @@ footer.foot{max-width:1520px;margin:8px auto 0;font-size:.7rem;color:var(--ink-s
 
   function compLine(side) {
     const c = COMP[side];
-    return c.fields.map(f => `${f.count} × ${f.nat ? CREATURES[f.cre].name + ' al naturale' : CREATURES[f.cre].name + ' ' + adjFor(f.cre, f.animal)}`).join(' + ')
-      + ' · ' + c.magic.map(m => `${T[m.tid].spell} L${m.level}`).join(', ');
+    const units = c.fields.filter(f => f.cre && f.count > 0)
+      .map(f => `${f.count} × ${CREATURES[f.cre].name}${f.nat ? ' al naturale' : ' ' + adjFor(f.cre, f.animal)}`);
+    const mags = c.magic.map(m => `${T[m.tid].spell} L${m.level}`);
+    return (units.length ? units.join(' + ') + ' · ' : '') + mags.join(', ');
+  }
+
+  function shieldLabel(side) {
+    const c = COMP[side];
+    return 'Stemma di ' + c.name + ': ' + c.fields.map(f => `sfondo ${byFr(f.bg)} (${T[f.bg].kind}: ${T[f.bg].spell}), ` + (f.cre ? `animale ${CREATURES[f.cre].name} ${f.nat ? 'al naturale' : adjFor(f.cre, f.animal)}` : 'nessun animale')).join('; ');
   }
 
   function renderAll() {
     $('shieldA').innerHTML = miniShieldHtml('A');
     $('shieldB').innerHTML = miniShieldHtml('B');
-    $('shieldA').setAttribute('aria-label', 'Stemma della ' + COMP.A.name + ': ' + COMP.A.fields.map(f => `sfondo ${byFr(f.bg)} (${T[f.bg].kind}: ${T[f.bg].spell}), animale ${CREATURES[f.cre].name} ${adjFor(f.cre, f.animal)}`).join('; '));
-    $('shieldB').setAttribute('aria-label', 'Stemma della ' + COMP.B.name + ': ' + COMP.B.fields.map(f => `sfondo ${byFr(f.bg)} (${T[f.bg].kind}: ${T[f.bg].spell}), animale ${CREATURES[f.cre].name} ${adjFor(f.cre, f.animal)}`).join('; '));
+    $('shieldA').setAttribute('aria-label', shieldLabel('A'));
+    $('shieldB').setAttribute('aria-label', shieldLabel('B'));
+    $('houseA').textContent = COMP.A.name;
+    $('houseB').textContent = COMP.B.name;
     $('subA').textContent = compLine('A');
     $('subB').textContent = compLine('B');
+    const btnEdit = $('btnEdit');
+    if (btnEdit) { btnEdit.setAttribute('href', editHref); btnEdit.title = "Torna all'editor dello stemma con la compagnia attuale"; }
+    const foot = $('foot');
+    if (foot) foot.innerHTML = `Plancia di gioco — mock v0.5 · <strong>${esc(COMP.A.name)}</strong>: ${esc(compLine('A'))} · contro <strong>${esc(COMP.B.name)}</strong>: ${esc(compLine('B'))}. <a href="${editHref}">✎ Modifica lo stemma nell'editor</a>. Sagome delle creature di pubblico dominio (A. C. Fox-Davies / G. Johnston, Wikimedia Commons — vedi <a href="../CREDITS.md">CREDITS.md</a>).`;
+    document.title = `Herald of Might and Magic · Plancia di gioco — ${COMP.A.name} vs ${COMP.B.name}`;
     render();
   }
 
@@ -755,16 +878,16 @@ footer.foot{max-width:1520px;margin:8px auto 0;font-size:.7rem;color:var(--ink-s
     const tl = $('turnLabel');
     if (S.over) { tl.innerHTML = 'Partita conclusa'; tl.className = 'turn over'; }
     else if (u) {
-      tl.innerHTML = `Turno di <strong>${COMP[u.side].name}</strong> · ${unitName(u)}`;
+      tl.innerHTML = `Turno di <strong>${esc(COMP[u.side].name)}</strong> · ${unitName(u)}`;
       tl.className = 'turn ' + (u.side === 'A' ? 'ta' : 'tb');
     }
     const ov = $('overlay');
     if (S.over) {
       const title = S.over === 'win' ? 'Vittoria!' : S.over === 'lose' ? 'Sconfitta' : 'Pareggio';
-      const text = S.over === 'win' ? `Tutte le creature della ${COMP.B.name} sono state sconfitte in ${S.round} round.`
-        : S.over === 'lose' ? `Tutte le creature della ${COMP.A.name} sono state sconfitte in ${S.round} round.`
+      const text = S.over === 'win' ? `Tutte le creature della ${esc(COMP.B.name)} sono state sconfitte in ${S.round} round.`
+        : S.over === 'lose' ? `Tutte le creature della ${esc(COMP.A.name)} sono state sconfitte in ${S.round} round.`
         : `Entrambe le compagnie sono state annientate in ${S.round} round.`;
-      ov.innerHTML = `<div class="overlay"><div class="ov-card"><div class="ov-crest">${S.over === 'win' ? '⚔' : S.over === 'lose' ? '☠' : '⚖'}</div><h2>${title}</h2><p>${text}</p><button class="btn primary" id="btnAgain">Nuova battaglia</button></div></div>`;
+      ov.innerHTML = `<div class="overlay"><div class="ov-card"><div class="ov-crest">${S.over === 'win' ? '⚔' : S.over === 'lose' ? '☠' : '⚖'}</div><h2>${title}</h2><p>${text}</p><div class="ov-btns"><button class="btn primary" id="btnAgain">Nuova battaglia</button><a class="btn" id="ovEdit" href="${editHref}">✎ Cambia stemma</a></div></div></div>`;
     } else if (ov.firstChild) {
       ov.innerHTML = '';
     }
@@ -917,7 +1040,7 @@ footer.foot{max-width:1520px;margin:8px auto 0;font-size:.7rem;color:var(--ink-s
     if (!act) { h.innerHTML = ''; return; }
     if (act.side === 'B') {
       h.classList.add('ai');
-      h.innerHTML = `<span class="hint-ico">⏳</span><span>Turno di <strong>${COMP.B.name}</strong>: ${unitName(act)} sta agendo…</span>`;
+      h.innerHTML = `<span class="hint-ico">⏳</span><span>Turno di <strong>${esc(COMP.B.name)}</strong>: ${unitName(act)} sta agendo…</span>`;
       return;
     }
     if (ui.mode === 'spell' && ui.spell != null) {
@@ -1028,7 +1151,7 @@ footer.foot{max-width:1520px;margin:8px auto 0;font-size:.7rem;color:var(--ink-s
         <button class="btn" id="btnWait" ${ownTurn ? '' : 'disabled'} title="Termina l'attivazione senza attaccare (Spazio)">Attendi <span class="kbd">Spazio</span></button>
         <div class="btn-note">${S.over ? 'Partita conclusa' : ownTurn ? 'Muovi e attacca cliccando sulla plancia.' : 'L\'avversario sta giocando…'}</div>
       </div>
-      <div class="spells-wrap"><div class="spells-h">Magie di <strong>${COMP[act.side].name}</strong> <span class="muted">· max 1 incantesimo per round${act.side === 'A' ? '' : ' (lato avversario)'}</span></div><div class="spells">${spells}</div></div>`;
+      <div class="spells-wrap"><div class="spells-h">Magie di <strong>${esc(COMP[act.side].name)}</strong> <span class="muted">· max 1 incantesimo per round${act.side === 'A' ? '' : ' (lato avversario)'}</span></div><div class="spells${S.magic[act.side].length > 2 ? ' four' : ''}">${spells}</div></div>`;
   }
 
   function render() {
@@ -1238,6 +1361,15 @@ footer.foot{max-width:1520px;margin:8px auto 0;font-size:.7rem;color:var(--ink-s
     $('overlay').addEventListener('click', e => { if (e.target.closest && e.target.closest('#btnAgain')) newGame(); });
     $('btnNew').addEventListener('click', () => newGame());
     document.addEventListener('keydown', onKey);
+
+    /* Stemma del giocatore: hash (dall'editor) → localStorage → compagnia dimostrativa Casa del Grifone */
+    let custom = false;
+    const fromHash = stemmaFromHash();
+    if (fromHash && applyStemma(fromHash.o)) custom = true;
+    else { const saved = stemmaFromStore(); if (saved && applyStemma(saved)) custom = true; }
+    if (custom) { try { localStorage.setItem(STEM_KEY, JSON.stringify(stemmaCompact())); } catch (e) {} }
+    editHref = 'creazione-scudo.html#stemma=' + b64urlEncode(JSON.stringify(stemmaCompact()));
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
     newGame();
   }
 

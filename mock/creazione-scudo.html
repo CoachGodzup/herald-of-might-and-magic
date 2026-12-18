@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="license" content="Sagome delle creature: pubblico dominio (A. C. Fox-Davies / G. Johnston, Wikimedia Commons) — vedi CREDITS.md">
 <title>Herald of Might and Magic — Creazione dello stemma (mock)</title>
 <style>
 :root{--parchment:#f3ead6;--ink:#2a2118;--ink-soft:#6b5b45;--card:#fbf6e9;--brass:#b88a2a;--crimson:#7a1f1f;--line:#d8c7a3;--radius:14px;--shadow:0 10px 30px rgba(50,35,10,.16)}
@@ -120,6 +121,8 @@ header.top .sub{color:var(--ink-soft);font-size:.92rem;margin:0}
 .btn:hover{border-color:var(--brass);background:#fff8e8}
 .btn.primary{background:var(--crimson);border-color:#5a1414;color:#fff4e2}
 .btn.primary:hover{background:#8d2626;border-color:#5a1414}
+#btnPlay{flex-basis:100%;padding:10px 13px;font-size:.95rem}
+.btn:disabled,.btn:disabled:hover{opacity:.45;cursor:not-allowed;background:#fffdf7;border-color:var(--line);color:var(--ink)}
 details.json{font-size:.82rem}
 details.json summary{cursor:pointer;color:var(--ink-soft)}
 details.json pre{margin:8px 0 0;padding:11px 12px;background:#221a12;color:#f0e2c4;border-radius:9px;overflow:auto;font-size:.78rem;line-height:1.5}
@@ -152,7 +155,7 @@ footer.foot{margin-top:26px;font-size:.78rem;color:var(--ink-soft);text-align:ce
         <p class="sub">Mock interattivo delle regole v0.5 — scegli il colore dell'animale: lo sfondo si adatta a contrasto ed è la magia, offensiva (smalto) o difensiva (metallo).</p>
       </div>
     </div>
-    <span class="badge">Mock giocabile · solo browser</span>
+    <span class="badge">Mock giocabile · editor → plancia</span>
   </header>
 
   <main class="layout">
@@ -186,10 +189,12 @@ footer.foot{margin-top:26px;font-size:.78rem;color:var(--ink-soft);text-align:ce
         <div class="total" id="total"></div>
         <div id="summary"></div>
         <div class="actions">
+          <button type="button" class="btn primary" id="btnPlay">⚔ Gioca la schermaglia →</button>
           <button type="button" class="btn" id="btnRandom">Stemma casuale</button>
           <button type="button" class="btn" id="btnClear">Svuota compagnia</button>
-          <button type="button" class="btn primary" id="btnCopy">Copia stemma (JSON)</button>
+          <button type="button" class="btn" id="btnCopy">Copia stemma (JSON)</button>
         </div>
+        <p class="hint" id="playHint" style="margin:-4px 0 10px">Scegli almeno una creatura e resta entro 240 PA: <strong>Gioca la schermaglia</strong> salva lo stemma e apre la plancia di gioco con questa compagnia.</p>
         <details class="json">
           <summary>JSON dello stemma</summary>
           <pre id="jsonOut"></pre>
@@ -198,7 +203,7 @@ footer.foot{margin-top:26px;font-size:.78rem;color:var(--ink-soft);text-align:ce
     </section>
   </main>
 
-  <footer class="foot">Herald of Might and Magic · mock di creazione dello stemma · v0.5 · nessuna risorsa esterna, apri il file direttamente nel browser. Le sagome delle creature derivano dai file di pubblico dominio di A. C. Fox-Davies su Wikimedia Commons.</footer>
+  <footer class="foot">Herald of Might and Magic · mock di creazione dello stemma · v0.5 · nessuna risorsa esterna, apri il file direttamente nel browser. Le sagome delle creature derivano dai file di pubblico dominio di A. C. Fox-Davies e G. Johnston su Wikimedia Commons (vedi <a href="../CREDITS.md" style="color:var(--crimson)">CREDITS.md</a>) · <a href="plancia.html" id="linkPlancia" style="color:var(--crimson)">Vai alla plancia di gioco →</a></footer>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
@@ -272,6 +277,12 @@ footer.foot{margin-top:26px;font-size:.78rem;color:var(--ink-soft);text-align:ce
 
   /* Sfondo predefinito (a contrasto) per ogni colore dell'animale: metallo su smalto, smalto su metallo */
   const DEFAULT_BG_BY_ANIMAL = { oro:'rosso', argento:'azzurro', rosso:'oro', azzurro:'argento', nero:'oro', verde:'argento' };
+  /* Nome della casata come viene mostrato: se manca "Casa" si aggiunge; "Casa senza nome" se vuoto. */
+  function displayHouse(raw) {
+    const h = String(raw || '').trim().replace(/\s+/g, ' ').slice(0, 24);
+    if (!h) return 'Casa senza nome';
+    return /^casa(\s|$)/i.test(h) ? h : 'Casa ' + h;
+  }
   const SLOT_DEFAULTS = [
     { animal:'oro',     bg:'rosso' },
     { animal:'rosso',   bg:'oro' },
@@ -429,7 +440,7 @@ footer.foot{margin-top:26px;font-size:.78rem;color:var(--ink-soft);text-align:ce
       return txt;
     }).join('; '));
     const house = state.house.trim();
-    $('houseLabel').innerHTML = (house ? 'Casa ' + escapeHtml(house) : 'Casa senza nome') + `<span class="motto">${escapeHtml(armyCaption())}</span>`;
+    $('houseLabel').innerHTML = escapeHtml(displayHouse(house)) + `<span class="motto">${escapeHtml(armyCaption())}</span>`;
   }
 
   function armyCaption() {
@@ -773,6 +784,74 @@ footer.foot{margin-top:26px;font-size:.78rem;color:var(--ink-soft);text-align:ce
     return JSON.stringify(out, null, 2);
   }
 
+  /* ---------- Collegamento con la plancia di gioco (mock/plancia.html) ---------- */
+  const STEM_KEY = 'hornm.stemma.v05';
+  function b64urlEncode(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    bytes.forEach(b => { bin += String.fromCharCode(b); });
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function b64urlDecode(str) {
+    let t = str.replace(/-/g, '+').replace(/_/g, '/');
+    while (t.length % 4) t += '=';
+    const bin = atob(t), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  /* Stato compatto (stesso formato letto dalla plancia). */
+  function compactState() {
+    const f = form();
+    return {
+      forma: state.form,
+      nome: state.house.trim().slice(0, 24),
+      campi: Array.from({ length: f.fields }, (_, i) => {
+        const cid = state.creatures[i];
+        const k = cid ? state.counts[i] : 0;
+        const nat = !!(cid && state.nat[i]);
+        return { cre: cid || null, animale: state.animalTincture[i], nat, sfondo: state.bg[i], pedine: k, slot: f.per, vuoti: f.per - k };
+      })
+    };
+  }
+  function applyCompact(o) {
+    if (!o || !FORMS[o.forma] || !Array.isArray(o.campi)) return false;
+    const f = FORMS[o.forma];
+    state.form = o.forma;
+    state.house = typeof o.nome === 'string' ? o.nome.slice(0, 24) : '';
+    for (let i = 0; i < 4; i++) {
+      state.animalTincture[i] = SLOT_DEFAULTS[i].animal;
+      state.bg[i] = SLOT_DEFAULTS[i].bg;
+      state.creatures[i] = null; state.counts[i] = 0; state.nat[i] = false;
+    }
+    for (let i = 0; i < Math.min(f.fields, o.campi.length); i++) {
+      const c = o.campi[i]; if (!c) continue;
+      if (T[c.animale]) state.animalTincture[i] = c.animale;
+      if (T[c.sfondo]) state.bg[i] = c.sfondo;
+      const cid = c.cre && CREATURES[c.cre] ? c.cre : null;
+      state.creatures[i] = cid;
+      state.counts[i] = cid ? Math.max(1, Math.min(f.per, (c.pedine == null ? f.per : c.pedine) | 0)) : 0;
+      state.nat[i] = !!(cid && c.nat);
+    }
+    ensureVisible();
+    state.bg = state.bg.map((b, i) => (i < f.fields ? b : b));
+    return true;
+  }
+  function playable() {
+    const f = form();
+    let tot = 0;
+    for (let i = 0; i < f.fields; i++) if (state.creatures[i]) tot += state.counts[i];
+    if (tot === 0) return { ok: false, reason: 'Schiera almeno una creatura per giocare la schermaglia' };
+    if (totalPa() > BUDGET) return { ok: false, reason: `Budget Punti Arma superato (${totalPa()} / ${BUDGET} PA): togli qualche pedina` };
+    return { ok: true, reason: '' };
+  }
+  function play() {
+    const p = playable();
+    if (!p.ok) { toast(p.reason); return; }
+    const json = JSON.stringify(compactState());
+    try { localStorage.setItem(STEM_KEY, json); } catch (e) {}
+    location.href = 'plancia.html#stemma=' + b64urlEncode(json);
+  }
+
   function render() {
     ensureVisible();
     renderForms();
@@ -780,6 +859,19 @@ footer.foot{margin-top:26px;font-size:.78rem;color:var(--ink-soft);text-align:ce
     renderSummary();
     renderShield();
     $('jsonOut').textContent = stateJson();
+    const p = playable();
+    const bp = $('btnPlay');
+    if (bp) {
+      bp.disabled = !p.ok;
+      bp.title = p.ok ? 'Salva lo stemma e apre la plancia di gioco con questa compagnia' : p.reason;
+    }
+    const hint = $('playHint');
+    if (hint) hint.innerHTML = p.ok
+      ? 'Pronto: <strong>Gioca la schermaglia</strong> salva lo stemma e apre la plancia di gioco con questa compagnia.'
+      : `⚠ ${p.reason}.`;
+    const lp = $('linkPlancia');
+    if (lp) lp.href = 'plancia.html#stemma=' + b64urlEncode(JSON.stringify(compactState()));
+    try { localStorage.setItem(STEM_KEY, JSON.stringify(compactState())); } catch (e) {}
   }
 
   function toast(msg) {
@@ -856,7 +948,25 @@ footer.foot{margin-top:26px;font-size:.78rem;color:var(--ink-soft);text-align:ce
     state.house = e.target.value;
     renderShield();
     $('jsonOut').textContent = stateJson();
+    const lp = $('linkPlancia');
+    if (lp) lp.href = 'plancia.html#stemma=' + b64urlEncode(JSON.stringify(compactState()));
   });
+
+  $('btnPlay').addEventListener('click', play);
+  const linkP = $('linkPlancia');
+  if (linkP) linkP.addEventListener('click', e => { e.preventDefault(); play(); });
+
+  /* Ripristino: stemma passato dalla plancia (#stemma=...) oppure ultimo stemma salvato. */
+  (function boot() {
+    let o = null;
+    const m = (location.hash || '').match(/[#&]stemma=([A-Za-z0-9_-]+)/);
+    if (m) { try { o = JSON.parse(b64urlDecode(m[1])); } catch (e) { o = null; } }
+    if (!o) { try { o = JSON.parse(localStorage.getItem(STEM_KEY) || 'null'); } catch (e) { o = null; } }
+    if (o && applyCompact(o)) {
+      $('houseInput').value = state.house;
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    }
+  })();
 
   renderWheel();
   render();
