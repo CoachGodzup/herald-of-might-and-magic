@@ -1,0 +1,197 @@
+{
+  "reference_pages": [
+    "https://commons.wikimedia.org/wiki/User:Ashoppio/sodacan",
+    "https://commons.wikimedia.org/wiki/User:SaluteVII/Gallery_of_Sodacan-style_assets"
+  ],
+  "palettes": {
+    "main": "https://commons.wikimedia.org/wiki/File:Sodacan_color_palette.svg",
+    "uncommon": "https://commons.wikimedia.org/wiki/File:Sodacan_uncommon_color_palette.svg"
+  },
+  "creatures": [
+    {
+      "key": "leone",
+      "name": "Leone",
+      "file": "leone.svg",
+      "sources": [
+        "or"
+      ],
+      "origin": "Lion Rampant Guardant Or - Sodacan.svg",
+      "url": "https://commons.wikimedia.org/wiki/File:Lion_Rampant_Guardant_Or_-_Sodacan.svg",
+      "author": "Ashoppio (ashoppio)",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "note": "Invariato rispetto all'originale; ricolorato per ogni tinta con la palette Sodacan.",
+      "natural": {
+        "steps": [
+          {
+            "source": "or",
+            "tincture": "buff",
+            "uncommon": true
+          }
+        ],
+        "note": "Al naturale: corpo Buff (leone leonato), lingua e artigli Gules invariati."
+      }
+    },
+    {
+      "key": "aquila",
+      "name": "Aquila",
+      "file": "aquila.svg",
+      "sources": [
+        "sable"
+      ],
+      "origin": "Eagle no crown-sodacan.svg",
+      "url": "https://commons.wikimedia.org/wiki/File:Eagle_no_crown-sodacan.svg",
+      "author": "Ashoppio (ashoppio)",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "note": "Invariato rispetto all'originale; becco e artigli restano Gules.",
+      "natural": {
+        "steps": [
+          {
+            "source": "sable",
+            "tincture": "brunatre",
+            "uncommon": true
+          },
+          {
+            "source": "gules",
+            "tincture": "or"
+          }
+        ],
+        "note": "Al naturale: piume Brunatre (aquila reale), becco e artigli Or."
+      }
+    },
+    {
+      "key": "grifone",
+      "name": "Grifone",
+      "file": "grifone.svg",
+      "sources": [
+        "argent",
+        "or"
+      ],
+      "origin": "Silver-Gold Griffin Supporter (Heraldry).svg",
+      "url": "https://commons.wikimedia.org/wiki/File:Silver-Gold_Griffin_Supporter_(Heraldry).svg",
+      "author": "Sodacan",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "note": "Invariato rispetto all'originale; corpo e ali uniti nella tinta della creatura.",
+      "natural": {
+        "steps": [
+          {
+            "source": "argent",
+            "tincture": "buff",
+            "uncommon": true
+          },
+          {
+            "source": "or",
+            "tincture": "brunatre",
+            "uncommon": true
+          }
+        ],
+        "note": "Al naturale: corpo leonino Buff, ali e testa d'aquila Brunatre (affinità con i due animali che lo compongono)."
+      }
+    },
+    {
+      "key": "cinghiale",
+      "name": "Cinghiale",
+      "file": "cinghiale.svg",
+      "sources": [
+        "argent"
+      ],
+      "origin": "White Boar Badge of Richard III.svg",
+      "url": "https://commons.wikimedia.org/wiki/File:White_Boar_Badge_of_Richard_III.svg",
+      "author": "Sodacan",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "note": "Rimosso il ciuffo d'erba del badge; criniera e zanne restano Or.",
+      "natural": {
+        "steps": [
+          {
+            "source": "argent",
+            "tincture": "brunatre",
+            "uncommon": true
+          }
+        ],
+        "note": "Al naturale: setole Brunatre, criniera e zanne Or invariati."
+      }
+    },
+    {
+      "key": "lupo",
+      "name": "Lupo",
+      "file": "lupo.svg",
+      "sources": [
+        "sable"
+      ],
+      "origin": "Wolf Supporter Heraldry.svg",
+      "url": "https://commons.wikimedia.org/wiki/File:Wolf_Supporter_Heraldry.svg",
+      "author": "LuminousityLotusWiki",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "note": "Layer grigio di ombra residuo unito alla sfumatura Inside più scura; lingua e artigli restano Gules.",
+      "natural": {
+        "steps": [
+          {
+            "source": "sable",
+            "tincture": "eisenfarbe",
+            "uncommon": true
+          }
+        ],
+        "note": "Al naturale: manto grigio Eisenfarbe, lingua e artigli Gules invariati."
+      },
+      "flatten": [
+        "#3f3f3f",
+        "#4d4d4d",
+        "#666666",
+        "#808080",
+        "#999999"
+      ]
+    },
+    {
+      "key": "viverna",
+      "name": "Viverna",
+      "file": "viverna.svg",
+      "sources": [
+        "vert"
+      ],
+      "origin": "Braganca Dragon.svg (derivato da Coat of Arms of Catherine of Braganza.svg di Sodacan)",
+      "url": "https://commons.wikimedia.org/wiki/File:Braganca_Dragon.svg",
+      "author": "Sodacan (originale), Eugenio Hansen, OFS (derivato)",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "note": "Invariato rispetto all'originale; lingua e artigli restano Gules.",
+      "natural": {
+        "steps": [
+          {
+            "source": "vert",
+            "tincture": "orange",
+            "uncommon": true
+          }
+        ],
+        "note": "Al naturale: creatura fantastica, scelta a contrasto (drago di fuoco) con la palette non comune Orange; lingua e artigli Gules invariati."
+      }
+    },
+    {
+      "key": "serpente",
+      "name": "Serpente",
+      "file": "serpente.svg",
+      "sources": [
+        "azure"
+      ],
+      "origin": "Arms of the House of Visconti (1395) - Carnation.svg (biscione estratto dallo scudo, senza bambino)",
+      "url": "https://commons.wikimedia.org/wiki/File:Arms_of_the_House_of_Visconti_(1395)_-_Carnation.svg",
+      "author": "CoachGodzup",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "note": "Estratto il solo biscione (senza scudo e senza il bambino); corona e dettagli invariati.",
+      "natural": {
+        "steps": [
+          {
+            "source": "azure",
+            "tincture": "tenne",
+            "uncommon": true
+          }
+        ],
+        "note": "Al naturale: biscione ramato Tenne (palette non comune; verde e blu sono già tinte araldiche del gioco); bambino, corona e dettagli invariati."
+      }
+    }
+  ]
+}

@@ -195,7 +195,7 @@ def target_ramp(tincture, uncommon=False):
     return label, inside, outline
 
 
-def build_map(src_cols, tincture, uncommon=False, outline_override=None):
+def build_map(src_cols, tincture, uncommon=False, outline_override=None, flatten=None):
     """Mappa i colori sorgente sulle 3 sfumature Inside + Outline della tinta."""
     label, inside, outline = target_ramp(tincture, uncommon)
     if outline_override:
@@ -218,7 +218,19 @@ def build_map(src_cols, tincture, uncommon=False, outline_override=None):
         sn = (s_lums[i] - s_min) / (s_max - s_min) if s_max > s_min else 1.0
         j = min(range(len(tgt)), key=lambda k: (abs(t_norm[k] - sn), -t_lums[k]))
         out[c] = norm_hex(tgt[j][0])
-    return label, out, [(c, out[c]) for c in src]
+    # --flatten: layer residui (es. grigi di ombra del lupo) uniti alla sfumatura Inside più scura
+    dark_inside = sorted(inside, key=lum)[0]
+    for c in (flatten or []):
+        c = norm_hex(c)
+        if c not in out:
+            out[c] = norm_hex(dark_inside)
+            out.setdefault('__extra__', [])
+    rows = [(c, out[c]) for c in src]
+    for c in (flatten or []):
+        c = norm_hex(c)
+        if c not in src:
+            rows.append((c, out[c]))
+    return label, out, rows
 
 
 def cmd_palette(args):
@@ -260,7 +272,8 @@ def cmd_recolor(args):
     src_cols = selected_sources(counts, source)
     if not src_cols:
         raise SystemExit(f"Nessun colore del gruppo '{source}' trovato in {args.input}.")
-    label, mapping, rows = build_map(src_cols, args.tincture, args.uncommon, args.outline)
+    flatten = [x.strip() for x in (args.flatten or '').split(',') if x.strip()]
+    label, mapping, rows = build_map(src_cols, args.tincture, args.uncommon, args.outline, flatten)
     if not rows:
         raise SystemExit('Nessun colore da mappare.')
     print(f"Riclororo gruppo '{norm_key(source)}' -> {label} ({args.tincture})")
@@ -282,7 +295,7 @@ def cmd_render(args):
         raise SystemExit('Inkscape non trovato: installalo o rasterizza con un altro strumento.')
     cmd = [inkscape, '--export-type=png', f'--export-filename={args.output}']
     if args.width:
-        cmd.append(f'-w {args.width}')
+        cmd += ['-w', str(args.width)]
     if args.bg == 'white':
         cmd += ['--export-background=white', '--export-background-opacity=1']
     else:
@@ -312,6 +325,7 @@ def main():
     p.add_argument('--source', default='auto', help='gruppo sorgente: auto | or | argent | sable | gules | vert | azure | purpure | orange | magenta')
     p.add_argument('--outline', help='colore outline esplicito (hex), sostituisce quello della palette')
     p.add_argument('--uncommon', action='store_true', help='usa la palette non comune per la tinta di destinazione')
+    p.add_argument('--flatten', default='', help='colori esadecimali separati da virgola da unire alla sfumatura Inside più scura (es. layer grigi residui)')
     p.set_defaults(func=cmd_recolor)
 
     p = sub.add_parser('render', help='rasterizza un SVG in PNG con Inkscape')
