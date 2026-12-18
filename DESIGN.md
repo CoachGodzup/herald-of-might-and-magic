@@ -11,7 +11,7 @@
 | **Versione** | Bozza 0.5 — 18 dicembre 2026 |
 
 > **Mock interattivi** (si aprono direttamente nel browser, senza dipendenze, e sono **collegati tra loro**):
-> - [`mock/creazione-scudo.html`](mock/creazione-scudo.html) — **editor dello stemma v0.5**: per ogni campo si sceglie l'animale, il suo colore e lo sfondo a contrasto (che è la magia). Il pulsante *⚔ Gioca la schermaglia →* salva lo stemma e apre la plancia con la compagnia appena creata.
+> - [`mock/creazione-scudo.html`](mock/creazione-scudo.html) — **editor dello stemma v0.5**: per ogni campo si sceglie l'animale, il suo colore (tinta o *Al naturale* come opzione) e lo sfondo libero (che è la magia; unica regola: non lo stesso colore dell'animale). Il pulsante *⚔ Gioca la schermaglia →* salva lo stemma e apre la plancia con la compagnia appena creata.
 > - [`mock/plancia.html`](mock/plancia.html) — **plancia di gioco v0.5**: schermaglia completa giocabile contro un'IA semplice sulla mappa *Passo delle Rocche* (regole del cap. 6). Senza uno stemma dell'editor gioca la compagnia dimostrativa *Casa del Grifone*; il pulsante *✎ Modifica stemma* riporta all'editor con lo stemma corrente.
 >
 > **Crediti e licenze degli asset**: [`CREDITS.md`](CREDITS.md) (bestiario in stile Sodacan: Ashoppio, Sodacan, LuminousityLotusWiki, Eugenio Hansen OFS, CoachGodzup — CC BY-SA / CC0 / CC BY).
@@ -20,13 +20,13 @@
 
 ## 1. Visione in una frase
 
-> Scegli uno **stemma** (semplice, bipartito o quadripartito) e, per ogni campo, un **animale** (creatura), il suo **colore** (una tinta o *al naturale*) e uno **sfondo a contrasto** che è la **magia** del campo: offensiva se lo sfondo è uno smalto, difensiva se è un metallo. Il colore dell'animale è il tipo delle tue pedine e decide i contrasti dei loro attacchi; lo sfondo decide la magia e non si ripete tra i campi. Schiera fino a **8 creature araldiche** (8, 4 + 4 o 2 + 2 + 2 + 2), lascia vuoti gli slot che vuoi per rendere più potenti le tue magie, e vinci la schermaglia sconfiggendo ogni creatura nemica su una griglia esagonale isometrica.
+> Scegli uno **stemma** (semplice, bipartito o quadripartito) e, per ogni campo, un **animale** (creatura), il suo **colore** (una tinta o *al naturale*) e uno **sfondo libero** che è la **magia** del campo: offensiva se lo sfondo è uno smalto, difensiva se è un metallo. Lo sfondo può essere qualsiasi tinta e ripetersi; unica eccezione: non lo stesso colore dell'animale. Il colore dell'animale è il tipo delle tue pedine e decide i contrasti dei loro attacchi; lo sfondo decide la magia e non si ripete tra i campi. Schiera fino a **8 creature araldiche** (8, 4 + 4 o 2 + 2 + 2 + 2), lascia vuoti gli slot che vuoi per rendere più potenti le tue magie, e vinci la schermaglia sconfiggendo ogni creatura nemica su una griglia esagonale isometrica.
 
 ### Pilastri di design
 
-1. **Lo stemma è la tua magia.** Ogni campo ha uno sfondo a contrasto che dà l'incantesimo del campo; la forma dello stemma fissa gli slot di colore disponibili e il livello base delle magie, e ogni slot lasciato vuoto rende più potente la magia di quel campo.
+1. **Lo stemma è la tua magia.** Ogni campo ha uno sfondo libero (tranne lo stesso colore dell'animale) che dà l'incantesimo del campo; la forma dello stemma fissa gli slot di colore disponibili e il livello base delle magie, e ogni slot lasciato vuoto rende più potente la magia di quel campo.
 2. **Ogni colore è una lama a doppio taglio.** Ogni smalto o metallo corrisponde a una magia, contrasta bene uno smalto (vantaggio) ed è debole contro un altro (svantaggio). Il contrasto vale per gli **attacchi delle creature** (in base al **colore dell'animale**) e per gli **incantesimi offensivi** (in base allo **sfondo**).
-3. **Un campo, un animale, uno sfondo.** Ogni campo dello stemma sceglie una creatura (l'animale), il suo colore (una tinta, ripetibile in altri campi, oppure *al naturale*) e uno sfondo a contrasto (metallo su smalto o smalto su metallo), diverso da quello degli altri campi; lo scudo raffigura l'animale di ogni campo una volta sola. Il colore dell'animale è il tipo delle pedine; lo sfondo è la magia del campo.
+3. **Un campo, un animale, uno sfondo.** Ogni campo dello stemma sceglie una creatura (l'animale), il suo colore (una tinta, ripetibile in altri campi, oppure *al naturale*) e uno sfondo libero (qualsiasi tinta, ripetibile tra i campi, ma non lo stesso colore dell'animale); lo scudo raffigura l'animale di ogni campo una volta sola. Il colore dell'animale è il tipo delle pedine; lo sfondo è la magia del campo.
 4. **Il mana si carica col tempo.** Ogni magia dello stemma ha la sua Carica: più l'incantesimo è forte, più round impiega a caricarsi.
 5. **Araldica viva e libera.** Le creature sono figure araldiche in stile Sodacan da Wikimedia Commons, ricolorabili con la palette Sodacan in ogni smalto o lasciate *al naturale* (palette non comune).
 
@@ -44,7 +44,7 @@ Home ─▶ Schermaglia (mappa, difficoltà) ─▶ Editor Stemma* ─▶ Compag
 
 1. **Home**: titolo, *Schermaglia*, *Sfida in due* (hotseat, post-MVP), *Crediti*, *Impostazioni*.
 2. **Schermaglia**: si sceglie mappa e difficoltà. A difficoltà Facile/Normale l'avversario (IA) mostra in anticipo stemma e compagnia; a Difficile li rivela solo dopo la conferma.
-3. **Editor Stemma**: forma, animali, colore di ogni animale, sfondo a contrasto (magia) di ogni campo, nome della casata; lo scudo disegna l'animale scelto in ogni campo, una volta sola (cap. 3.4–3.5).
+3. **Editor Stemma**: forma, animali, colore di ogni animale (tinta o Al naturale), sfondo libero (magia) di ogni campo, nome della casata; lo scudo disegna l'animale scelto in ogni campo, una volta sola (cap. 3.4–3.5).
 4. **Compagnia**: per ogni campo si sceglie quante pedine schierare (fino a 8 / 4 / 2, oppure *niente*); le pedine sono nel colore dell'animale del campo, oppure *al naturale* (scelta fatta nell'editor); gli slot non schierati restano vuoti e potenziano la magia del campo (cap. 5).
 5. **Schieramento**: le creature occupano gli esagoni delle 2 colonne posteriori del proprio lato.
 6. **Battaglia** (cap. 6).
@@ -119,7 +119,7 @@ Lo stemma è composto da **campi** (1, 2 o 4). Ogni campo sceglie:
 
 1. un **animale** (una delle 7 creature del bestiario, oppure *niente*);
 2. il **colore dell'animale**: una delle 6 tinte, **ripetibile** in più campi (es. due campi con animali rossi), oppure *al naturale*;
-3. uno **sfondo a contrasto**, che è la **magia** del campo: deve essere di **tipo opposto** al colore dell'animale (metallo su smalto, smalto su metallo) e **diverso** da quello scelto negli altri campi. Sfondo smalto → incantesimo offensivo; sfondo metallo → incantesimo difensivo.
+3. uno **sfondo libero**, che è la **magia** del campo: qualsiasi tinta (smalto → offensiva, metallo → difensiva), ripetibile tra i campi; **unica eccezione: non può avere lo stesso colore dell'animale** (con *al naturale* nessun vincolo).
 
 La forma dello stemma decide quanti **slot di colore**, quante **pedine per campo** e quale **livello base** ha la magia di ogni campo:
 
@@ -129,10 +129,10 @@ La forma dello stemma decide quanti **slot di colore**, quante **pedine per camp
 | **Bipartito** (partito) | 2 | 4 + 4 | 4 | **2** |
 | **Quadripartito** (inquartato) | 4 | 2 + 2 + 2 + 2 | 2 | **1** |
 
-Conseguenze del vincolo «sfondo a contrasto e distinto»:
+Conseguenze degli sfondi liberi (unica regola: sfondo ≠ colore dell'animale):
 
-- gli **sfondi** (cioè le magie dello stemma) sono sempre tinte diverse tra loro; gli **animali** possono ripetere lo stesso colore;
-- siccome i metalli sono solo due (Or, Argent), in uno stemma **al massimo 2 campi** possono avere uno sfondo metallo (quindi al massimo 2 magie difensive), mentre gli altri hanno per forza sfondo smalto (magie offensive);
+- gli **sfondi** possono essere qualsiasi tinta e ripetersi tra i campi; gli **animali** possono ripetere lo stesso colore;
+- qualsiasi combinazione smalto/metallo è ammessa (es. animale smalto su sfondo smalto), quindi le magie offensive/difensive si scelgono liberamente;
 - un campo con sfondo smalto deve avere un animale di **metallo** (oro o argento); un campo con sfondo metallo deve avere un animale di **smalto**. In un quadripartito servono quindi almeno 2 campi con animale di metallo; in un semplice le possibilità sono: animale smalto + sfondo metallo (es. Grifone rosso su fondo Or), animale metallo + sfondo smalto (es. Leone d'oro su fondo Gueules), animale al naturale + sfondo libero.
 
 Lo stemma produce quattro effetti concreti:
@@ -152,16 +152,16 @@ Lo stemma produce quattro effetti concreti:
 - **Anteprima scudo** in SVG (forma *heater*), aggiornata in tempo reale: sfondo di ogni campo con il suo tratteggio, **animale disegnato sullo scudo** (una volta per campo, con la sagoma della creatura come maschera ricolorabile), ombreggiatura e cornice metallica. Il pannello laterale mostra la ruota dei contrasti.
 - **Forma**: 3 pulsanti illustrati (Semplice / Bipartito / Quadripartito) con campi, pedine, animali e livello descritti.
 - **Campi**: per ogni campo, in quest'ordine:
-  1. **Colore dell'animale**: 6 pastiglie colore con sigla, nome francese e italiano, tipo, contrasti (▲ contrasta bene X, ▼ debole contro Y). Una tinta è disabilitata se non esiste per essa uno sfondo a contrasto libero (metalli o smalti già usati come sfondo dagli altri campi). Sotto: casella *Al naturale* per togliere la tinta al campo.
-  2. **Sfondo a contrasto = magia**: solo le tinte di tipo opposto all'animale (metallo su smalto, smalto su metallo); quelle già usate come sfondo da un altro campo sono disabilitate con spiegazione. Sotto: incantesimo risultante, tipo (offensiva/difensiva), bersaglio, raggio e nota di contrasto.
+  1. **Colore dell'animale**: 7 pastiglie uguali — 6 tinte con sigla, nome francese e italiano, tipo, contrasti (▲ contrasta bene X, ▼ debole contro Y) + **Al naturale** (NAT) come selezione uguale alle altre.
+  2. **Sfondo = magia**: tutte le 6 tinte, libere e ripetibili tra i campi; è disabilitata solo la tinta uguale al colore dell'animale (con *Al naturale* tutte abilitate). Sotto: incantesimo risultante, tipo (offensiva/difensiva), bersaglio, raggio e nota di contrasto.
   3. **Animale**: menu con le 7 creature (statistiche e costo) oppure *Niente*; stepper *Pedine* 1..N; etichetta PA spese. *Niente* = 0 pedine, N slot vuoti.
   4. **Riga di riepilogo** del campo: pedine schierate (es. «4 × Grifone rosso · V6 F6 R11»), tratto dell'animale, slot vuoti → livello risultante, avviso se il livello supera il tetto 5.
 - **Nome della casata** (max 24 caratteri, facoltativo) e **Punti Arma** spesi (x/240).
 - **Riepilogo live** per ogni magia: sfondo, incantesimo, livello, Carica necessaria, effetto ai vari livelli, indicatori degli slot (pieni/vuoti).
-- **Validazione**: ogni campo ha uno sfondo valido (a contrasto con il colore dell'animale e distinto dagli altri); Punti Arma ≤ 240; conferma obbligatoria per proseguire.
+- **Validazione**: ogni campo ha uno sfondo valido (diverso dal solo colore dell'animale); Punti Arma ≤ 240; conferma obbligatoria per proseguire.
 - **Lingua**: etichette delle tinte in francese (Or, Argent, Gueules, Azur, Sable, Sinople) con spiegazioni in italiano.
 - **Persistenza**: salvataggio automatico in `localStorage`; fino a 5 stemmi recenti; esportazione/importazione JSON.
-- Regola estetica consigliata ma non vincolante: alternare metalli e smalti tra campi adiacenti. Nessun effetto meccanico nel MVP oltre al vincolo di contrasto sfondo/animale.
+- Regola estetica consigliata ma non vincolante: alternare metalli e smalti tra campi adiacenti. Nessun effetto meccanico nel MVP oltre al divieto di stesso colore sfondo/animale.
 - **Implementazione attuale**: `mock/creazione-scudo.html` (v0.5), pagina autonoma con i token Sodacan delle 7 creature (6 tinte + al naturale) incorporati in base64. Il pulsante **⚔ Gioca la schermaglia →** (attivo solo con almeno una pedina e PA ≤ 240; anche il link *Vai alla plancia di gioco →* a fondo pagina) salva lo stato compatto in `localStorage` e apre `mock/plancia.html#stemma=…`; la plancia applica lo stemma, mostra la compagnia schierata e offre **✎ Modifica stemma** per tornare all'editor con lo stesso stato (round-trip completo, anche per quadripartiti con campi *Niente* o animali *al naturale*).
 
 ### 3.6 Incantesimi di stemma
@@ -540,7 +540,7 @@ Schermata di battaglia completa (MVP): come il mock, con in più scelta del perc
 - **Contrasto**: ×1,5 = un colpo di vantaggio vale quasi un attacco e mezzo; ×0,75 = attacchi poco efficaci. Vale per gli attacchi delle creature (colore dell'animale) e per gli incantesimi offensivi (sfondo); non per cura e barriera.
 - **Magie**: 6 incantesimi (4 offensivi dagli smalti, 2 difensivi dai metalli); livello 1–5 (base 3 / 2 / 1 + slot vuoti del campo, max 5); costo in Carica = livello; 1 incantesimo per round per lato; Carica massima 5. Valori a L1: Egida 3, Rugiada 4, Vampa 4, Onda d'Urto 2 (ad area), Mano dell'Abisso 2 + rallentato, Groviglio 1 + bloccato.
 - **Slot vuoti**: ogni pedina non schierata vale +1 livello (e +1 round di attesa per un lancio) alla magia del suo campo; è il prezzo per rinunciare a una pedina. Con *Niente* in un campo: semplice → L5, bipartito → L5, quadripartito → L3.
-- **Sfondi e animali**: gli sfondi sono sempre distinti; al massimo 2 magie difensive (i metalli sono 2) e almeno 1–2 magie offensive. Gli animali dei campi con sfondo smalto sono di metallo (Or/Argent) e quelli con sfondo metallo sono smalti; i colori degli animali possono ripetersi. In un quadripartito servono almeno 2 animali di metallo.
+- **Sfondi e animali**: gli sfondi sono liberi (qualsiasi tinta, ripetibile) e l'unico vincolo è non usare lo stesso colore dell'animale nello stesso campo; le magie offensive/difensive dipendono solo dal tipo dello sfondo scelto.
 - **Budget compagnia**: 240 PA. 8 Leoni, 8 Grifoni o 8 Cinghiali entrano; 8 Viverne (272 PA) no → 7 Viverne + 1 slot vuoto (L4).
 - **Punti di attenzione da playtest**: il Volo su mappe con ostacoli; il Cinghiale con Caparbietà + cure + barriera; lo scudo semplice con 6 pedine e magia L5 (o niente pedine e magia L5) contro compagnie complete; la Carica iniziale (le magie L3+ non esistono prima del round 3–5); il tetto al livello 5; l'*al naturale* (rischio che sia troppo forte o troppo debole); la scelta di una sola creatura per campo (varietà vs. potenza); l'equilibrio tra magie difensive (barriera/cura senza contrasto) e offensive; la ripetizione del colore dell'animale in più campi.
 
@@ -555,7 +555,7 @@ Schermata di battaglia completa (MVP): come il mock, con in più scelta del perc
 | **Recolor SVG** | I file Commons possono avere struttura complessa (layer di ombre, accenti): il ricoloro va verificato su ogni file (es. layer grigio del lupo unito alla sfumatura più scura). |
 | **Al naturale** | Capire in playtest se la neutralità basta o se serve un piccolo incentivo (es. +1 Resistenza). |
 | **Magie difensive** | Egida dell'Aurora (barriera) e Rugiada Lunare (cura) non usano il contrasto e la barriera si somma: verificare che non rendano i metalli troppo forti, che la barriera non vada limitata (tetto o scadenza a fine round) e che l'assenza di contrasto non le renda troppo deboli contro i danni alti. |
-| **Sfondi distinti e contrasto** | Il vincolo «sfondo a contrasto, diverso per campo» limita i quadripartiti: al massimo 2 sfondi metallo (difensivi) e almeno 2 animali di metallo. Verificare se è una restrizione desiderabile o se conviene allentarla (es. sfondi ripetuti ma con incantesimi diversi). |
+| **Sfondi liberi** | Gli sfondi sono liberi (unica regola: non lo stesso colore dell'animale) e ripetibili; verificare in playtest se riduce la varietà o se conviene reintrodurre un incentivo a sfondi diversi. |
 | **Tetto livello 5** | Regge con 8 slot? Alternative: livello massimo 4, oppure +1 livello per ogni 2 slot vuoti oltre il primo. Con *Niente* un campo del bipartito arriva subito a L5 (base 2 + 4 slot vuoti). |
 | **Carica** | Le Cariche partono da 0: verificare se il primo round senza magie di livello alto è accettabile o se partire con 1 Carica per magia. |
 | **Una creatura per campo** | Il campo schiera solo un tipo di creatura (8 / 4 / 2 copie): verificare se la varietà basta, se il budget 240 PA regge (8 Viverne no) e se conviene permettere 2 creature diverse nello stesso campo del bipartito (2 + 2). |
@@ -587,7 +587,7 @@ Schermata di battaglia completa (MVP): come il mock, con in più scelta del perc
 - **Al naturale**: animale raffigurato nei colori naturali, senza tinta: nessun contrasto.
 - **Animale del campo**: la creatura scelta per un campo dello stemma (una sola per campo, oppure *niente*); tutte le pedine del campo sono di quel tipo e lo scudo la raffigura una volta sola.
 - **Colore dell'animale**: la tinta (o *al naturale*) scelta per l'animale di un campo; è il **tipo** delle pedine del campo e decide il contrasto dei loro attacchi. Può ripetersi in più campi.
-- **Sfondo**: la tinta dello sfondo del campo, a contrasto con il colore dell'animale (metallo su smalto o smalto su metallo) e distinta dagli altri campi; è la **magia** del campo (offensiva se smalto, difensiva se metallo).
+- **Sfondo**: la tinta dello sfondo del campo, libera (unica regola: diversa dal colore dell'animale) e ripetibile tra i campi; è la **magia** del campo (offensiva se smalto, difensiva se metallo).
 - **Slot di colore**: posto nella compagnia fornito da un campo dello stemma (8 / 4 / 2); può essere pieno (pedina nel colore dell'animale o al naturale) o vuoto (pedina non schierata).
 - **Livello della magia**: potenza dell'incantesimo di un campo = livello base (3 semplice, 2 bipartito, 1 quadripartito) + slot vuoti di quel campo, max 5.
 - **Carica**: mana per magia (0–5); +1 all'inizio di ogni proprio round; lanciare un incantesimo costa tanti punti quanti è il suo livello.

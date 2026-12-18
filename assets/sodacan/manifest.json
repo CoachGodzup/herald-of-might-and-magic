@@ -131,11 +131,11 @@
         "steps": [
           {
             "source": "sable",
-            "tincture": "eisenfarbe",
+            "tincture": "brunatre",
             "uncommon": true
           }
         ],
-        "note": "Al naturale: manto grigio Eisenfarbe, lingua e artigli Gules invariati."
+        "note": "Al naturale: manto bruno Brunatre (palette non comune), lingua e artigli Gules invariati."
       },
       "flatten": [
         "#3f3f3f",

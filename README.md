@@ -2,7 +2,7 @@
 
 > Titolo di lavoro — tattico a turni su griglia esagonale isometrica, schermaglia 1v1 nel browser (desktop), senza installazione.
 
-Scegli uno **stemma** (semplice, bipartito o quadripartito): ogni campo ha un **animale** (una delle 7 creature del bestiario in stile Sodacan), il suo **colore** (una tinta o *al naturale*) e uno **sfondo a contrasto** che è la **magia** del campo (offensiva se smalto, difensiva se metallo). Il colore dell'animale decide i contrasti degli attacchi delle tue pedine; lo sfondo decide l'incantesimo. Schiera fino a 8 creature, lascia vuoti gli slot per potenziare le magie e sconfiggi tutte le creature nemiche.
+Scegli uno **stemma** (semplice, bipartito o quadripartito): ogni campo ha un **animale** (una delle 7 creature del bestiario in stile Sodacan), il suo **colore** (una tinta o *al naturale*) e uno **sfondo libero** che è la **magia** del campo (offensiva se smalto, difensiva se metallo; unica regola: non lo stesso colore dell'animale). Il colore dell'animale decide i contrasti degli attacchi delle tue pedine; lo sfondo decide l'incantesimo. Schiera fino a 8 creature, lascia vuoti gli slot per potenziare le magie e sconfiggi tutte le creature nemiche.
 
 **Stato attuale: bozza 0.5** — documento di design e due mock interattivi autonomi, senza dipendenze, collegati tra loro.
 
@@ -12,7 +12,7 @@ Si aprono direttamente nel browser (doppio clic sul file):
 
 | File | Cosa fa |
 |---|---|
-| [`mock/creazione-scudo.html`](mock/creazione-scudo.html) | **Editor dello stemma (v0.5)**: forma, animale, colore dell'animale, sfondo a contrasto = magia; scudo disegnato in tempo reale, Punti Arma, livelli delle magie. |
+| [`mock/creazione-scudo.html`](mock/creazione-scudo.html) | **Editor dello stemma (v0.5)**: forma, animale, colore dell'animale (tinta o Al naturale come opzione), sfondo libero = magia; scudo disegnato in tempo reale, Punti Arma, livelli delle magie. |
 | [`mock/plancia.html`](mock/plancia.html) | **Plancia di gioco (v0.5)**: schermaglia completa giocabile contro un'IA semplice sulla mappa *Passo delle Rocche*, con **avversario generato da seed** riutilizzabile (`#seed=...`; `classico` = 4 Grifoni d'argento + 4 Cinghiali neri) — movimento, attacchi, ritorsioni, abilità, incantesimi con effetti Kenney, Carica, barriera, stati, caselle smalti con bonus, squadre 1/2 e barra dell'equilibrio, vittoria/sconfitta. |
 
 **Sono collegati**: nell'editor il pulsante **⚔ Gioca la schermaglia →** (o il link a fondo pagina) salva lo stemma e apre la plancia con la compagnia appena creata; dalla plancia **✎ Modifica stemma** (in alto, nel menu di fine partita e a fondo pagina) riporta all'editor con lo stemma e la compagnia correnti. Lo stesso collegamento funziona anche via `localStorage` (ultimo stemma salvato).
