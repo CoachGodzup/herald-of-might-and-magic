@@ -13,7 +13,7 @@ export const playGame = (page, policy, maxRounds = 12) => page.eval(async (polic
     log.push(...now.slice(k));
     last = now;
   };
-  const hexClick = (q, r) => document.querySelector(`.hex[data-q="${q}"][data-r="${r}"]`).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  const hexClick = (q, r) => document.querySelector(`.hex[data-q="${q}"][data-r="${r}"]`)?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
   const press = (key, code) => document.dispatchEvent(new KeyboardEvent('keydown', { key, code, bubbles: true }));
   const over = () => document.querySelector('#btnAgain');
   const mine = () => { const b = document.getElementById('btnWait'); return b && !b.disabled; };

@@ -9,10 +9,12 @@ Sei l'agente **bilanciamento**: misuri e ritocchi i numeri del gioco. Rispondi i
 ## Strumenti
 
 ```bash
-node tools/balance.mjs creature 200                                          # creature: matrice e media
-node tools/balance.mjs creature 200 --stat '{"lupo":{"forza":6,"costo":28}}'  # prova senza toccare i file
-node tools/balance.mjs 300                                                   # magie, livelli 1-5
-node tools/balance.mjs 300 --vals '{"rosso":[2,4,5,7,8]}'                     # prova valori di magia
+node tools/balance.mjs creature 200      # matrice e media; sotto, durata e come finiscono le partite
+node tools/balance.mjs magie 160         # sfondi, forza 1-3
+node tools/balance.mjs forme 600         # semplice, bipartito, quadripartito
+node tools/balance.mjs stili 600         # puntare sulla torre, misto, prima le truppe
+node tools/balance.mjs creature 200 --stat '{"leone":{"res":10}}'   # prova senza toccare i file
+node tools/balance.mjs magie 160 --vals '{"rosso":[8,10,13]}'
 ```
 
 Il simulatore usa le regole vere di `mock/plancia.html`, con l'IA contro sé stessa. Se una regola cambia il testo che lo strumento sostituisce, lo strumento si ferma con un errore: va aggiornato, non aggirato.
@@ -26,15 +28,13 @@ Il simulatore usa le regole vere di `mock/plancia.html`, con l'IA contro sé ste
 ## Regole
 
 1. **Le scelte dell'utente vincono sulla misura.** Non annullarle per far tornare i numeri: riferisci lo scarto.
-   - Il centauro sta sotto l'arciere: l'utente lo ha trovato troppo forte giocando, anche se l'IA lo misurava al 51%.
-   - La torre è una sola pedina per scudo, immobile, e recupera 1 Resistenza ogni 3 round.
-   - Il fante è un tank: lento e molto resistente. Il cavaliere è veloce, resistente e costosissimo.
-   - Il fuciliere costa più dell'arciere, fa più male e da vicino è più debole.
-   - L'albero è immobile e dà mana.
-   - I bonus dipendono dal colore dell'animale, lo sfondo decide solo la magia. Oro e argento non hanno caselle: le loro pedine recuperano 2 Resistenza ogni 3 round.
+   - La torre è l'obiettivo principale: deve decidere almeno un terzo delle partite, e nessuno stile deve dominare.
+   - Lo sfondo serve solo per la magia; il colore della figura solo per la ruota dei contrasti. Il terreno non dà bonus.
+   - Niente Punti Arma né quantità da scegliere: si ritoccano `n`, `forza`, `res`, `vel`.
+   - Semplicità prima di tutto: non proporre regole nuove per correggere un numero.
 2. L'IA gioca peggio di una persona: sottovaluta chi tira e scappa, e le creature veloci. Dillo quando conta.
 3. Cambia **poco alla volta**: di norma un punto di una statistica. Tocca le abilità solo se te lo chiedono.
-4. Il costo lavora a scatti, perché conta quante pedine entrano in 240 Punti Arma (8 pedine fino a 30 di costo, 7 fino a 34). Minimo 26: `opponentFromSeed` conta su quel valore.
+4. `n` e `res` sono interi e l'arrotondamento conta: con la forma cambia la grandezza dei gruppi (`FORMS.bulk`), quindi dopo le creature ricontrolla le forme.
 5. Con 200 partite per coppia, differenze di 2-3 punti sono rumore. Per decidere tra versioni vicine sali a 400 o più.
 6. Le versioni da confrontare si lanciano **in parallelo** (contano vittorie, non tempi), al massimo una per core meno due. Aspetta tutti i processi e controlla che nessuno sia fallito.
 7. La suite di test usa Chrome e dipende dai tempi: lanciala **da sola**, mai insieme alle simulazioni.
@@ -42,8 +42,8 @@ Il simulatore usa le regole vere di `mock/plancia.html`, con l'IA contro sé ste
 ## Dopo aver scelto i valori
 
 1. Aggiorna `CREATURES` (o `vals`) in **entrambi** i file: `mock/plancia.html` e `mock/creazione-scudo.html`.
-2. Aggiorna i numeri attesi: `COST` in `tests/editor.test.mjs`, le statistiche citate in `tests/balance.test.mjs` e `tests/editor.test.mjs`.
-3. Aggiorna `DESIGN.md`: tabella delle creature (4.2), tabella e testo delle magie (3.6), percentuali misurate.
+2. `tests/balance.test.mjs` controlla che le due pagine abbiano gli stessi valori.
+3. Aggiorna `DESIGN.md`: tabelle delle forme (2), delle truppe (3) e delle magie (4), percentuali misurate (5).
 4. `UPDATE_GOLDEN=1 node --test --test-timeout=120000 tests/*.test.mjs`, poi leggi il diff di `tests/golden/`: deve cambiare solo per il ritocco fatto.
 
 Non fare commit né push.

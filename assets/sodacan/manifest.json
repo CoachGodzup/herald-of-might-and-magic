@@ -909,6 +909,42 @@
           ]
         }
       }
+    },
+    {
+      "key": "cavallo",
+      "name": "Cavallo",
+      "file": "cavallo.svg",
+      "origin": "Coat of Arms of Dartford Grammar School for Girls.svg",
+      "url": "https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Dartford_Grammar_School_for_Girls.svg",
+      "author": "ProfAuthor (cavallo da Arms of Kent County Council di Fenn-O-maniC, a sua volta da Arms of Mark Phillips)",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "note": "Estratto il solo cavallo rampante dello scudo; geometria invariata. Il manto prende la tinta.",
+      "natural": {
+        "tints": {
+          "corpo": {
+            "tincture": "brunatre",
+            "uncommon": true
+          }
+        },
+        "note": "Al naturale: manto Brunatre."
+      },
+      "parts": {
+        "corpo": {
+          "chiaro": [
+            "#ffffff"
+          ],
+          "medio": [
+            "#f0f0ec"
+          ],
+          "scuro": [
+            "#d5d5d0"
+          ],
+          "bordo": [
+            "#666666"
+          ]
+        }
+      }
     }
   ]
 }

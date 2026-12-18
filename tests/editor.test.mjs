@@ -3,7 +3,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { launch, mockUrl } from './browser.mjs';
 
-const COST = { leone: 30, aquila: 26, grifone: 30, cinghiale: 28, lupo: 26, viverna: 34, serpente: 32, centauro: 31, arciere: 26, torre: 80, angelo: 32, fuciliere: 36, fante: 30, cavaliere: 60, gigante: 40, albero: 26 };
+const ROSTER = ['leone', 'cinghiale', 'cavallo', 'gigante', 'aquila', 'grifone', 'angelo', 'arciere', 'centauro'];
 let browser;
 before(async () => { browser = await launch(); });
 after(() => browser?.close());
@@ -22,9 +22,9 @@ test('il clic su un campo apre il popup e le scelte si salvano', async () => {
   const p = await editor();
   await p.click(field(0));
   assert.ok(await p.popOpen());
-  await p.click(opt('c:aquila')); await p.click(opt('t:verde')); await p.click(opt('b:argento')); await p.click(opt('n:2'));
+  await p.click(opt('c:aquila')); await p.click(opt('t:verde')); await p.click(opt('b:argento'));
   const f = (await p.stemma()).campi[0];
-  assert.deepEqual([f.cre, f.animale, f.sfondo, f.pedine, f.vuoti], ['aquila', 'verde', 'argento', 2, 2]);
+  assert.deepEqual(f, { cre: 'aquila', animale: 'verde', nat: false, sfondo: 'argento' });
   await p.click(field(1));
   assert.ok(await p.eval(() => document.getElementById('pop').classList.contains('right')), 'il popup passa al lato del nuovo campo');
   await done(p);
@@ -41,43 +41,41 @@ test('sfondo e animale non hanno mai lo stesso colore', async () => {
   await done(p);
 });
 
-test('i Punti Arma non si superano', async () => {
+test('sullo scudo c\'è una figura per ogni truppa', async () => {
   const p = await editor();
-  for (const i of [0, 1]) { await p.click(field(i)); await p.click(opt('c:viverna')); }
-  const s = await p.stemma();
-  assert.ok(s.campi.reduce((a, f) => a + f.pedine * COST[f.cre], 0) <= 240);
-  assert.ok(s.campi.every(f => f.pedine >= 1));
+  await p.key('Escape');
+  for (const [form, n] of [['semplice', 3], ['bipartito', 4], ['quadripartito', 4]]) {
+    await p.click(`[data-form="${form}"]`);
+    assert.equal(await p.eval(() => document.querySelectorAll('#shield .beast').length), n, form);
+  }
   await done(p);
 });
 
-test('la scheda mostra numeri e bonus della creatura scelta', async () => {
+test('la scheda mostra numeri, ruolo e colore; la magia cresce con lo scudo che occupa', async () => {
   const p = await editor();
   await p.click(field(0));
-  const sheet = () => p.eval(() => ({ n: [...document.querySelectorAll('.sheet dl > div')].map(d => d.textContent), t: document.querySelector('.sheet').textContent }));
+  assert.deepEqual(await p.eval(() => [...document.querySelectorAll('.role')].map(r => r.querySelector('h3').textContent + r.querySelectorAll('.tile').length)), ['Terra4', 'Volo3', 'Tiro2']);
+  const sheet = () => p.eval(() => ({ n: [...document.querySelectorAll('.sheet dl > div')].map(d => d.textContent.replace(/\d+$/, '')), t: document.querySelector('.sheet').textContent }));
   await p.click(opt('c:centauro')); await p.click(opt('t:rosso')); await p.click(opt('b:oro'));
-  let s = await sheet();
-  assert.deepEqual(s.n, ['Salute9', 'Attacco4', 'Velocità5', 'Raggio3', 'Costo31']);
+  const s = await sheet();
+  assert.deepEqual(s.n, ['Truppa', 'Attacco', 'Salute', 'Velocità', 'Raggio']);
   assert.match(s.t, /×1,5 contro argento, ×0,75 contro azzurro/);
-  assert.match(s.t, /\+1 danno sulle caselle rosse/);
-  await p.click(opt('t:argento'));
-  assert.match((await sheet()).t, /recupera 2 salute ogni 3 round/);
-  await p.click(opt('t:nat')); await p.click(opt('b:rosso'));
-  s = await sheet();
-  assert.match(s.t, /nessun bonus/); assert.doesNotMatch(s.t, /caselle/);
-  await p.click(opt('c:'));
-  assert.equal(await p.eval(() => document.querySelector('.sheet')), null);
+  await p.click(opt('t:nat')); assert.match((await sheet()).t, /né forte né debole/);
+  const stars = () => p.eval(() => document.querySelector('.stars').getAttribute('aria-label'));
+  await p.click(opt('b:verde')); assert.equal(await stars(), 'livello 2 su 3');
+  await p.click(field(1)); await p.click(opt('b:verde')); assert.equal(await stars(), 'livello 3 su 3');
+  if (process.env.SHOTS) await p.screenshot(`${process.env.SHOTS}/pop.png`);
   await done(p);
 });
 
-test('la torre è una sola pedina in tutto lo scudo', async () => {
-  const p = await editor();
-  await p.click(field(0)); await p.click(opt('c:torre'));
-  const f = (await p.stemma()).campi[0];
-  assert.deepEqual([f.cre, f.pedine, f.vuoti], ['torre', 1, 3]);
-  assert.ok(await p.eval(() => document.querySelector('[data-key="n:2"]').disabled));
-  if (process.env.SHOTS) await p.screenshot(`${process.env.SHOTS}/pop.png`);
-  await p.click(field(1));
-  assert.ok(await p.eval(() => document.querySelector('[data-key="c:torre"]').disabled));
+test('uno scudo salvato con le creature di prima si apre lo stesso', async () => {
+  const old = { forma: 'bipartito', nome: 'Vecchia', campi: [{ cre: 'viverna', animale: 'oro', nat: false, sfondo: 'rosso', pedine: 3, slot: 4, vuoti: 1 }, { cre: null, animale: 'rosso', nat: false, sfondo: 'oro', pedine: 0, slot: 4, vuoti: 4 }] };
+  const hash = '#stemma=' + Buffer.from(JSON.stringify(old)).toString('base64url');
+  const p = await browser.newPage();
+  await p.goto(mockUrl('creazione-scudo.html', hash));
+  assert.deepEqual(await p.eval(() => JSON.parse(localStorage.getItem('hornm.stemma.v05')).campi.map(f => f.cre)), ['grifone', 'leone']);
+  await p.goto(mockUrl('plancia.html', hash));
+  assert.match(await p.eval(() => document.getElementById('houseA').title), /Grifone d'oro.*Leone rosso/);
   await done(p);
 });
 
@@ -94,26 +92,16 @@ test('tastiera: Invio apre, Esc chiude e ridà il fuoco al campo', async () => {
 
 test('300 scudi a caso rispettano tutti le regole', async () => {
   const p = await editor();
-  const bad = await p.eval(cost => {
+  const bad = await p.eval(roster => {
     const out = [];
     for (let i = 0; i < 300; i++) {
       document.getElementById('btnRandom').click();
       const s = JSON.parse(localStorage.getItem('hornm.stemma.v05'));
-      const pa = s.campi.reduce((a, f) => a + f.pedine * cost[f.cre], 0);
-      if (pa > 240 || s.campi.filter(f => f.cre === 'torre').length > 1 || s.campi.some(f => f.pedine < 1 || (f.cre === 'torre' && f.pedine > 1) || (!f.nat && f.animale === f.sfondo))) out.push(s);
+      if (s.campi.some(f => !roster.includes(f.cre) || (!f.nat && f.animale === f.sfondo)) || new Set(s.campi.map(f => f.cre)).size < s.campi.length) out.push(s);
     }
     return out;
-  }, COST);
+  }, ROSTER);
   assert.deepEqual(bad, []);
-  await done(p);
-});
-
-test('senza animali non si gioca', async () => {
-  const p = await editor();
-  await p.click('[data-form="semplice"]');
-  await p.click(field(0)); await p.click(opt('c:'));
-  await p.click('#btnPlay');
-  assert.ok(await p.eval(() => location.pathname.endsWith('creazione-scudo.html') && document.getElementById('toast').classList.contains('show')));
   await done(p);
 });
 
@@ -169,12 +157,12 @@ test('tutorial: si apre alla prima visita, si sfoglia, poi solo dal pulsante ?',
   const card = () => p.eval(() => document.getElementById('tut').hidden ? null : document.getElementById('tutTitle').textContent);
   const titles = [];
   for (let i = 0; i < 4; i++) { titles.push(await card()); await p.click('#tut .go'); }
-  assert.deepEqual(titles, ['Hai 8 pedine', "Il colore dell'animale", 'Lo sfondo', 'Il mana']);
+  assert.deepEqual(titles, ['Lo scudo è il tuo esercito', 'Il colore della figura', 'Lo sfondo è la magia', 'Abbatti la torre']);
   assert.equal(await card(), null);
   await p.goto(mockUrl('creazione-scudo.html') + '?di-nuovo');
   assert.equal(await card(), null, 'alla seconda visita non riappare');
   await p.click('#btnHelp');
-  assert.equal(await card(), 'Hai 8 pedine');
+  assert.equal(await card(), 'Lo scudo è il tuo esercito');
   await p.key('Escape');
   assert.equal(await card(), null);
   await p.click('#btnHelp'); await p.click(field(1));

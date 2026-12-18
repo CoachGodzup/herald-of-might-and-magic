@@ -9,9 +9,9 @@ import { fileURLToPath } from 'node:url';
 
 const at = p => new URL('../' + p, import.meta.url), read = p => readFileSync(at(p), 'utf8');
 
-test('112 token in entrambe le risoluzioni', () => {
+test('119 token in entrambe le risoluzioni', () => {
   const names = Object.entries(JSON.parse(read('assets/tokens.json'))).flatMap(([c, t]) => Object.keys(t).map(k => `${c}-${k}.png`)).sort();
-  assert.equal(names.length, 112);
+  assert.equal(names.length, 119);
   for (const dir of ['tokens', 'tokens-hd']) assert.deepEqual(readdirSync(at('assets/' + dir)).filter(f => f.endsWith('.png')).sort(), names);
 });
 
@@ -49,7 +49,7 @@ test('ricoloro: il bordo e le sfumature originali non restano nelle creature con
   const dir = mkdtempSync(join(tmpdir(), 'hornm-svg-'));
   try {
     const creatures = JSON.parse(read('assets/sodacan/manifest.json')).creatures.filter(c => c.parts);
-    assert.deepEqual(creatures.map(c => c.key).sort(), ['albero', 'angelo', 'arciere', 'cavaliere', 'centauro', 'cinghiale', 'fante', 'fuciliere', 'gigante', 'grifone', 'leone', 'lupo', 'torre']);
+    assert.deepEqual(creatures.map(c => c.key).sort(), ['albero', 'angelo', 'arciere', 'cavaliere', 'cavallo', 'centauro', 'cinghiale', 'fante', 'fuciliere', 'gigante', 'grifone', 'leone', 'lupo', 'torre']);
     for (const c of creatures) {
       const out = join(dir, c.key + '.svg');
       execFileSync('python3', [fileURLToPath(at('tools/sodacan.py')), 'creature', c.key, out, '--tincture', 'azure']);

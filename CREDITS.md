@@ -28,6 +28,7 @@ Le creature di `mock/creazione-scudo.html` e `mock/plancia.html` sono ricavate d
 | **Cavaliere** | [Emblem of the Royal Cavalry Armory of Seville.svg](https://commons.wikimedia.org/wiki/File:Emblem_of_the_Royal_Cavalry_Armory_of_Seville.svg) | Heralder (cavallo e cavaliere di Sodacan) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Estratto il solo cavaliere a cavallo. Manto, insegna, gualdrappa e piume prendono la tinta (al naturale Brunatre e Purpure); armatura invariata. |
 | **Gigante** | [Coat of Arms of Posen.svg](https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Posen.svg) | Glasshouse (con elementi di Sodacan e Heralder) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | Estratto il solo uomo selvatico, senza stendardo. Corona e cinta di foglie prendono la tinta (al naturale Tenne); pelle e barba invariate. |
 | **Albero** | [Bornasco-stemma.svg](https://commons.wikimedia.org/wiki/File:Bornasco-stemma.svg) | CoachGodzup | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Estratto il solo albero. La chioma prende la tinta (al naturale Purpure); tronco invariato. |
+| **Cavallo** | [Coat of Arms of Dartford Grammar School for Girls.svg](https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Dartford_Grammar_School_for_Girls.svg) | ProfAuthor; cavallo da [Arms of Kent County Council.svg](https://commons.wikimedia.org/wiki/File:Arms_of_Kent_County_Council.svg) di Fenn-O-maniC, a sua volta da Arms of Mark Phillips.svg | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Estratto il solo cavallo rampante. Il manto prende la tinta (al naturale Brunatre). |
 | **Angelo** | [Angelic Supporter (Heraldry).svg](https://commons.wikimedia.org/wiki/File:Angelic_Supporter_(Heraldry).svg) | Sodacan | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | Veste e ali prendono la tinta (al naturale veste Purpure e ali Buff); pelle e capelli invariati; canvas reso quadrato. |
 
 **Versioni al naturale** (palette non comune): leone con criniera e ciuffo della coda Buff e corpo Tenne; aquila Brunatre con becco/artigli Or; grifone con corpo Tenne come il leone e i colori dell'aquila americana (testa Argent, ali Brunatre, becco e zampe Or, artigli Sable); cinghiale Brunatre; lupo Brunatre (marrone); viverna Orange (creatura fantastica, scelta a contrasto); serpente Celestial Azure. **Versioni colorate**: 6 tinte del gioco (oro/Or, argento/Argent, rosso/Gules, azzurro/Azure, nero/Sable, verde/Vert) con 3 sfumature Inside + Outline.
@@ -37,7 +38,7 @@ Le creature di `mock/creazione-scudo.html` e `mock/plancia.html` sono ricavate d
 ## Agente e tool di ricoloro
 
 - `tools/sodacan.py`: comandi `palette`, `list`, `recolor` (`--tincture`, `--source`, `--outline`, `--uncommon`, `--flatten`), `render`.
-- `tools/build-bestiary-tokens.py`: genera i 112 token (16 creature × 7 varianti) e `assets/tokens.json`.
+- `tools/build-bestiary-tokens.py`: genera i 119 token (17 creature × 7 varianti) e `assets/tokens.json`.
 - `assets/kenney/`: sprite degli effetti magie (Kenney Particle Pack, CC0), dati in `assets/kenney/sprites.json`.
 - `.opencode/agents/sodacan.md`: agente di ricoloro (palette principale e non comune per dettagli/al naturale, regole di attribuzione).
 

@@ -35,18 +35,21 @@ for (const [seed, policy] of [['classico', 'fight'], ['classico', 'wait'], ['dra
 
 test('clic su una casella raggiungibile: la creatura si muove', async () => {
   const p = await board();
-  await p.hover(hex(3, 1));
-  assert.match(await p.text('#hintbar'), /^Muovi di 3/);
-  await p.click(hex(3, 1));
-  assert.match(await p.text('#logList .log-line:last-child'), /si sposta da .* a D2 \(3 esagoni\)/);
+  await p.hover(hex(4, 6));
+  assert.match(await p.text('#hintbar'), /^Muovi di \d/);
+  await p.click(hex(4, 6));
+  assert.match(await p.text('#logList .log-line:last-child'), /si sposta da .* a E7 \(\d esagoni\)/);
   await done(p);
 });
 
 test('passando su una creatura se ne vede la scheda', async () => {
   const p = await board();
-  assert.equal(await p.text('#unitCard h2'), 'Grifone rosso');
-  await p.hover(hex(8, 1));
-  assert.equal(await p.text('#unitCard h2'), 'Cinghiale nero');
+  assert.equal(await p.text('#unitCard h2'), '6 × Grifone rosso');
+  await p.hover(hex(7, 6));
+  assert.equal(await p.text('#unitCard h2'), '8 × Cinghiale nero');
+  await p.hover(hex(8, 4));
+  assert.equal(await p.text('#unitCard h2'), 'Torre');
+  assert.match(await p.text('#unitCard'), /Abbattila per vincere/);
   await done(p);
 });
 
@@ -67,8 +70,8 @@ test('magia: scarica non si arma, carica si arma ed Esc annulla', async () => {
   assert.equal(await p.eval(s => document.querySelector(s).getAttribute('aria-disabled'), spell), 'true');
   await p.click(spell);
   assert.equal(await pressed(), 'false');
-  /* 8 creature: in 8 Attendi si arriva al round 2, anche subito dopo un clic sulla magia */
-  for (let i = 0; i < 8; i++) { await p.myTurn(); await p.key(' '); }
+  /* 4 truppe: in 4 Attendi si arriva al round 2, anche subito dopo un clic sulla magia */
+  for (let i = 0; i < 4; i++) { await p.myTurn(); await p.key(' '); }
   await p.myTurn();
   assert.equal(await p.text('#roundLabel'), 'Round 2');
   await p.click(spell);
@@ -93,8 +96,8 @@ test('menu: stesso avversario, nuova battaglia, registro', async () => {
   await done(p);
 });
 
-const QUARTERED = { forma: 'quadripartito', nome: 'Casa del Serpente Azzurro', campi: [['oro', 'rosso', 'leone'], ['rosso', 'oro', 'grifone'], ['azzurro', 'nero', 'cinghiale'], ['argento', 'azzurro', 'serpente']]
-  .map(([sfondo, animale, cre]) => ({ cre, animale, nat: false, sfondo, pedine: 1, slot: 2, vuoti: 1 })) };
+const QUARTERED = { forma: 'quadripartito', nome: 'Casa del Serpente Azzurro', campi: [['oro', 'rosso', 'leone'], ['rosso', 'oro', 'grifone'], ['azzurro', 'nero', 'cinghiale'], ['argento', 'azzurro', 'centauro']]
+  .map(([sfondo, animale, cre]) => ({ cre, animale, nat: false, sfondo })) };
 for (const [w, h, stemma] of [[1440, 900], [1280, 680], [1024, 768], [390, 844], [1440, 900, QUARTERED], [1280, 680, QUARTERED], [1024, 768, QUARTERED], [390, 844, QUARTERED]]) {
   test(`a ${w}×${h} con ${stemma ? 4 : 2} magie niente è tagliato o coperto`, async () => {
     const p = await board({ width: w, height: h, stemma });
@@ -158,27 +161,26 @@ test('zoom: pulsanti, tasti, rotellina e trascinamento', async () => {
   await done(p);
 });
 
-test('le caselle cambiano col seed, si ripetono con lo stesso seed e sono simmetriche', async () => {
-  const p = await board();
-  const read = () => p.eval(() => Object.fromEntries([...document.querySelectorAll('.hex')].map(h => [h.dataset.q + ',' + h.dataset.r, h.querySelector('use').getAttribute('href')])));
-  const first = await read(), maps = new Set([JSON.stringify(first)]);
-  for (const seed of ['a', 'b', 'c']) {
-    await p.goto(mockUrl('plancia.html', '?' + seed + '#seed=' + seed).replace('%3F', '?'));
-    const m = await read();
-    maps.add(JSON.stringify(m));
-    for (const [k, v] of Object.entries(m)) { const [q, r] = k.split(',').map(Number); assert.equal(m[`${8 - q},${8 - r}`], v); }
-    for (const t of ['rosso', 'verde', 'azzurro', 'nero']) assert.ok(Object.values(m).filter(v => v === '#tile-' + t).length >= 14, t);
-  }
-  assert.equal(maps.size, 4);
-  await p.goto(mockUrl('plancia.html', '?di-nuovo#seed=classico'));
-  assert.deepEqual(await read(), first);
+test('la torre porta lo scudo della casata e la sua salute, e si può attaccare', async () => {
+  const p = await board({ speed: 20, stemma: QUARTERED });
+  const arms = await p.eval(() => ['A', 'B'].map(s => document.getElementById('arms' + s).nextElementSibling.querySelectorAll('rect').length));
+  assert.deepEqual(arms, [4, 2]);
+  assert.match(await p.eval(() => document.getElementById('balanceBar').title), /la tua (\d+), quella nemica \1/);
+  await done(p);
+});
+
+test('chi cammina percorre più di un esagono e l\'area si vede tutta', async () => {
+  const p = await board({ speed: 5, stemma: { forma: 'semplice', nome: 'Galoppo', campi: [{ cre: 'cavallo', animale: 'oro', nat: false, sfondo: 'rosso' }] } });
+  await p.myTurn();
+  const n = await p.eval(() => [...document.querySelectorAll('.hex')].filter(h => h.innerHTML.includes('rgba(190,222,255,.3)')).length);
+  assert.ok(n > 25, `solo ${n} esagoni raggiungibili`);
   await done(p);
 });
 
 test('suoni: mossa e magia suonano, i pulsanti li spengono e la scelta resta', async () => {
   const p = await board();
   await p.eval(() => { window.heard = []; const play = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { heard.push(this.src.split('/').pop()); return play.call(this); }; });
-  await p.click(hex(3, 1));
+  await p.click(hex(4, 6));
   const heard = () => p.eval(() => heard.splice(0));
   const got = await heard();
   assert.ok(got.includes('volo.mp3') && got.some(f => f.startsWith('medieval-dream')), got.join());
@@ -205,7 +207,7 @@ test('a fine partita compare lo stemma del vincitore, dentro lo schermo', async 
       const img = new Image(); img.src = arms.querySelector('image').getAttribute('href'); await img.decode();
       return { label: arms.getAttribute('aria-label'), motto: arms.querySelector('text').textContent, animals: arms.querySelectorAll('[clip-path="url(#ovShield)"] image').length, inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight };
     });
-    assert.deepEqual(got, { label: 'Stemma di Casa del Cinghiale', motto: 'Casa del Cinghiale', animals: 2, inside: true }, `${w}×${h}`);
+    assert.deepEqual(got, { label: 'Stemma di Casa del Cinghiale', motto: 'Casa del Cinghiale', animals: 4, inside: true }, `${w}×${h}`);
     if (process.env.SHOTS) await p.screenshot(`${process.env.SHOTS}/v${w}.png`);
   }
   await p.click('#btnAgain');
@@ -214,7 +216,7 @@ test('a fine partita compare lo stemma del vincitore, dentro lo schermo', async 
 });
 
 test('il centauro tira da lontano: freccia, nessuna ritorsione, gittata nella scheda', async () => {
-  const campo = (cre, animale, sfondo) => ({ cre, animale, nat: false, sfondo, pedine: 4, slot: 4, vuoti: 0 });
+  const campo = (cre, animale, sfondo) => ({ cre, animale, nat: false, sfondo });
   const p = await board({ speed: 5, stemma: { forma: 'bipartito', nome: 'Tiro', campi: [campo('centauro', 'rosso', 'oro'), campo('leone', 'oro', 'rosso')] } });
   const target = () => p.eval(() => { const h = [...document.querySelectorAll('.hex')].find(x => x.innerHTML.includes('rgba(232,84,68,.6)')); return h && [+h.dataset.q, +h.dataset.r]; });
   let shot = false;
@@ -224,8 +226,7 @@ test('il centauro tira da lontano: freccia, nessuna ritorsione, gittata nella sc
     if (t) {
       await p.hover(hex(...t));
       if (/^Tira a/.test(await p.text('#hintbar'))) {
-        assert.match(await p.text('#hintbar'), /nessuna ritorsione|lo sconfigge/);
-        assert.ok(await p.eval(() => !!document.querySelector('#unitCard')));
+        assert.match(await p.text('#hintbar'), /danni/); assert.doesNotMatch(await p.text('#hintbar'), /ne subisci/);
         if (process.env.SHOTS) await p.screenshot(`${process.env.SHOTS}/tiro.png`);
         await p.click(hex(...t)); shot = true; break;
       }

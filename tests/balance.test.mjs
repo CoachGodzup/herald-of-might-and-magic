@@ -1,169 +1,175 @@
-/* Magie: stessi valori nelle due pagine, cura ad area, equilibrio misurato facendo giocare l'IA contro sé stessa. */
+/* Regole della plancia, provate sul motore vero senza browser, e controllo del bilanciamento. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { loadGame, tournament } from '../tools/balance.mjs';
+import { loadGame, MODES } from '../tools/balance.mjs';
 
 const g = loadGame();
-
-test('editor e plancia hanno gli stessi valori di magia', () => {
-  const html = readFileSync(new URL('../mock/creazione-scudo.html', import.meta.url), 'utf8');
-  const vals = [...html.matchAll(/spell:(?:'([^']+)'|"([^"]+)"), effect:'\w+', vals:\[([\d,]+)\]/g)].map(m => [m[1] || m[2], m[3].split(',').map(Number)]);
-  assert.deepEqual(vals, Object.values(g.T).map(t => [t.spell, t.vals]));
-  for (const [name, v] of vals) v.forEach((x, i) => assert.ok(!i || x >= v[i - 1], `${name}: il livello ${i + 1} non è mai più debole`));
-});
-
-test('Rugiada Lunare cura il bersaglio e i feriti adiacenti, mai oltre il massimo', () => {
-  const squad = { name: 'x', fields: [{ bg: 'argento', animal: 'oro', cre: 'leone', count: 4 }], magic: [{ tid: 'argento', level: 2 }] };
-  Object.assign(g.COMP.A, squad); Object.assign(g.COMP.B, squad);
+const field = (cre, animal = null, bg = 'nero') => ({ cre, animal, bg });
+/* Una truppa a testa, messe dove serve; le altre vengono tolte. Al naturale: nessun contrasto di colore. */
+function duel(cre, at, foe = 'leone', foeAt = [8, 8], { tint = null, foeTint = null, bg = 'nero' } = {}) {
+  g.COMP.A = g.company('a', 'bipartito', [field(cre, tint, bg), field('leone')]);
+  g.COMP.B = g.company('b', 'bipartito', [field(foe, foeTint), field('leone')]);
   g.newGame('x');
-  const [a, b, c, d] = g.alive('A');
-  Object.assign(a, { q: 4, r: 4, hp: 5 }); Object.assign(b, { q: 5, r: 4, hp: 13 }); Object.assign(c, { q: 0, r: 0, hp: 5 }); Object.assign(d, { q: 3, r: 4 });
-  g.state().magic.A[0].charge = 2;
-  assert.deepEqual(g.spellTargets('A', 0).get(a.id).splash, [b.id]);
-  assert.ok(g.castSpell('A', 0, a));
-  assert.deepEqual([a.hp, b.hp, c.hp, d.hp], [5 + g.T.argento.vals[1], 14, 5, 14]);
-});
-
-test('le creature d\'oro e d\'argento si risanano di 2 ogni 3 round, qualunque sia lo sfondo', () => {
-  const team = { name: 'x', fields: [{ bg: 'oro', animal: 'rosso', cre: 'leone', count: 2 }, { bg: 'rosso', animal: 'oro', cre: 'leone', count: 2 }], magic: [] };
-  Object.assign(g.COMP.A, team); Object.assign(g.COMP.B, structuredClone(team));
-  g.newGame('x');
-  const units = g.alive('A'), [gold, almost] = units.filter(u => u.tid === 'oro'), red = units.find(u => u.tid === 'rosso');
-  gold.hp = 5; almost.hp = almost.maxHp - 1; red.hp = 5;
-  g.startRound(2);
-  assert.deepEqual([gold.hp, almost.hp, red.hp], [5, 13, 5]);
-  g.startRound(3);
-  assert.deepEqual([gold.hp, almost.hp, red.hp], [7, 14, 5]);
-});
-
-/* Squadra A: creatura in prova; squadra B: leoni. Le altre pedine sono fuori gioco. */
-function duel(cre, at, foeAt, mate) {
-  const f = (c, n) => ({ bg: 'rosso', animal: 'rosso', cre: c, count: n });
-  Object.assign(g.COMP.A, { name: 'a', fields: [f(cre, 1), f(mate || cre, 1)], magic: [] });
-  Object.assign(g.COMP.B, { name: 'b', fields: [f('leone', 1)], magic: [] });
-  g.newGame('x');
-  const [u, m] = g.alive('A'), [e] = g.alive('B');
-  [u.q, u.r] = at; [e.q, e.r] = foeAt; [m.q, m.r] = [0, 8];
-  return { u, m, e };
+  const pick = side => g.state().units.filter(u => u.side === side && !u.tower);
+  const [u, mate, ...a] = pick('A'), [e, ...b] = pick('B');
+  for (const x of [mate, ...a, ...b]) x.hp = 0;
+  [u.q, u.r] = at; [e.q, e.r] = foeAt;
+  return { u, mate, e, tower: g.towerOf('B'), own: g.towerOf('A') };
 }
 
-test('il tiro arriva a 3 esagoni senza ritorsione, e da vicino dimezza la Forza', () => {
-  const { u, e } = duel('centauro', [1, 0], [4, 0]);
-  assert.ok(g.canHit(u, e) && !g.canHit(e, u));
-  assert.ok(!g.canHit(u, e, 0, 0), 'a 4 esagoni è fuori tiro');
-  assert.deepEqual([g.attackPreview(u, e).f, g.attackPreview(u, e).ret], [4, 0]);
-  g.doAttack(u, e);
-  assert.deepEqual([u.hp, e.hp, e.retaliated], [9, 10, false]);
-  u.q = 3;
-  const close = g.attackPreview(u, e);
-  assert.equal(close.f, 2); assert.equal(close.ret, 7);
+test('editor e plancia hanno gli stessi valori di creature, forme e magie', () => {
+  const read = f => readFileSync(new URL('../mock/' + f, import.meta.url), 'utf8');
+  const [ed, pl] = ['creazione-scudo.html', 'plancia.html'].map(read);
+  const spells = s => [...s.matchAll(/spell:(?:'[^']+'|"[^"]+"), effect:'\w+', vals:\[[\d,]+\]/g)].map(m => m[0]);
+  const beasts = s => [...s.matchAll(/^ {4}\w+: +\{ name:.*ruolo:.*$/gm)].map(m => m[0].replace(/,$/, '')).filter(l => !l.includes("ruolo:'torre'"));
+  const bulk = s => [...s.matchAll(/fields:(\d), figures:(\d), bulk:([\d.]+)/g)].map(m => m[0]);
+  assert.equal(spells(ed).length, 6); assert.equal(beasts(ed).length, 9); assert.equal(bulk(ed).length, 3);
+  assert.deepEqual([spells(ed), beasts(ed), bulk(ed)], [spells(pl), beasts(pl), bulk(pl)]);
 });
 
-test('le rocce fermano il tiro, le creature no', () => {
-  const rocks = [];
-  for (let r = 0; r < 9; r++) for (let q = 1; q < 8; q++) if (g.isRock(q, r) && !g.isRock(q - 1, r) && !g.isRock(q + 1, r)) rocks.push([q, r]);
-  assert.ok(rocks.length);
-  for (const [q, r] of rocks) { const { u, e } = duel('centauro', [q - 1, r], [q + 1, r]); assert.ok(!g.canHit(u, e), `${q},${r}`); }
-  const { u, m, e } = duel('centauro', [1, 0], [3, 0]);
-  [m.q, m.r] = [2, 0];
-  assert.ok(g.canHit(u, e));
-});
-
-test('la torre non si muove e recupera 1 Resistenza ogni 3 round', () => {
-  const { u } = duel('torre', [0, 0], [8, 8]);
-  assert.equal(g.effSpeed(u), 0);
-  u.hp = 5;
-  g.startRound(2); assert.equal(u.hp, 5);
-  g.startRound(3); assert.equal(u.hp, 6);
-});
-
-test("la Benedizione dell'angelo risana di 2 l'alleato adiacente più ferito", () => {
-  const { u, m } = duel('angelo', [1, 0], [8, 8], 'leone');
-  m.hp = 5;
-  g.endTurn(u); assert.equal(m.hp, 5, 'lontano: nessun effetto');
-  [m.q, m.r] = [2, 0];
-  g.endTurn(u); assert.equal(m.hp, 7);
-});
-
-test('il fuciliere colpisce più forte dell\'arciere da lontano, ma da vicino vale un terzo', () => {
-  const far = c => { const { u, e } = duel(c, [0, 0], [4, 0]); return g.attackPreview(u, e).f; };
-  const close = c => { const { u, e } = duel(c, [3, 0], [4, 0]); return g.attackPreview(u, e).f; };
-  assert.deepEqual([far('fuciliere'), close('fuciliere')], [7, 3]);
-  assert.deepEqual([far('arciere'), close('arciere')], [4, 2]);
-});
-
-test("l'armatura di fante e cavaliere toglie 1 danno ad attacchi e ritorsioni", () => {
-  for (const c of ['fante', 'cavaliere']) {
-    const { u, e } = duel(c, [3, 0], [4, 0]);
-    const hit = g.attackPreview(e, u), own = g.attackPreview(u, e);
-    assert.equal(hit.dmg, 7 + hit.bonus - 1, c);
-    assert.equal(own.ret, 7 + own.retBonus - 1, c);
-    const hp = u.hp; g.doAttack(u, e); assert.equal(u.hp, hp - own.ret, c);
+test('ogni figura dello scudo è una truppa, più una torre per squadra', () => {
+  for (const [forma, n] of [['semplice', 3], ['bipartito', 4], ['quadripartito', 4]]) {
+    const fields = Array.from({ length: g.FORMS[forma].fields }, () => field('leone', 'oro'));
+    g.COMP.A = g.COMP.B = g.company('x', forma, fields); g.newGame('x');
+    assert.equal(g.alive('A').length, n); assert.equal(g.alive('B').length, n);
+    assert.ok(g.towerOf('A').hp > 0);
+    const cells = g.state().units.map(u => u.q + ',' + u.r);
+    assert.equal(new Set(cells).size, cells.length);
+    assert.ok(g.state().units.every(u => g.inBoard(u.q, u.r) && !g.isRock(u.q, u.r)));
   }
 });
 
-test('la Spazzata del gigante colpisce a metà gli altri nemici adiacenti', () => {
-  const f = (cre, count) => ({ bg: 'rosso', animal: 'rosso', cre, count });
-  Object.assign(g.COMP.A, { name: 'a', fields: [f('gigante', 1)], magic: [] });
-  Object.assign(g.COMP.B, { name: 'b', fields: [f('leone', 3)], magic: [] });
-  g.newGame('x');
-  const [u] = g.alive('A'), [a, b, c] = g.alive('B');
-  [u.q, u.r] = [3, 0]; [a.q, a.r] = [4, 0]; [b.q, b.r] = [2, 0]; [c.q, c.r] = [8, 8];
-  const p = g.attackPreview(u, a);
-  g.doAttack(u, a);
-  assert.deepEqual([14 - a.hp, 14 - b.hp, 14 - c.hp], [p.dmg, 4, 0]);
-});
-
-test("ogni albero vivo dà 1 mana in più a round alla magia del suo campo, fino a 5", () => {
-  const f = (bg, cre, count) => ({ bg, animal: 'verde', cre, count });
-  Object.assign(g.COMP.A, { name: 'a', fields: [f('rosso', 'albero', 2), f('oro', 'leone', 1)], magic: [{ tid: 'rosso', level: 4 }, { tid: 'oro', level: 5 }] });
-  Object.assign(g.COMP.B, { name: 'b', fields: [f('nero', 'leone', 1)], magic: [] });
-  g.newGame('x');
-  const charge = () => g.state().magic.A.map(m => m.charge);
-  assert.deepEqual(charge(), [3, 1]);
-  g.alive('A').find(u => u.cre === 'albero').hp = 0;
-  g.startRound(2); assert.deepEqual(charge(), [5, 2]);
-  g.startRound(3); assert.deepEqual(charge(), [5, 3]);
-  assert.equal(g.effSpeed(g.alive('A')[0]), 0);
-});
-
-test('attacchi, ritorsioni e magie funzionano anche con le creature al naturale', () => {
-  const f = nat => ({ bg: 'rosso', animal: nat ? null : 'verde', nat, cre: 'cavaliere', count: 1 });
-  for (const [a, b] of [[true, true], [true, false], [false, true]]) {
-    Object.assign(g.COMP.A, { name: 'a', fields: [f(a)], magic: [{ tid: 'rosso', level: 1 }] });
-    Object.assign(g.COMP.B, { name: 'b', fields: [f(b)], magic: [{ tid: 'nero', level: 1 }] });
-    g.newGame('x');
-    const [u] = g.alive('A'), [e] = g.alive('B');
-    [u.q, u.r] = [3, 0]; [e.q, e.r] = [4, 0];
-    g.doAttack(u, e); g.doAttack(e, u);
-    assert.ok(u.hp < u.maxHp && e.hp < e.maxHp);
-    assert.ok(g.castSpell('A', 0, e) && g.castSpell('B', 0, u));
+test('la plancia è speculare: stesse distanze per le due squadre', () => {
+  duel('leone', [0, 0]);
+  const mirror = (q, r) => [8 - (r & 1) - q, r];
+  for (let r = 0; r < 9; r++) for (let q = 0; q < 9; q++) if (g.inBoard(q, r)) {
+    const m = mirror(q, r);
+    assert.ok(g.inBoard(...m)); assert.equal(g.isRock(q, r), g.isRock(...m));
+    assert.equal(g.hexDist(q, r, 0, 4), g.hexDist(...m, 8, 4));
   }
 });
 
-test('dopo il round 30 vince chi ha più Resistenza in campo', () => {
-  for (const [hp, over] of [[14, 'win'], [3, 'lose'], [5, 'draw']]) {
-    const { u, m, e } = duel('leone', [0, 0], [8, 8]);
-    m.hp = 0; u.hp = hp; e.hp = 5;
-    g.startRound(30); assert.equal(g.state().over, null);
-    u.hp = hp; e.hp = 5;
-    g.startRound(31); assert.equal(g.state().over, over);
+test('a terra si percorre tutta la velocità, aggirando rocce e truppe; in volo si passa sopra', () => {
+  for (const c of g.ROSTER) {
+    const { u } = duel(c, [4, 4]);
+    assert.equal(Math.max(...[...g.reachable(u).values()].map(x => x.d)), g.CREATURES[c].vel, c);
+  }
+  const wall = cre => { const { u, mate, e } = duel(cre, [1, 3], 'leone', [8, 8]); const r = g.reachable(u).get('3,3'); return r && r.d; };
+  assert.equal(wall('grifone'), 2, 'in volo si scavalca la roccia in 2,3');
+  assert.equal(wall('leone'), 3, 'a terra la si aggira');
+});
+
+test('la truppa colpisce in base a quante creature ha, e ne cadono per la salute persa', () => {
+  const { u, e } = duel('cinghiale', [3, 4], 'cinghiale', [4, 4]);
+  const C = g.CREATURES.cinghiale, full = g.count(u) * C.forza;
+  assert.equal(g.attackPreview(u, e).dmg, full);
+  u.hp = C.res * 2 + 1;
+  assert.equal(g.count(u), 3);
+  assert.equal(g.attackPreview(u, e).dmg, 3 * C.forza);
+  const before = e.hp; g.doAttack(u, e);
+  assert.equal(e.hp, before - 3 * C.forza);
+});
+
+test('risponde chi è sopravvissuto: una volta a round, il cinghiale sempre, mai contro l\'aquila o da lontano', () => {
+  const hits = (cre, foe, at = [3, 4]) => {
+    const { u, e } = duel(cre, at, foe, [4, 4]); e.maxHp = e.hp = g.CREATURES[foe].res * 50;
+    return [1, 2].map(() => { const { ret } = g.attackPreview(u, e); e.retaliated ||= ret > 0; return ret > 0; });
+  };
+  assert.deepEqual(hits('cavallo', 'leone'), [true, false]);
+  assert.deepEqual(hits('cavallo', 'cinghiale'), [true, true]);
+  assert.deepEqual(hits('aquila', 'cinghiale'), [false, false]);
+  assert.deepEqual(hits('arciere', 'cinghiale', [1, 4]), [false, false]);
+});
+
+test('il tiro rispetta gittata e rocce, e da vicino fa metà danni', () => {
+  for (const c of ['arciere', 'centauro']) {
+    const { range, n, forza } = g.CREATURES[c], { u, e } = duel(c, [0, 8]);
+    for (let d = 1; d <= 6; d++) { [e.q, e.r] = [d, 8]; assert.equal(g.canHit(u, e), d <= range, `${c} a ${d}`); }
+    [e.q, e.r] = [range, 8]; assert.equal(g.attackPreview(u, e).dmg, n * forza);
+    [e.q, e.r] = [1, 8]; assert.equal(g.attackPreview(u, e).dmg, Math.round(n * forza / 2));
+  }
+  const { u, e } = duel('arciere', [1, 3], 'leone', [3, 3]);
+  assert.ok(!g.canHit(u, e), 'la roccia in 2,3 ferma il tiro');
+});
+
+test('abilità: assalto del leone, sfondatore del gigante, benedizione dell\'angelo', () => {
+  let { u, e } = duel('leone', [3, 4], 'leone', [4, 4]);
+  const still = g.attackPreview(u, e).dmg; u.movedThisTurn = 2;
+  assert.equal(g.attackPreview(u, e).dmg, still + g.count(u));
+  const t = duel('gigante', [7, 4], 'leone', [4, 4]), base = g.count(t.u) * g.CREATURES.gigante.forza;
+  assert.equal(g.attackPreview(t.u, t.tower).dmg, 2 * base);
+  assert.equal(g.attackPreview(t.u, t.tower).ret, 0, 'la torre non risponde');
+  const a = duel('angelo', [3, 4]); Object.assign(a.mate, { q: 4, r: 4, hp: 1 });
+  const all = g.state().units.filter(x => x.side === 'A' && x.hp > 0 && !x.tower).length;
+  g.bless(a.u); assert.ok(a.mate.hp > 1 && a.mate.hp <= a.mate.maxHp); assert.equal(all, 2);
+});
+
+test('colori: ×1,5 e ×0,75 sulla ruota, neutro al naturale, nessun errore in nessun caso', () => {
+  const dmg = (a, b) => { const { u, e } = duel('leone', [3, 4], 'leone', [4, 4], { tint: a, foeTint: b }); const p = g.attackPreview(u, e).dmg; g.doAttack(u, e); return p; };
+  const base = dmg(null, null);
+  for (const t of Object.keys(g.T)) {
+    assert.equal(dmg(t, g.T[t].beats), Math.round(base * 1.5)); assert.equal(dmg(t, g.T[t].weak), Math.round(base * .75));
+    assert.equal(dmg(t, null), base); assert.equal(dmg(null, t), base);
   }
 });
 
-test('se restano solo torri fuori tiro vince chi ha più Resistenza', () => {
-  const squad = { name: 't', fields: [{ bg: 'rosso', animal: 'rosso', cre: 'torre', count: 2 }], magic: [] };
-  Object.assign(g.COMP.A, squad); Object.assign(g.COMP.B, structuredClone(squad));
-  g.newGame('x');
-  assert.equal(g.state().over, 'draw');
-  g.state().over = null; g.alive('A')[0].hp = 3; g.startRound(2);
-  assert.equal(g.state().over, 'lose');
+test('la torre tira a inizio round alla truppa più vicina entro 3 esagoni', () => {
+  const { u, e } = duel('leone', [1, 0], 'leone', [8, 8]);
+  const hp = u.hp; g.startRound(2); assert.equal(u.hp, hp);
+  [u.q, u.r] = [5, 4]; g.startRound(3);
+  assert.equal(u.hp, hp - g.CREATURES.torre.forza); assert.ok(e.hp > 0);
 });
 
-test('nessuna magia domina: tutte tra 40% e 60% di vittorie a ogni livello', () => {
-  const { rows } = tournament(g, 200);
-  for (const [level, row] of Object.entries(rows)) for (const [spell, pct] of Object.entries(row)) {
-    assert.ok(pct >= 40 && pct <= 60, `${level}, ${spell}: ${pct}%`);
+test('si vince abbattendo la torre, eliminando le truppe, o ai punti quando il tempo scade', () => {
+  let d = duel('leone', [7, 4], 'leone', [1, 0]);
+  d.tower.hp = 1; g.doAttack(d.u, d.tower); assert.equal(g.state().over, 'win'); assert.match(g.state().why, /torre/);
+  d = duel('leone', [3, 4], 'leone', [4, 4]);
+  d.e.hp = 1; g.doAttack(d.u, d.e); assert.equal(g.state().over, 'win'); assert.match(g.state().why, /truppe/);
+  for (const [own, foe, over] of [[60, 20, 'win'], [10, 20, 'lose']]) {
+    d = duel('leone', [1, 0], 'leone', [7, 8]); d.own.hp = own; d.tower.hp = foe;
+    g.startRound(g.MAX_ROUNDS); assert.equal(g.state().over, null);
+    g.startRound(g.MAX_ROUNDS + 1); assert.equal(g.state().over, over);
   }
+});
+
+test('mana: +1 a round, una magia a round, il costo è lo stesso per tutte', () => {
+  const { u, e } = duel('leone', [3, 4], 'leone', [5, 4], { bg: 'rosso' }), S = g.state();
+  const i = S.magic.A.findIndex(m => m.tid === 'rosso');
+  assert.equal(S.mana.A, 1); assert.ok(!g.castSpell('A', i, e), 'al primo round non basta');
+  g.startRound(2); assert.ok(g.castSpell('A', i, e)); assert.equal(S.mana.A, 2 - g.MANA.cost);
+  S.mana.A = 4; assert.ok(!g.castSpell('A', i, e), 'già lanciata in questo round');
+  for (let n = 3; n < 12; n++) g.startRound(n);
+  assert.equal(S.mana.A, g.MANA.max); assert.ok(u.hp > 0);
+});
+
+test('la forza della magia dipende da quanto scudo occupa lo sfondo', () => {
+  const levels = (forma, bgs) => g.company('x', forma, bgs.map(b => field('leone', null, b))).magic.map(m => [m.tid, m.level]);
+  assert.deepEqual(levels('semplice', ['rosso']), [['rosso', 3]]);
+  assert.deepEqual(levels('bipartito', ['rosso', 'oro']), [['rosso', 2], ['oro', 2]]);
+  assert.deepEqual(levels('bipartito', ['rosso', 'rosso']), [['rosso', 3]]);
+  assert.deepEqual(levels('quadripartito', ['rosso', 'oro', 'rosso', 'nero']), [['rosso', 2], ['oro', 1], ['nero', 1]]);
+  for (const t of Object.values(g.T)) assert.ok(t.vals.length === 3 && t.vals[0] < t.vals[1] && t.vals[1] < t.vals[2], t.spell);
+});
+
+test('le magie toccano solo le truppe; le cure riportano i caduti ma non oltre il numero di partenza', () => {
+  for (const bg of Object.keys(g.T)) {
+    const { u, e } = duel('leone', [5, 4], 'leone', [7, 4], { bg }), S = g.state(), i = S.magic.A.findIndex(m => m.tid === bg);
+    u.hp = 10; S.mana.A = 4;
+    const targets = g.spellTargets('A', i);
+    assert.ok(targets.size && ![...targets.keys()].some(id => S.units.find(x => x.id === id).tower), bg);
+    assert.ok(g.castSpell('A', i, g.T[bg].effect === 'danno' ? e : u), bg);
+    if (g.T[bg].effect === 'cura') { assert.ok(g.count(u) > 2); for (let k = 0; k < 9; k++) { S.mana.A = 4; S.cast.A = false; if (u.hp < u.maxHp) g.castSpell('A', i, u); } assert.equal(u.hp, u.maxHp); }
+  }
+});
+
+test('bilanciamento: creature, forme, stili e magie restano vicini alla parità, e le partite finiscono', () => {
+  const inside = (table, lo, hi, what) => { for (const [k, r] of Object.entries(table)) assert.ok(r.media >= lo && r.media <= hi, `${what} ${k}: ${r.media}%`); };
+  const c = MODES.creature(g, 100);
+  inside(c.table, 38, 62, 'creatura');
+  assert.ok(parseFloat(c.stats.torre) > 35, `la torre decide solo il ${c.stats.torre}`);
+  assert.ok(parseFloat(c.stats.tempo) < 2, `tempo scaduto ${c.stats.tempo}`);
+  inside(MODES.forme(g, 400).table, 38, 62, 'forma');
+  inside(MODES.stili(g, 400).table, 36, 64, 'stile');
+  for (const [l, r] of Object.entries(MODES.magie(g, 120))) inside(r.table, 38, 62, 'magia di livello ' + l);
 });
