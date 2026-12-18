@@ -183,7 +183,7 @@ test('chi cammina percorre più di un esagono e l\'area si vede tutta', async ()
   const p = await board({ speed: 5, stemma: { forma: 'semplice', nome: 'Galoppo', campi: [{ cre: 'cavallo', animale: 'oro', nat: false, sfondo: 'rosso' }] } });
   await p.myTurn();
   const n = await p.eval(() => [...document.querySelectorAll('.hex')].filter(h => h.innerHTML.includes('rgba(190,222,255,.3)')).length);
-  assert.ok(n > 25, `solo ${n} esagoni raggiungibili`);
+  assert.ok(n > 18, `solo ${n} esagoni raggiungibili`);
   await done(p);
 });
 

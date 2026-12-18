@@ -11,6 +11,8 @@ Sei l'agente **bilanciamento**: misuri e ritocchi i numeri del gioco. Rispondi i
 ```bash
 node tools/balance.mjs creature 200      # matrice e media; sotto, durata e come finiscono le partite
 node tools/balance.mjs colori 160        # colori della figura contro gli altri e al naturale
+node tools/balance.mjs scudi 100         # scudi tutti uguali: scopre gli assalti alla torre che le squadre miste nascondono
+node tools/balance.mjs mappe 160         # terra, volo e tiro su ogni tipo di mappa
 node tools/balance.mjs magie 160         # sfondi, forza 1-3
 node tools/balance.mjs forme 600         # semplice, bipartito, quadripartito
 node tools/balance.mjs stili 600         # puntare sulla torre, misto, prima le truppe

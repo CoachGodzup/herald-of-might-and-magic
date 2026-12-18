@@ -226,13 +226,13 @@ h3{font-size:1rem;margin:14px 0 6px}
   /* Ogni figura è una truppa: n creature, ognuna con la sua forza e la sua resistenza. Stessi valori di plancia.html. */
   const CREATURES = {
     leone:     { name:'Leone',     ruolo:'terra', fem:false, n:6,  forza:3, res:10,  vel:4, fly:false, abil:'Assalto: +1 Attacco a testa se prima ha percorso almeno 2 esagoni.' },
-    cinghiale: { name:'Cinghiale', ruolo:'terra', fem:false, n:8,  forza:2, res:12,  vel:3, fly:false, abil:'Testardo: risponde a ogni attacco ravvicinato, non solo al primo del round.' },
-    cavallo:   { name:'Cavallo',   ruolo:'terra', fem:false, n:6,  forza:3, res:10,  vel:6, fly:false, abil:'Galoppo: la creatura di terra più veloce.' },
-    gigante:   { name:'Gigante',   ruolo:'terra', fem:false, n:3,  forza:6, res:30, vel:2, fly:false, abil:'Sfondatore: danni doppi alle torri.' },
-    aquila:    { name:'Aquila',    ruolo:'volo',  fem:true,  n:9,  forza:2, res:6,  vel:6, fly:true,  abil:'Picchiata: chi viene attaccato non risponde. In volo supera rocce e truppe.' },
-    grifone:   { name:'Grifone',   ruolo:'volo',  fem:false, n:6,  forza:3, res:10,  vel:5, fly:true,  abil:'Colpisci e fuggi: dopo l\'attacco può usare il movimento rimasto. In volo supera rocce e truppe.' },
-    angelo:    { name:'Angelo',    ruolo:'volo',  fem:false, n:5,  forza:4, res:10, vel:5, fly:true,  abil:'Benedizione: a fine turno cura la truppa vicina più ferita. In volo supera rocce e truppe.' },
-    arciere:   { name:'Arciere',   ruolo:'tiro',  fem:false, n:8, forza:2, res:8,  vel:2, range:4, fly:false, abil:'Tiro lungo: colpisce fino a 4 esagoni senza risposta. Da vicino fa metà danni; le rocce fermano il tiro.' },
+    cinghiale: { name:'Cinghiale', ruolo:'terra', fem:false, n:8,  forza:2, res:11,  vel:3, fly:false, abil:'Testardo: risponde a ogni attacco ravvicinato, non solo al primo del round.' },
+    cavallo:   { name:'Cavallo',   ruolo:'terra', fem:false, n:7,  forza:3, res:9,  vel:5, fly:false, abil:'Galoppo: la creatura di terra più veloce.' },
+    gigante:   { name:'Gigante',   ruolo:'terra', fem:false, n:3,  forza:6, res:28, vel:2, fly:false, abil:'Sfondatore: danni doppi alle torri.' },
+    aquila:    { name:'Aquila',    ruolo:'volo',  fem:true,  n:11,  forza:2, res:4,  vel:6, fly:true,  abil:'Picchiata: chi viene attaccato non risponde. Contro le torri fa metà danni. In volo supera rocce e truppe.' },
+    grifone:   { name:'Grifone',   ruolo:'volo',  fem:false, n:6,  forza:3, res:11,  vel:5, fly:true,  abil:'Colpisci e fuggi: dopo l\'attacco può usare il movimento rimasto. In volo supera rocce e truppe.' },
+    angelo:    { name:'Angelo',    ruolo:'volo',  fem:false, n:5,  forza:4, res:11, vel:5, fly:true,  abil:'Benedizione: a fine turno cura la truppa vicina più ferita. In volo supera rocce e truppe.' },
+    arciere:   { name:'Arciere',   ruolo:'tiro',  fem:false, n:8, forza:2, res:6,  vel:2, range:4, fly:false, abil:'Tiro lungo: colpisce fino a 4 esagoni senza risposta. Da vicino fa metà danni; le rocce fermano il tiro.' },
     centauro:  { name:'Centauro',  ruolo:'tiro',  fem:false, n:5,  forza:2, res:19,  vel:4, range:3, fly:false, abil:'Tiro in corsa: colpisce fino a 3 esagoni senza risposta. Da vicino fa metà danni; le rocce fermano il tiro.' }
   };
   const ROLES = { terra:'Terra', volo:'Volo', tiro:'Tiro' };
@@ -246,8 +246,8 @@ h3{font-size:1rem;margin:14px 0 6px}
     nero:    { forza:5, vel:-1 },
     oro:     { res:5, vel:-1 },
     verde:   { res:10, forza:-5 },
-    azzurro: { vel:1, forza:-20 },
-    argento: { vel:1, res:-20 }
+    azzurro: { vel:1, forza:-15 },
+    argento: { vel:1, res:-15 }
   };
   const SWAY_NAME = { forza:'attacco', res:'salute', vel:'velocità' };
   function statsOf(cre, tid) {

@@ -13,7 +13,7 @@ Si aprono direttamente nel browser (doppio clic sul file):
 | File | Cosa fa |
 |---|---|
 | [`mock/creazione-scudo.html`](mock/creazione-scudo.html) | **Editor dello scudo**: si clicca un campo e si scelgono figura, colore e sfondo. Tre forme: 3 truppe uguali, 2 + 2, oppure 4 diverse. |
-| [`mock/plancia.html`](mock/plancia.html) | **Battaglia** contro l'IA: truppe numerate, una torre per squadra, magie con una riserva di mana. Avversario generato da un seed riutilizzabile (`#seed=...`). |
+| [`mock/plancia.html`](mock/plancia.html) | **Battaglia** contro l'IA: truppe numerate, una torre per squadra, magie con una riserva di mana. Avversario e mappa generati da un seed riutilizzabile (`#seed=...`). |
 
 **Sono collegati**: nell'editor il pulsante **Gioca** salva lo stemma e apre la plancia con la compagnia appena creata; dalla plancia **Modifica scudo** (nel menu e a fine partita) riporta all'editor con lo stemma e la compagnia correnti. Lo stesso collegamento funziona anche via `localStorage` (ultimo stemma salvato).
 
@@ -55,11 +55,11 @@ Servono **Node 22+** e **Chrome** (altro percorso: `CHROME_PATH=...`), nessuna d
 | File | Cosa controlla |
 |---|---|
 | `tests/editor.test.mjs` | scelte nel popup, vantaggi dei colori, tutorial, regole dello scudo, scudi salvati in passato, tastiera, passaggio alla plancia e ritorno |
-| `tests/plancia.test.mjs` | 4 partite intere confrontate riga per riga con `tests/golden/`, torri, movimento, zoom, suoni, comandi, magie, menu, impaginazione a 4 dimensioni con 2 e 4 magie |
+| `tests/plancia.test.mjs` | 4 partite intere confrontate riga per riga con `tests/golden/`, torri, movimento, terreno, zoom, suoni, comandi, magie, menu, impaginazione a 4 dimensioni con 2 e 4 magie |
 | `tests/balance.test.mjs` | tutte le regole sul motore vero, valori uguali nelle due pagine, creature, colori, forme, stili e magie tra 36% e 64% di vittorie |
 | `tests/assets.test.mjs` | token, ricoloro, terreno incorporato, effetti, suoni, licenze e crediti |
 
-Per i valori: `node tools/balance.mjs creature 200` (oppure `colori`, `magie`, `forme`, `stili`) fa giocare l'IA contro sé stessa e stampa le percentuali di vittoria. `--stat '{"leone":{"forza":4}}'` e `--vals '{"rosso":[8,10,13]}'` provano valori diversi senza toccare i file.
+Per i valori: `node tools/balance.mjs creature 200` (oppure `colori`, `scudi`, `mappe`, `magie`, `forme`, `stili`) fa giocare l'IA contro sé stessa e stampa le percentuali di vittoria. `--stat '{"leone":{"forza":4}}'` e `--vals '{"rosso":[8,10,13]}'` provano valori diversi senza toccare i file.
 
 Le partite di riferimento segnalano ogni cambio alle regole. Se il cambio è voluto: `UPDATE_GOLDEN=1 node --test tests/plancia.test.mjs`, poi si controlla il diff di `tests/golden/`.
 

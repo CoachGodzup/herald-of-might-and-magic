@@ -22,7 +22,7 @@ test('la scenografia incorporata nella plancia coincide con scenery.json', () =>
 
 test('la plancia ha tutte le rocce e i terreni che usa, e nient\'altro', () => {
   const scenery = JSON.parse(read('assets/kenney/scenery.json'));
-  assert.deepEqual(Object.keys(scenery).sort(), ['rock1', 'rock2', 'rock3', 'rock4', 'stone1', 'stone2', 'tile-prato', 'tile-terra']);
+  assert.deepEqual(Object.keys(scenery).sort(), ['rock1', 'rock2', 'rock3', 'rock4', 'stone1', 'stone2', 'tile-acqua', 'tile-pietra', 'tile-prato', 'tile-rossa', 'tile-terra']);
 });
 
 test('ogni pacchetto Kenney ha licenza e voce nei crediti', () => {

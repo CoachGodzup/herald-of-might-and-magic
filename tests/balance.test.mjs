@@ -10,7 +10,7 @@ const field = (cre, animal = null, bg = 'nero') => ({ cre, animal, bg });
 function duel(cre, at, foe = 'leone', foeAt = [8, 8], { tint = null, foeTint = null, bg = 'nero' } = {}) {
   g.COMP.A = g.company('a', 'bipartito', [field(cre, tint, bg), field('leone')]);
   g.COMP.B = g.company('b', 'bipartito', [field(foe, foeTint), field('leone')]);
-  g.newGame('x');
+  g.newGame('classico');
   const pick = side => g.state().units.filter(u => u.side === side && !u.tower);
   const [u, mate, ...a] = pick('A'), [e, ...b] = pick('B');
   for (const x of [mate, ...a, ...b]) x.hp = 0;
@@ -33,23 +33,47 @@ test('editor e plancia hanno gli stessi valori di creature, forme e magie', () =
 test('ogni figura dello scudo è una truppa, più una torre per squadra', () => {
   for (const [forma, n] of [['semplice', 3], ['bipartito', 4], ['quadripartito', 4]]) {
     const fields = Array.from({ length: g.FORMS[forma].fields }, () => field('leone', 'oro'));
-    g.COMP.A = g.COMP.B = g.company('x', forma, fields); g.newGame('x');
+    g.COMP.A = g.COMP.B = g.company('x', forma, fields); g.newGame('classico');
     assert.equal(g.alive('A').length, n); assert.equal(g.alive('B').length, n);
     assert.ok(g.towerOf('A').hp > 0);
     const cells = g.state().units.map(u => u.q + ',' + u.r);
     assert.equal(new Set(cells).size, cells.length);
-    assert.ok(g.state().units.every(u => g.inBoard(u.q, u.r) && !g.isRock(u.q, u.r)));
+    assert.ok(g.state().units.every(u => g.inBoard(u.q, u.r) && !g.isWall(u.q, u.r)));
   }
 });
 
-test('la plancia è speculare: stesse distanze per le due squadre', () => {
-  duel('leone', [0, 0]);
-  const mirror = (q, r) => [8 - (r & 1) - q, r];
-  for (let r = 0; r < 9; r++) for (let q = 0; q < 9; q++) if (g.inBoard(q, r)) {
-    const m = mirror(q, r);
-    assert.ok(g.inBoard(...m)); assert.equal(g.isRock(q, r), g.isRock(...m));
-    assert.equal(g.hexDist(q, r, 0, 4), g.hexDist(...m, 8, 4));
+test('mappe: giuste per le due squadre, tutte percorribili, uguali a parità di seed', () => {
+  const types = new Set();
+  for (let i = 0; i < 400; i++) {
+    const m = g.makeMap('prova' + i), at = (q, r) => m.cells.get(q + ',' + r), where = `${m.name} prova${i}`;
+    types.add(m.type);
+    for (const c of m.cells.values()) {
+      const t = at(...g.twin(c.q, c.r));
+      assert.deepEqual([t.tile, t.wall, t.span, t.road], [c.tile, c.wall, c.span, c.road], where);
+      if (c.q < 2 || g.twin(c.q, c.r)[0] < 2) assert.equal(c.wall, null, where + ': schieramento occupato');
+      if (c.road || c.span) assert.equal(c.wall, null, where + ': sentiero interrotto');
+      if (c.tile === 'acqua') assert.ok(c.wall === 'acqua' || c.span, where);
+    }
+    const walk = start => { const seen = new Set([start.join()]), todo = [start]; while (todo.length) for (const n of g.neighbors(...todo.pop())) if (at(...n) && !at(...n).wall && !seen.has(n.join())) { seen.add(n.join()); todo.push(n); } return seen; };
+    assert.equal(walk([0, 4]).size, [...m.cells.values()].filter(c => !c.wall).length, where + ': esagoni isolati');
+    const road = new Set(['0,4']), todo = [[0, 4]];
+    while (todo.length) for (const n of g.neighbors(...todo.pop())) if (at(...n)?.road && !road.has(n.join())) { road.add(n.join()); todo.push(n); }
+    assert.ok(road.has('8,4'), where + ': il sentiero unisce le torri');
   }
+  assert.equal(types.size, Object.keys(g.MAPS).length);
+  assert.deepEqual([...g.makeMap('drago').cells], [...g.makeMap('drago').cells]);
+  const rocks = [...g.makeMap('classico').cells.values()].filter(c => c.wall).map(c => c.q + ',' + c.r);
+  assert.deepEqual(rocks, ['2,3', '5,3', '2,5', '5,5']);
+});
+
+test('acqua: ferma chi cammina, non chi vola né i tiri; guado e ponte si attraversano', () => {
+  const go = (cre, p) => { const { u } = duel(cre, [2, 8]); Object.assign(g.state().map.cells.get('3,8'), p); return g.reachable(u); };
+  const water = { tile: 'acqua', wall: 'acqua', span: null };
+  assert.ok(!go('leone', water).has('3,8')); assert.equal(go('leone', water).get('4,8').d, 3, 'a terra si aggira');
+  assert.ok(!go('grifone', water).has('3,8')); assert.equal(go('grifone', water).get('4,8').d, 2, 'in volo si scavalca');
+  assert.equal(go('leone', { tile: 'acqua', wall: null, span: 'guado' }).get('3,8').d, 1);
+  const { u, e } = duel('arciere', [2, 8], 'leone', [4, 8]); Object.assign(g.state().map.cells.get('3,8'), water);
+  assert.ok(g.canHit(u, e));
 });
 
 test('a terra si percorre tutta la velocità, aggirando rocce e truppe; in volo si passa sopra', () => {
@@ -102,6 +126,8 @@ test('abilità: assalto del leone, sfondatore del gigante, benedizione dell\'ang
   const t = duel('gigante', [7, 4], 'leone', [4, 4]), base = g.count(t.u) * g.CREATURES.gigante.forza;
   assert.equal(g.attackPreview(t.u, t.tower).dmg, 2 * base);
   assert.equal(g.attackPreview(t.u, t.tower).ret, 0, 'la torre non risponde');
+  const q = duel('aquila', [7, 4], 'leone', [4, 4]);
+  assert.equal(g.attackPreview(q.u, q.tower).dmg, Math.round(g.count(q.u) * g.CREATURES.aquila.forza / 2));
   const a = duel('angelo', [3, 4]); Object.assign(a.mate, { q: 4, r: 4, hp: 1 });
   const all = g.state().units.filter(x => x.side === 'A' && x.hp > 0 && !x.tower).length;
   g.bless(a.u); assert.ok(a.mate.hp > 1 && a.mate.hp <= a.mate.maxHp); assert.equal(all, 2);
@@ -122,7 +148,7 @@ test('colori: un vantaggio e uno svantaggio a testa, gli stessi contro chiunque;
 });
 
 test('reclute: ogni tre round, dalle figure dello scudo a turno; se la torre è circondata non escono', () => {
-  g.COMP.A = g.COMP.B = g.company('x', 'bipartito', [field('cinghiale', 'oro'), field('aquila', null)]); g.newGame('x');
+  g.COMP.A = g.COMP.B = g.company('x', 'bipartito', [field('cinghiale', 'oro'), field('aquila', null)]); g.newGame('classico');
   const size = () => g.alive('A').length, start = size(), seen = [];
   for (let n = 2; n <= 6; n++) {
     const before = size(); g.startRound(n);
@@ -184,6 +210,11 @@ test('le magie toccano solo le truppe; le cure riportano i caduti ma non oltre i
     assert.ok(g.castSpell('A', i, g.T[bg].effect === 'danno' ? e : u), bg);
     if (g.T[bg].effect === 'cura') { assert.ok(g.count(u) > 2); for (let k = 0; k < 9; k++) { S.mana.A = 4; S.cast.A = false; if (u.hp < u.maxHp) g.castSpell('A', i, u); } assert.equal(u.hp, u.maxHp); }
   }
+});
+
+test('nessuno scudo veloce tutto uguale vince di corsa alla torre', () => {
+  for (const [c, row] of Object.entries(MODES.scudi(g, 100, ['aquila', 'cavallo', 'grifone', 'angelo'], ['azzurro', 'argento'])))
+    for (const [t, pct] of Object.entries(row)) assert.ok(pct <= 68, `tre truppe di ${c} ${t}: ${pct}%`);
 });
 
 test('bilanciamento: creature, forme, stili e magie restano vicini alla parità, e le partite finiscono', () => {

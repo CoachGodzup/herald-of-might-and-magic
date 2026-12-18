@@ -93,7 +93,9 @@ Rocce, sassi e le trame del terreno vengono dall'**Hexagon Pack** di **Kenney** 
 | File in `assets/kenney/hexagon-pack/` | Originale | Modifiche |
 |---|---|---|
 | `tile-prato.svg` | terreno *Grass* | Portato sulla tinta del prato |
-| `tile-terra.svg` | terreno *Mars* | Portato sulla tinta della terra battuta |
+| `tile-terra.svg`, `tile-rossa.svg` | terreno *Mars* | Portato sulle tinte di terra battuta e landa rossa |
+| `tile-pietra.svg` | terreno *Stone* | Schiarito |
+| `tile-acqua.svg` | terreno *Sand* | Ricolorato in azzurro: le dune diventano onde |
 | `rock*.svg`, `stone*.svg` | oggetti | Estratti dal foglio vettoriale, ombre di nuovo trasparenti |
 
 La `License.txt` originale è nella cartella. `tools/build-scenery.py` rifà gli SVG, scrive `assets/kenney/scenery.json` e aggiorna la copia incorporata in `mock/plancia.html`.
