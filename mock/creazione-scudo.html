@@ -180,7 +180,7 @@ footer.foot{margin-top:26px;font-size:.78rem;color:var(--ink-soft);text-align:ce
 
       <div class="panel block">
         <h2>2 · Campi: animale, colore e sfondo</h2>
-        <p class="hint">Ogni campo ha un <strong>animale</strong>, il suo <strong>colore</strong> (una tinta) e uno <strong>sfondo a contrasto</strong>, che è la magia: <span class="kind off">offensiva</span> se lo sfondo è uno smalto (Gueules, Azur, Sable, Sinople), <span class="kind def">difensiva</span> se è un metallo (Or, Argent). Scegli il <strong>colore dell'animale</strong>: lo sfondo si adatta da solo a un colore della categoria opposta (metallo su smalto, smalto su metallo) e puoi cambiarlo tra i colori a contrasto per scegliere la magia. L'animale è uno solo, viene disegnato sullo scudo e le sue pedine sono <strong>8</strong> nel semplice, <strong>4</strong> nel bipartito, <strong>2</strong> nel quadripartito: togli quelle che vuoi con − / + (ogni slot vuoto dà <strong>+1 livello</strong> alla magia di sfondo, max 5), oppure scegli <em>Niente</em>. Budget 240 PA. I nomi delle tinte sono quelli araldici francesi (Or, Gueules, Sable…), con l'italiano accanto.</p>
+        <p class="hint">Ogni campo ha un <strong>animale</strong>, il suo <strong>colore</strong> (una tinta) e uno <strong>sfondo a contrasto</strong>, che è la magia: <span class="kind off">offensiva</span> se lo sfondo è uno smalto (Gueules, Azur, Sable, Sinople), <span class="kind def">difensiva</span> se è un metallo (Or, Argent). Scegli il <strong>colore dell'animale</strong>: lo sfondo si adatta da solo a un colore della categoria opposta (metallo su smalto, smalto su metallo) e puoi cambiarlo tra i colori a contrasto per scegliere la magia. L'animale è uno solo, viene disegnato sullo scudo e le sue pedine sono <strong>8</strong> nel semplice, <strong>4</strong> nel bipartito, <strong>2</strong> nel quadripartito: togli quelle che vuoi con − / + (ogni slot vuoto dà <strong>+1 livello</strong> alla magia di sfondo, max 5), oppure scegli <em>Niente</em>. Budget 240 PA. I nomi delle tinte sono quelli araldici francesi (Or, Gueules, Sable…), con l'italiano accanto. <span style="color:var(--ink-soft)">In battaglia le caselle sono colorate con i quattro smalti: se una pedina termina su una casella del colore dello sfondo del proprio campo, guadagna <strong>+1 danno</strong> (rosso, nero) o <strong>+1 Resistenza</strong> (verde, azzurro).</span></p>
         <div id="fields"></div>
       </div>
 
@@ -427,7 +427,7 @@ footer.foot{margin-top:26px;font-size:.78rem;color:var(--ink-soft);text-align:ce
     }
     const divide = f.fields === 1 ? '' : `<path d="${f.fields === 2 ? 'M150 0 V360' : 'M150 0 V360 M0 180 H300'}" stroke="#20160c" stroke-opacity=".55" stroke-width="3"/>`;
     const svg = $('shield');
-    svg.innerHTML = `<defs>${DEFS}${fieldClips}${maskDefs()}</defs>
+    svg.innerHTML = `<defs>${DEFS}${fieldClips}</defs>
       <g clip-path="url(#shieldClip)">
         <rect width="300" height="360" fill="#2a2118"/>
         ${body}

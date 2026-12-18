@@ -13,7 +13,7 @@ Si aprono direttamente nel browser (doppio clic sul file):
 | File | Cosa fa |
 |---|---|
 | [`mock/creazione-scudo.html`](mock/creazione-scudo.html) | **Editor dello stemma (v0.5)**: forma, animale, colore dell'animale, sfondo a contrasto = magia; scudo disegnato in tempo reale, Punti Arma, livelli delle magie. |
-| [`mock/plancia.html`](mock/plancia.html) | **Plancia di gioco (v0.5)**: schermaglia completa giocabile contro un'IA semplice sulla mappa *Passo delle Rocche* — movimento, attacchi, ritorsioni, abilità, incantesimi, Carica, barriera, stati, vittoria/sconfitta. |
+| [`mock/plancia.html`](mock/plancia.html) | **Plancia di gioco (v0.5)**: schermaglia completa giocabile contro un'IA semplice sulla mappa *Passo delle Rocche*, con **avversario casuale** a ogni battaglia — movimento, attacchi, ritorsioni, abilità, incantesimi con effetti Kenney, Carica, barriera, stati, caselle smalti con bonus, vittoria/sconfitta. |
 
 **Sono collegati**: nell'editor il pulsante **⚔ Gioca la schermaglia →** (o il link a fondo pagina) salva lo stemma e apre la plancia con la compagnia appena creata; dalla plancia **✎ Modifica stemma** (in alto, nel menu di fine partita e a fondo pagina) riporta all'editor con lo stemma e la compagnia correnti. Lo stesso collegamento funziona anche via `localStorage` (ultimo stemma salvato).
 
@@ -31,6 +31,7 @@ mock/creazione-scudo.html        # mock standalone dell'editor dello stemma
 mock/plancia.html                # mock standalone della plancia di gioco
 assets/sodacan/                  # SVG sorgente Sodacan + manifest (autori, licenze)
 assets/tokens/                   # 49 token PNG (7 creature × 6 tinte + al naturale)
+assets/kenney/                   # sprite effetti magie (Kenney Particle Pack, CC0)
 tools/sodacan.py                 # ricoloro SVG con le palette Sodacan
 tools/build-bestiary-tokens.py   # genera i token del bestiario
 .opencode/agents/sodacan.md      # agente di ricoloro
@@ -38,5 +39,5 @@ tools/build-bestiary-tokens.py   # genera i token del bestiario
 
 ## Licenze
 
-- **Asset grafici** (bestiario, 7 creature): SVG in **stile Sodacan** da Wikimedia Commons — Ashoppio e Sodacan (CC BY-SA 4.0 / 3.0), LuminousityLotusWiki (CC0), Eugenio Hansen, OFS (CC BY-SA 3.0), CoachGodzup (CC BY 4.0, biscione) — ricolorati con le palette Sodacan (3 sfumature Inside + Outline; palette non comune per dettagli e *al naturale*). I derivati CC BY-SA restano CC BY-SA. Dettagli in [`CREDITS.md`](CREDITS.md).
+- **Asset grafici** (bestiario, 7 creature): SVG in **stile Sodacan** da Wikimedia Commons — Ashoppio e Sodacan (CC BY-SA 4.0 / 3.0), LuminousityLotusWiki (CC0), Eugenio Hansen, OFS (CC BY-SA 3.0), CoachGodzup (CC BY 4.0, biscione) — ricolorati con le palette Sodacan (3 sfumature Inside + Outline; palette non comune per dettagli e *al naturale*). I derivati CC BY-SA restano CC BY-SA. Effetti magie: **Kenney Particle Pack**, CC0. Dettagli in [`CREDITS.md`](CREDITS.md).
 - **Codice e documentazione**: nessuna licenza ancora scelta; tutti i diritti riservati all'autore del repository.

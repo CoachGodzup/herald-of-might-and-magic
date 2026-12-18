@@ -29,7 +29,23 @@ Le creature di `mock/creazione-scudo.html` e `mock/plancia.html` sono ricavate d
 
 - `tools/sodacan.py`: comandi `palette`, `list`, `recolor` (`--tincture`, `--source`, `--outline`, `--uncommon`, `--flatten`), `render`.
 - `tools/build-bestiary-tokens.py`: genera i 49 token (7 creature × 7 varianti) e `assets/tokens.json`.
+- `assets/kenney/`: sprite degli effetti magie (Kenney Particle Pack, CC0), dati in `assets/kenney/sprites.json`.
 - `.opencode/agents/sodacan.md`: agente di ricoloro (palette principale e non comune per dettagli/al naturale, regole di attribuzione).
+
+## Effetti delle magie — Kenney Particle Pack
+
+Le animazioni delle magie in `mock/plancia.html` usano sprite del **Particle Pack** di **Kenney** (Kenney Vleugels, [kenney.nl/assets/particle-pack](https://kenney.nl/assets/particle-pack)), rilasciato con licenza **CC0 1.0** ([license](https://creativecommons.org/publicdomain/zero/1.0/)). Credito gradito ma non obbligatorio: *Kenney (www.kenney.nl)*.
+
+| Magia / effetto | Sprite | File in `assets/kenney/particle-pack/` |
+|---|---|---|
+| Vampa (fuoco, rosso) | `fire_01.png` | sì |
+| Onda d'Urto (linea, azzurro) | `slash_04.png` | sì |
+| Mano dell'Abisso (ombra, nero) | `smoke_05.png` | sì |
+| Groviglio (radici, verde) | `scratch_01.png` | sì |
+| Rugiada Lunare (cura) | `spark_02.png` | sì |
+| Egida dell'Aurora (scudo) | `light_03.png` | sì |
+
+Modifiche: ridimensionamento a 128×128 px, tinta applicata al volo con filtro SVG (`feFlood` + `feComposite`) e incorporazione in base64 in `mock/plancia.html`; `License.txt` originale è in `assets/kenney/particle-pack/`. Gli sprite sono di pubblico dominio (CC0), nessun obbligo di attribuzione.
 
 ## Note
 
