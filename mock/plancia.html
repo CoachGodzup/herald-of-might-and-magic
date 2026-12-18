@@ -117,11 +117,16 @@ svg.can-move .hex{cursor:pointer}
 /* Barra azioni */
 .actionbar{max-width:1520px;margin:10px auto 0;display:grid;grid-template-columns:minmax(300px,380px) auto minmax(0,1fr);gap:12px;align-items:stretch;padding:9px 12px}
 .unit-card{display:flex;gap:10px;align-items:center;min-width:0}
-.team-shield{display:block}
-.team-shield-wrap{flex:none;display:flex;align-items:center;margin-left:-9px;margin-right:-3px;position:relative;z-index:2;line-height:0;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+.team-num{display:inline-flex;align-items:center;justify-content:center;flex:none;width:17px;height:17px;border-radius:50%;background:var(--crimson);color:#fff4e2;font-weight:800;font-size:.66rem;line-height:1;border:1.5px solid #fff4e2;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+.team-num.team-2{background:var(--navy)}
+.team-num.big{width:36px;height:36px;font-size:1.12rem;border-width:2.5px;flex:none}
+.balance{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:3px;font-size:.66rem;color:var(--ink-soft)}
+.balance .b-lab{white-space:nowrap} .balance b{color:var(--ink)}
+.balance .b-track{display:flex;width:240px;height:9px;border-radius:99px;overflow:hidden;background:#dccdaa;border:1px solid #c9b78c}
+.balance .b-track i{display:block;height:100%} .balance .b-track i.b1{background:#a33a3a} .balance .b-track i.b2{background:#3a5f8a}
 .unit-portrait-wrap{position:relative;flex:none;width:62px;height:62px}
 .unit-portrait-wrap .unit-portrait{width:100%;height:100%}
-.unit-shield-badge{position:absolute;right:-9px;bottom:-5px;line-height:0;z-index:2;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+.unit-team-num{position:absolute;right:-9px;bottom:-5px;width:25px;height:25px;font-size:.82rem;border-width:2px;z-index:2}
 .unit-portrait{width:62px;height:62px;border-radius:14px;background:#e5d7b8;border:3px solid var(--sc);flex:none;display:flex;align-items:center;justify-content:center}
 .unit-portrait .sil{display:block}
 .unit-info{min-width:0}
@@ -193,7 +198,7 @@ footer.foot a{color:var(--crimson);font-weight:600}
 
 <div class="topbar panel">
   <div class="side a">
-    <svg class="mini-shield" id="shieldA" viewBox="0 0 300 360" role="img" aria-label="Stemma della Casa del Grifone"></svg>
+    <span class="team-num big team-1" id="teamA" role="img" aria-label="Squadra 1">1</span>
     <div class="side-txt"><div class="house" id="houseA">Casa del Grifone</div><div class="co-sub" id="subA"></div></div>
   </div>
   <div class="status">
@@ -204,9 +209,10 @@ footer.foot a{color:var(--crimson);font-weight:600}
       <button class="btn small" id="btnNew" title="Ricomincia la schermaglia con la stessa compagnia e un nuovo avversario casuale">↺ Nuova battaglia</button>
     </div>
     <div class="seedline" id="seedLine" title="Seed dell'avversario: riusa #seed=... nell'URL"></div>
+    <div class="balance" id="balanceBar" title="Barra dell'equilibrio"></div>
   </div>
   <div class="side b">
-    <svg class="mini-shield" id="shieldB" viewBox="0 0 300 360" role="img" aria-label="Stemma della Casa del Cinghiale"></svg>
+    <span class="team-num big team-2" id="teamB" role="img" aria-label="Squadra 2">2</span>
     <div class="side-txt"><div class="house" id="houseB">Casa del Cinghiale</div><div class="co-sub" id="subB"></div></div>
   </div>
 </div>
@@ -1075,10 +1081,6 @@ footer.foot a{color:var(--crimson);font-weight:600}
   }
 
   function renderAll() {
-    $('shieldA').innerHTML = miniShieldHtml('A', 'hdrA');
-    $('shieldB').innerHTML = miniShieldHtml('B', 'hdrB');
-    $('shieldA').setAttribute('aria-label', shieldLabel('A'));
-    $('shieldB').setAttribute('aria-label', shieldLabel('B'));
     $('houseA').textContent = COMP.A.name;
     $('houseB').textContent = COMP.B.name;
     $('subA').textContent = compLine('A');
@@ -1087,7 +1089,7 @@ footer.foot a{color:var(--crimson);font-weight:600}
     if (btnEdit) { btnEdit.setAttribute('href', editHref); btnEdit.title = "Torna all'editor dello stemma con la compagnia attuale"; }
     const foot = $('foot');
     if (foot) foot.innerHTML = `Plancia di gioco — mock v0.5 · <strong>${esc(COMP.A.name)}</strong>: ${esc(compLine('A'))} · contro <strong>${esc(COMP.B.name)}</strong>: ${esc(compLine('B'))}. Avversario seed <code>${esc(currentSeed)}</code> (<a href="#seed=${encodeURIComponent(currentSeed)}" id="sameSeedLink">↻ stesso avversario</a>; riusa <code>#seed=${esc(currentSeed)}</code> nell'URL oppure <code>#seed=classico</code> per Cinghiali neri + Grifoni argenti). <a href="${editHref}">✎ Modifica lo stemma nell'editor</a>. Bestiario in stile Sodacan da Wikimedia Commons (Ashoppio, Sodacan, LuminousityLotusWiki, Eugenio Hansen OFS, CoachGodzup; CC BY-SA / CC0 / CC BY — ricolorato con la palette Sodacan; vedi <a href="../CREDITS.md">CREDITS.md</a>).`;
-    document.title = `Herald of Might and Magic · Plancia di gioco — ${COMP.A.name} vs ${COMP.B.name} (seed ${currentSeed})`;
+    document.title = `Herald of Might and Magic · Plancia di gioco — 1 ${COMP.A.name} vs 2 ${COMP.B.name} (seed ${currentSeed})`;
     render();
   }
 
@@ -1122,6 +1124,14 @@ footer.foot a{color:var(--crimson);font-weight:600}
   function renderStatus() {
     $('roundLabel').textContent = `Round ${S.round}`;
     const sl = $('seedLine'); if (sl) sl.innerHTML = `avversario seed <code>${esc(currentSeed)}</code> · riusa <code>#seed=${esc(currentSeed)}</code>`;
+    const bb = $('balanceBar');
+    if (bb) {
+      const power = side => S.units.filter(u => u.side === side && u.hp > 0).reduce((a, u) => a + u.hp + u.barrier, 0);
+      const p1 = power('A'), p2 = power('B'), tot = p1 + p2;
+      const w1 = tot > 0 ? (p1 / tot * 100) : 50;
+      bb.innerHTML = `<span class="b-lab b1">1 <b>${p1}</b></span><span class="b-track"><i class="b1" style="width:${w1.toFixed(1)}%"></i><i class="b2" style="width:${(100 - w1).toFixed(1)}%"></i></span><span class="b-lab b2"><b>${p2}</b> 2</span>`;
+      bb.title = `Barra dell'equilibrio — Resistenza + barriera totale rimasta: squadra 1 (${esc(COMP.A.name)}) ${p1} contro squadra 2 (${esc(COMP.B.name)}) ${p2}`;
+    }
     const u = activeUnit();
     const tl = $('turnLabel');
     if (S.over) { tl.innerHTML = 'Partita conclusa'; tl.className = 'turn over'; }
@@ -1148,7 +1158,7 @@ footer.foot a{color:var(--crimson);font-weight:600}
     return `<div class="init-row${isActive ? ' active' : ''}${u.done ? ' done' : ''}" style="--sc:${SIDE_COL[u.side]}">
       <span class="arrow">${isActive ? '▶' : ''}</span>
       <span class="portrait" title="${typeLine(u)}">${portraitSvg(u, 21)}</span>
-      <span class="team-shield-wrap" title="Scudo di ${esc(COMP[u.side].name)}">${companyShieldBadgeHtml(u.side, 16)}</span>
+      <span class="team-num team-${u.side === 'A' ? 1 : 2}" title="Squadra ${u.side === 'A' ? 1 : 2} — ${esc(COMP[u.side].name)}">${u.side === 'A' ? 1 : 2}</span>
       <div class="init-main">
         <div class="init-name"><span class="nm">${unitName(u)}${u.done ? ' <span class="tick">✓</span>' : ''}</span><span class="init-hp">${u.hp}/${effMax(u)}${marks}</span></div>
         <div class="hpbar${hpCls}"><i style="width:${(pct * 100).toFixed(0)}%"></i></div>
@@ -1291,8 +1301,8 @@ footer.foot a{color:var(--crimson);font-weight:600}
     const col = pct > 0.5 ? '#5cb85c' : pct > 0.25 ? '#e0a02a' : '#d64535';
     let s = `<g data-hex data-q="${u.q}" data-r="${u.r}" transform="translate(${c.x.toFixed(1)} ${c.y.toFixed(1)})">`;
     // scudo della compagnia dalla parte del giocatore: A (sinistra) → a sinistra, B (destra) → a destra
-    const sx = u.side === 'A' ? -21 : 21;
-    s += companyShieldBadgeSvg(u.side, sx, -22, 23);
+    const sx = u.side === 'A' ? -21 : 21, teamNo = u.side === 'A' ? 1 : 2;
+    s += `<g transform="translate(${sx} -22)"><circle r="9" fill="${SIDE_COL[u.side]}" stroke="#fff4e2" stroke-width="1.6"/><text x="0" y="3.3" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff4e2" font-family="ui-sans-serif,system-ui,sans-serif">${teamNo}</text></g>`;
     if (u.barrier > 0) {
       s += `<g transform="translate(${-sx},-21)"><circle r="8.4" fill="#dde7f3" stroke="#1e5aa8" stroke-width="1.6"/><text x="0" y="2.6" text-anchor="middle" font-size="8" font-weight="800" fill="#1e3f66" font-family="ui-sans-serif,system-ui,sans-serif">${u.barrier}</text></g>`;
     }
@@ -1400,7 +1410,7 @@ footer.foot a{color:var(--crimson);font-weight:600}
     if (tileMatches(u)) chips.push(`<span class="chip good">Casella ${T[u.bg].it}:${tileBonusNote(u)}</span>`);
     const typeExtra = u.tid ? `<div class="unit-wheel">${wheelNote(u.tid)}</div>` : '';
     return `<div class="unit-card">
-      <span class="unit-portrait-wrap"><span class="unit-portrait" style="border-color:${SIDE_COL[u.side]}">${portraitSvg(u, 44)}</span><span class="unit-shield-badge" title="Scudo di ${esc(COMP[u.side].name)}">${companyShieldBadgeHtml(u.side, 25)}</span></span>
+      <span class="unit-portrait-wrap"><span class="unit-portrait" style="border-color:${SIDE_COL[u.side]}">${portraitSvg(u, 44)}</span><span class="unit-team-num team-num team-${u.side === 'A' ? 1 : 2}" title="Squadra ${u.side === 'A' ? 1 : 2} — ${esc(COMP[u.side].name)}">${u.side === 'A' ? 1 : 2}</span></span>
       <div class="unit-info">
         <div class="unit-name">${unitName(u)} <span class="side-tag" style="background:${SIDE_COL[u.side]}">${u.side === 'A' ? 'tua' : 'nemica'}</span></div>
         <div class="unit-type">${typeLine(u)}</div>

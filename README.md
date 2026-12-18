@@ -13,7 +13,7 @@ Si aprono direttamente nel browser (doppio clic sul file):
 | File | Cosa fa |
 |---|---|
 | [`mock/creazione-scudo.html`](mock/creazione-scudo.html) | **Editor dello stemma (v0.5)**: forma, animale, colore dell'animale, sfondo a contrasto = magia; scudo disegnato in tempo reale, Punti Arma, livelli delle magie. |
-| [`mock/plancia.html`](mock/plancia.html) | **Plancia di gioco (v0.5)**: schermaglia completa giocabile contro un'IA semplice sulla mappa *Passo delle Rocche*, con **avversario generato da seed** riutilizzabile (`#seed=...`; `classico` = 4 Grifoni d'argento + 4 Cinghiali neri) — movimento, attacchi, ritorsioni, abilità, incantesimi con effetti Kenney, Carica, barriera, stati, caselle smalti con bonus, scudi di squadra, vittoria/sconfitta. |
+| [`mock/plancia.html`](mock/plancia.html) | **Plancia di gioco (v0.5)**: schermaglia completa giocabile contro un'IA semplice sulla mappa *Passo delle Rocche*, con **avversario generato da seed** riutilizzabile (`#seed=...`; `classico` = 4 Grifoni d'argento + 4 Cinghiali neri) — movimento, attacchi, ritorsioni, abilità, incantesimi con effetti Kenney, Carica, barriera, stati, caselle smalti con bonus, squadre 1/2 e barra dell'equilibrio, vittoria/sconfitta. |
 
 **Sono collegati**: nell'editor il pulsante **⚔ Gioca la schermaglia →** (o il link a fondo pagina) salva lo stemma e apre la plancia con la compagnia appena creata; dalla plancia **✎ Modifica stemma** (in alto, nel menu di fine partita e a fondo pagina) riporta all'editor con lo stemma e la compagnia correnti. Lo stesso collegamento funziona anche via `localStorage` (ultimo stemma salvato).
 
