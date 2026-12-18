@@ -193,3 +193,46 @@ test('suoni: mossa e magia suonano, i pulsanti li spengono e la scelta resta', a
   assert.deepEqual(await p.eval(() => [...document.querySelectorAll('[data-audio]')].map(b => b.getAttribute('aria-pressed'))), ['false', 'false']);
   await done(p);
 });
+
+test('a fine partita compare lo stemma del vincitore, dentro lo schermo', async () => {
+  const p = await board({ speed: 50 });
+  const { result } = await playGame(p, 'wait', 40);
+  assert.equal(result, 'Sconfitta');
+  for (const [w, h] of [[1440, 900], [1280, 680], [390, 844]]) {
+    await p.resize(w, h); await p.settle();
+    const got = await p.eval(async () => {
+      const arms = document.querySelector('.ov-arms'), r = document.querySelector('.ov-card').getBoundingClientRect();
+      const img = new Image(); img.src = arms.querySelector('image').getAttribute('href'); await img.decode();
+      return { label: arms.getAttribute('aria-label'), motto: arms.querySelector('text').textContent, animals: arms.querySelectorAll('[clip-path="url(#ovShield)"] image').length, inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight };
+    });
+    assert.deepEqual(got, { label: 'Stemma di Casa del Cinghiale', motto: 'Casa del Cinghiale', animals: 2, inside: true }, `${w}×${h}`);
+    if (process.env.SHOTS) await p.screenshot(`${process.env.SHOTS}/v${w}.png`);
+  }
+  await p.click('#btnAgain');
+  assert.equal(await p.eval(() => document.querySelector('.ov-card')), null);
+  await done(p);
+});
+
+test('il centauro tira da lontano: freccia, nessuna ritorsione, gittata nella scheda', async () => {
+  const campo = (cre, animale, sfondo) => ({ cre, animale, nat: false, sfondo, pedine: 4, slot: 4, vuoti: 0 });
+  const p = await board({ speed: 5, stemma: { forma: 'bipartito', nome: 'Tiro', campi: [campo('centauro', 'rosso', 'oro'), campo('leone', 'oro', 'rosso')] } });
+  const target = () => p.eval(() => { const h = [...document.querySelectorAll('.hex')].find(x => x.innerHTML.includes('rgba(232,84,68,.6)')); return h && [+h.dataset.q, +h.dataset.r]; });
+  let shot = false;
+  for (let i = 0; i < 30 && !shot; i++) {
+    await p.myTurn();
+    const t = await target();
+    if (t) {
+      await p.hover(hex(...t));
+      if (/^Tira a/.test(await p.text('#hintbar'))) {
+        assert.match(await p.text('#hintbar'), /nessuna ritorsione|lo sconfigge/);
+        assert.ok(await p.eval(() => !!document.querySelector('#unitCard')));
+        if (process.env.SHOTS) await p.screenshot(`${process.env.SHOTS}/tiro.png`);
+        await p.click(hex(...t)); shot = true; break;
+      }
+    }
+    await p.key(' ');
+  }
+  assert.ok(shot, 'nessun tiro in 30 attivazioni');
+  assert.match(await p.text('#logList'), /Centauro rosso tira a/);
+  await done(p);
+});

@@ -22,7 +22,7 @@ export function loadGame() {
   const end = js.lastIndexOf('})();');
   js = js.slice(0, end).replace(/\n {2}init\(\);\s*$/, '\n').replace(/\n {2}function render\(\) \{/, '\n  function render() { return;')
     .replace(/\n {2}function (renderAll|renderLog|addLog|animateClash|pushFx|pushFloat)\(([^)]*)\) \{/g, '\n  function $1($2) { return;')
-    + '\n  globalThis.__game = { T, COMP, CREATURES, newGame, alive, spellTargets, castSpell, state: () => S };\n' + js.slice(end);
+    + '\n  globalThis.__game = { T, COMP, CREATURES, REGEN, newGame, startRound, alive, canHit, isRock, hexDist, effSpeed, attackPreview, doAttack, endTurn, spellTargets, castSpell, state: () => S };\n' + js.slice(end);
   const queue = [];
   const stub = new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => '' : k === 'matches' ? false : stub, apply: () => stub, set: () => true });
   const box = {};
@@ -36,8 +36,8 @@ export function loadGame() {
     Object.assign(g.COMP.A, a); Object.assign(g.COMP.B, b);
     g.newGame(seed);
     while (queue.length && !g.state().over && g.state().round <= maxRounds) queue.shift()();
-    const { over, round } = g.state();
-    if (over) return { score: over === 'win' ? 1 : over === 'lose' ? 0 : .5, round };
+    const { over, round, late } = g.state();
+    if (over) return { score: over === 'win' ? 1 : over === 'lose' ? 0 : .5, round, timeout: !!late };
     const hp = s => g.alive(s).reduce((n, u) => n + u.hp, 0);
     return { score: hp('A') > hp('B') ? 1 : hp('A') < hp('B') ? 0 : .5, round, timeout: true };
   };
@@ -45,14 +45,14 @@ export function loadGame() {
 }
 
 export function tournament(g, games, levels = [1, 2, 3, 4, 5]) {
-  const tids = Object.keys(g.T), cres = Object.keys(g.CREATURES);
+  const tids = Object.keys(g.T), cres = Object.keys(g.CREATURES), many = cres.filter(c => !g.CREATURES[c].max);
   let seed = 12345;
   const rnd = n => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return Math.floor(seed / 4294967296 * n); };
   const rows = {}; let rounds = 0, played = 0, timeouts = 0;
   for (const level of levels) {
     const win = Object.fromEntries(tids.map(t => [t, { s: 0, n: 0 }]));
     for (let i = 0; i < tids.length; i++) for (let j = i + 1; j < tids.length; j++) for (let k = 0; k < games / 2; k++) {
-      const squad = [0, 1].map(() => ({ animal: tids[rnd(6)], cre: cres[rnd(7)], count: 3 + rnd(2) }));
+      const squad = [cres, many].map(list => { const cre = list[rnd(list.length)]; return { animal: tids[rnd(6)], cre, count: Math.min(3 + rnd(2), g.CREATURES[cre].max || 4) }; });
       const team = t => ({ name: t, fields: squad.map(f => ({ ...f, bg: t })), magic: [{ tid: t, level }] });
       for (const [x, y] of [[tids[i], tids[j]], [tids[j], tids[i]]]) {
         const r = g.play(team(x), team(y), 's' + k);
@@ -68,19 +68,19 @@ export function tournament(g, games, levels = [1, 2, 3, 4, 5]) {
 /* Creature: 4 pedine della creatura in prova + 4 di una spalla uguale per tutti, stesse magie e stessi sfondi.
    Restituisce la matrice: percentuale di vittorie di ogni riga contro ogni colonna, più la media. */
 export function creatures(g, games) {
-  const tids = Object.keys(g.T), cres = Object.keys(g.CREATURES);
+  const tids = Object.keys(g.T), cres = Object.keys(g.CREATURES), many = cres.filter(c => !g.CREATURES[c].max);
   let seed = 777;
   const rnd = n => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return Math.floor(seed / 4294967296 * n); };
   const m = Object.fromEntries(cres.map(c => [c, {}]));
   for (let i = 0; i < cres.length; i++) for (let j = i + 1; j < cres.length; j++) {
     let s = 0;
     for (let k = 0; k < games / 2; k++) {
-      const bgs = [tids[rnd(6)], tids[rnd(6)]], animals = [tids[rnd(6)], tids[rnd(6)]], mate = cres[rnd(7)];
+      const bgs = [tids[rnd(6)], tids[rnd(6)]], animals = [tids[rnd(6)], tids[rnd(6)]], mate = many[rnd(many.length)];
       const team = c => {
-        const count = [4, 4];           // come nell'editor: se i Punti Arma non bastano si tolgono pedine di spalla
+        const count = [g.CREATURES[c].max || 4, 4];           // come nell'editor: se i Punti Arma non bastano si tolgono pedine di spalla
         while (count[0] * g.CREATURES[c].costo + count[1] * g.CREATURES[mate].costo > 240) count[1]--;
         return { name: c, fields: [c, mate].map((cre, f) => ({ cre, animal: animals[f], bg: bgs[f], count: count[f] })),
-          magic: bgs.map((tid, f) => ({ tid, level: 6 - count[f] })) };
+          magic: bgs.map((tid, f) => ({ tid, level: Math.min(5, 6 - count[f]) })) };
       };
       s += g.play(team(cres[i]), team(cres[j]), 's' + k).score + 1 - g.play(team(cres[j]), team(cres[i]), 's' + k).score;
     }
@@ -88,7 +88,7 @@ export function creatures(g, games) {
     m[cres[i]][cres[j]] = +p.toFixed(1); m[cres[j]][cres[i]] = +(100 - p).toFixed(1);
   }
   return Object.fromEntries(cres.map(c => [c, { ...Object.fromEntries(cres.map(d => [d, m[c][d] ?? '–'])),
-    media: +(Object.values(m[c]).reduce((a, b) => a + b) / 6).toFixed(1) }]));
+    media: +(Object.values(m[c]).reduce((a, b) => a + b) / (cres.length - 1)).toFixed(1) }]));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

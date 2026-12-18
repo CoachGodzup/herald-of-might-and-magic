@@ -3,7 +3,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { launch, mockUrl } from './browser.mjs';
 
-const COST = { leone: 30, aquila: 26, grifone: 30, cinghiale: 28, lupo: 26, viverna: 34, serpente: 32 };
+const COST = { leone: 30, aquila: 26, grifone: 30, cinghiale: 28, lupo: 26, viverna: 34, serpente: 32, centauro: 31, arciere: 26, torre: 80, angelo: 32, fuciliere: 36, fante: 30, cavaliere: 60, gigante: 40, albero: 26 };
 let browser;
 before(async () => { browser = await launch(); });
 after(() => browser?.close());
@@ -50,6 +50,37 @@ test('i Punti Arma non si superano', async () => {
   await done(p);
 });
 
+test('la scheda mostra numeri e bonus della creatura scelta', async () => {
+  const p = await editor();
+  await p.click(field(0));
+  const sheet = () => p.eval(() => ({ n: [...document.querySelectorAll('.sheet dl > div')].map(d => d.textContent), t: document.querySelector('.sheet').textContent }));
+  await p.click(opt('c:centauro')); await p.click(opt('t:rosso')); await p.click(opt('b:oro'));
+  let s = await sheet();
+  assert.deepEqual(s.n, ['Salute9', 'Attacco4', 'Velocità5', 'Raggio3', 'Costo31']);
+  assert.match(s.t, /×1,5 contro argento, ×0,75 contro azzurro/);
+  assert.match(s.t, /\+1 danno sulle caselle rosse/);
+  await p.click(opt('t:argento'));
+  assert.match((await sheet()).t, /recupera 2 salute ogni 3 round/);
+  await p.click(opt('t:nat')); await p.click(opt('b:rosso'));
+  s = await sheet();
+  assert.match(s.t, /nessun bonus/); assert.doesNotMatch(s.t, /caselle/);
+  await p.click(opt('c:'));
+  assert.equal(await p.eval(() => document.querySelector('.sheet')), null);
+  await done(p);
+});
+
+test('la torre è una sola pedina in tutto lo scudo', async () => {
+  const p = await editor();
+  await p.click(field(0)); await p.click(opt('c:torre'));
+  const f = (await p.stemma()).campi[0];
+  assert.deepEqual([f.cre, f.pedine, f.vuoti], ['torre', 1, 3]);
+  assert.ok(await p.eval(() => document.querySelector('[data-key="n:2"]').disabled));
+  if (process.env.SHOTS) await p.screenshot(`${process.env.SHOTS}/pop.png`);
+  await p.click(field(1));
+  assert.ok(await p.eval(() => document.querySelector('[data-key="c:torre"]').disabled));
+  await done(p);
+});
+
 test('tastiera: Invio apre, Esc chiude e ridà il fuoco al campo', async () => {
   const p = await editor();
   await p.eval(() => document.querySelector('.field[data-i="1"]').focus());
@@ -69,7 +100,7 @@ test('300 scudi a caso rispettano tutti le regole', async () => {
       document.getElementById('btnRandom').click();
       const s = JSON.parse(localStorage.getItem('hornm.stemma.v05'));
       const pa = s.campi.reduce((a, f) => a + f.pedine * cost[f.cre], 0);
-      if (pa > 240 || s.campi.some(f => f.pedine < 1 || (!f.nat && f.animale === f.sfondo))) out.push(s);
+      if (pa > 240 || s.campi.filter(f => f.cre === 'torre').length > 1 || s.campi.some(f => f.pedine < 1 || (f.cre === 'torre' && f.pedine > 1) || (!f.nat && f.animale === f.sfondo))) out.push(s);
     }
     return out;
   }, COST);

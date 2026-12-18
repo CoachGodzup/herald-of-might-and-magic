@@ -2,7 +2,7 @@
 
 > Titolo di lavoro — tattico a turni su griglia esagonale isometrica, schermaglia 1v1 nel browser (desktop), senza installazione.
 
-Scegli uno **stemma** (semplice, bipartito o quadripartito): ogni campo ha un **animale** (una delle 7 creature del bestiario in stile Sodacan), il suo **colore** (una tinta o *al naturale*) e uno **sfondo libero** che è la **magia** del campo (offensiva se smalto, difensiva se metallo; unica regola: non lo stesso colore dell'animale). Il colore dell'animale decide i contrasti degli attacchi delle tue pedine; lo sfondo decide l'incantesimo. Schiera fino a 8 creature, lascia vuoti gli slot per potenziare le magie e sconfiggi tutte le creature nemiche.
+Scegli uno **stemma** (semplice, bipartito o quadripartito): ogni campo ha un **animale** (una delle 16 creature del bestiario in stile Sodacan), il suo **colore** (una tinta o *al naturale*) e uno **sfondo libero** che è la **magia** del campo (offensiva se smalto, difensiva se metallo; unica regola: non lo stesso colore dell'animale). Il colore dell'animale decide i contrasti degli attacchi delle tue pedine; lo sfondo decide l'incantesimo. Schiera fino a 8 creature, lascia vuoti gli slot per potenziare le magie e sconfiggi tutte le creature nemiche.
 
 **Stato attuale: bozza 0.5** — documento di design e due mock interattivi autonomi, senza dipendenze, collegati tra loro.
 
@@ -30,7 +30,7 @@ CREDITS.md                       # crediti e licenze degli asset
 mock/creazione-scudo.html        # mock standalone dell'editor dello stemma
 mock/plancia.html                # mock standalone della plancia di gioco
 assets/sodacan/                  # SVG sorgente Sodacan + manifest (autori, licenze)
-assets/tokens/                   # 49 token PNG (7 creature × 6 tinte + al naturale)
+assets/tokens/                   # 112 token PNG (16 creature × 6 tinte + al naturale)
 assets/tokens-hd/                # gli stessi token a 512px, per lo scudo gigante dell'editor
 assets/kenney/                   # effetti delle magie e scenografia della plancia (Kenney, CC0)
 tools/sodacan.py                 # ricoloro SVG con le palette Sodacan
@@ -41,6 +41,7 @@ tools/balance.mjs                # misura l'equilibrio di magie e animali simula
 assets/audio/                    # musica (Frank Schröter, CC BY 4.0) e suoni (CC0)
 tests/                           # test automatici dei mock (Node + Chrome)
 .opencode/agents/sodacan.md      # agente di ricoloro
+.claude/agents/bilanciamento.md  # agente di bilanciamento (creature e magie, con tools/balance.mjs)
 ```
 
 ## Test
@@ -64,5 +65,5 @@ Le partite di riferimento segnalano ogni cambio alle regole. Se il cambio è vol
 
 ## Licenze
 
-- **Asset grafici** (bestiario, 7 creature): SVG in **stile Sodacan** da Wikimedia Commons — Ashoppio e Sodacan (CC BY-SA 4.0 / 3.0), LuminousityLotusWiki (CC0), Eugenio Hansen, OFS (CC BY-SA 3.0), CoachGodzup (CC BY 4.0, biscione) — ricolorati con le palette Sodacan (3 sfumature Inside + Outline; palette non comune per dettagli e *al naturale*). I derivati CC BY-SA restano CC BY-SA. Effetti e scenografia: **Kenney** (Particle Pack, Hexagon Pack), CC0. Dettagli in [`CREDITS.md`](CREDITS.md).
+- **Asset grafici** (bestiario, 16 creature): SVG in **stile Sodacan** da Wikimedia Commons — Ashoppio, Sodacan e Heralder (CC BY-SA 4.0 / 3.0), LuminousityLotusWiki (CC0), Eugenio Hansen, OFS (CC BY-SA 3.0), CoachGodzup (CC BY 4.0, biscione e albero), Glasshouse (CC BY-SA 3.0), Wowthatsmeow (CC BY-SA 4.0) — ricolorati con le palette Sodacan (3 sfumature Inside + Outline; palette non comune per dettagli e *al naturale*). I derivati CC BY-SA restano CC BY-SA. Effetti e scenografia: **Kenney** (Particle Pack, Hexagon Pack), CC0. Dettagli in [`CREDITS.md`](CREDITS.md).
 - **Codice e documentazione**: nessuna licenza ancora scelta; tutti i diritti riservati all'autore del repository.

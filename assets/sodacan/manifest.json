@@ -160,7 +160,7 @@
       "natural": {
         "tints": {
           "corpo": {
-            "tincture": "brunatre",
+            "tincture": "tenne",
             "uncommon": true
           },
           "ali": {
@@ -180,7 +180,7 @@
             "tincture": "argent"
           }
         },
-        "note": "Al naturale: i colori dell'aquila di mare testabianca (aquila americana): testa Argent, piume Brunatre, becco e zampe anteriori Or, artigli Sable."
+        "note": "Al naturale: corpo Tenne come il leone; testa Argent, ali Brunatre, becco e zampe anteriori Or, artigli Sable come l'aquila americana."
       },
       "parts": {
         "corpo": {
@@ -454,6 +454,460 @@
           }
         ],
         "note": "Al naturale: Celestial Azure, vicino all'azzurro storico del biscione visconteo e distinto dall'Azure del gioco; corona e dettagli invariati."
+      }
+    },
+    {
+      "key": "centauro",
+      "name": "Centauro",
+      "file": "centauro.svg",
+      "origin": "Centaur with snake tail.svg",
+      "url": "https://commons.wikimedia.org/wiki/File:Centaur_with_snake_tail.svg",
+      "author": "autore non indicato su Commons (estratto da Coat of Arms of Halszany, Belarus)",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "note": "Geometria invariata; il manto prende la tinta, busto, capelli e arco restano naturali.",
+      "natural": {
+        "tints": {
+          "corpo": {
+            "tincture": "brunatre",
+            "uncommon": true
+          }
+        },
+        "note": "Al naturale: manto baio Brunatre."
+      },
+      "parts": {
+        "corpo": {
+          "chiaro": [
+            "#ffffff"
+          ],
+          "medio": [
+            "#e5e5e5"
+          ],
+          "scuro": [
+            "#d8d8d8",
+            "#cccccc"
+          ],
+          "bordo": [
+            "#000000"
+          ]
+        }
+      }
+    },
+    {
+      "key": "torre",
+      "name": "Torre",
+      "file": "torre.svg",
+      "origin": "Tower, silver.svg",
+      "url": "https://commons.wikimedia.org/wiki/File:Tower,_silver.svg",
+      "author": "Heralder",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "note": "Geometria invariata; canvas reso quadrato con la figura al centro.",
+      "natural": {
+        "tints": {
+          "muri": {
+            "tincture": "eisenfarbe",
+            "uncommon": true
+          }
+        },
+        "note": "Al naturale: pietra grigia Eisenfarbe."
+      },
+      "parts": {
+        "muri": {
+          "chiaro": [
+            "#ececec",
+            "#ffeeaa",
+            "#fee46e"
+          ],
+          "medio": [
+            "#e6e6e6",
+            "#eac102"
+          ],
+          "scuro": [
+            "#cccccc"
+          ],
+          "bordo": [
+            "#a0a0a0",
+            "#ac8800"
+          ]
+        }
+      }
+    },
+    {
+      "key": "angelo",
+      "name": "Angelo",
+      "file": "angelo.svg",
+      "origin": "Angelic Supporter (Heraldry).svg",
+      "url": "https://commons.wikimedia.org/wiki/File:Angelic_Supporter_(Heraldry).svg",
+      "author": "Sodacan",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "note": "Geometria invariata; canvas reso quadrato. Veste e ali prendono la tinta, pelle e capelli restano naturali.",
+      "natural": {
+        "tints": {
+          "veste": {
+            "tincture": "purpure"
+          },
+          "ali": {
+            "tincture": "buff",
+            "uncommon": true
+          }
+        },
+        "note": "Al naturale: veste Purpure (tinta fuori dal gioco, per non confondersi con l'argento), ali Buff."
+      },
+      "parts": {
+        "veste": {
+          "chiaro": [
+            "#ffffff",
+            "#f9f9f9"
+          ],
+          "medio": [
+            "#e6e6e6"
+          ],
+          "scuro": [
+            "#cccccc",
+            "#b0b0b0",
+            "#a3a3a3"
+          ],
+          "bordo": [
+            "#8c8c8c",
+            "#868686",
+            "#747474",
+            "#4d4d4d"
+          ]
+        },
+        "ali": {
+          "chiaro": [
+            "#f9eaae",
+            "#f8e4b0"
+          ],
+          "medio": [
+            "#dac690"
+          ],
+          "scuro": [
+            "#a08f5b"
+          ],
+          "bordo": [
+            "#917f4d"
+          ]
+        }
+      }
+    },
+    {
+      "key": "arciere",
+      "name": "Arciere",
+      "file": "arciere.svg",
+      "origin": "Meuble héraldique Archer.svg",
+      "url": "https://commons.wikimedia.org/wiki/File:Meuble_héraldique_Archer.svg",
+      "author": "autore non indicato su Commons",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "note": "Stessa figura dello stemma di Morsleben (Wappen Morsleben.png, Erika Fiedler, pubblico dominio). Contorni invariati; aggiunte tre sfumature per pezzo e bordo in stile Sodacan. Veste, cappello e calze prendono la tinta.",
+      "natural": {
+        "tints": {
+          "veste": {
+            "tincture": "purpure"
+          },
+          "calze": {
+            "tincture": "eisenfarbe",
+            "uncommon": true
+          }
+        },
+        "note": "Al naturale: veste e cappello Purpure, calze Eisenfarbe: tinte fuori dal gioco."
+      },
+      "parts": {
+        "veste": {
+          "chiaro": [
+            "#c2779e"
+          ],
+          "medio": [
+            "#a44476"
+          ],
+          "scuro": [
+            "#782e51"
+          ],
+          "bordo": [
+            "#541b32"
+          ]
+        },
+        "calze": {
+          "chiaro": [
+            "#95ddea"
+          ],
+          "medio": [
+            "#66c8e1"
+          ],
+          "scuro": [
+            "#27a9cb"
+          ],
+          "bordo": [
+            "#1a6f85"
+          ]
+        }
+      }
+    },
+    {
+      "key": "fante",
+      "name": "Fante",
+      "file": "fante.svg",
+      "origin": "Coat of Arms of Posen.svg",
+      "url": "https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Posen.svg",
+      "author": "Glasshouse (con elementi di Sodacan e Heralder)",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "note": "Estratto il solo uomo d'arme, senza stendardo; geometria invariata. Armatura e piume prendono la tinta; finiture Or e fodero invariati.",
+      "natural": {
+        "tints": {
+          "armatura": {
+            "tincture": "eisenfarbe",
+            "uncommon": true
+          },
+          "piume": {
+            "tincture": "purpure"
+          }
+        },
+        "note": "Al naturale: armatura Eisenfarbe, piume e cintura Purpure."
+      },
+      "parts": {
+        "armatura": {
+          "chiaro": [
+            "#ffffff",
+            "#f9f9f9",
+            "#f2f2f2"
+          ],
+          "medio": [
+            "#ececec",
+            "#e6e6e6"
+          ],
+          "scuro": [
+            "#d9d9d9",
+            "#d7d7d7",
+            "#cccccc",
+            "#c7c7c7",
+            "#bdbdbd",
+            "#b3b3b3",
+            "#aeaeae"
+          ],
+          "bordo": [
+            "#9e9e9e",
+            "#838383",
+            "#808080",
+            "#717171",
+            "#666666",
+            "#605d54"
+          ]
+        },
+        "piume": {
+          "chiaro": [
+            "#e22339",
+            "#ff0000"
+          ],
+          "medio": [
+            "#ce0f25",
+            "#b43535"
+          ],
+          "scuro": [
+            "#a02121",
+            "#b40000",
+            "#aa0000"
+          ],
+          "bordo": [
+            "#8c2121",
+            "#800000",
+            "#550000"
+          ]
+        }
+      }
+    },
+    {
+      "key": "gigante",
+      "name": "Gigante",
+      "file": "gigante.svg",
+      "origin": "Coat of Arms of Posen.svg",
+      "url": "https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Posen.svg",
+      "author": "Glasshouse (con elementi di Sodacan e Heralder)",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "note": "Estratto il solo uomo selvatico, senza stendardo; geometria invariata. Corona e cinta di foglie prendono la tinta; pelle e barba invariate.",
+      "natural": {
+        "tints": {
+          "foglie": {
+            "tincture": "tenne",
+            "uncommon": true
+          }
+        },
+        "note": "Al naturale: foglie autunnali Tenne, per non confondersi col verde."
+      },
+      "parts": {
+        "foglie": {
+          "chiaro": [
+            "#7db473",
+            "#7eb373",
+            "#75b16e",
+            "#6cac65"
+          ],
+          "medio": [
+            "#5ca558",
+            "#58a561",
+            "#59a461",
+            "#5ca459",
+            "#5aa357",
+            "#54a051",
+            "#579d54",
+            "#589c55",
+            "#42a465"
+          ],
+          "scuro": [
+            "#509669",
+            "#519569",
+            "#50965d",
+            "#51955d"
+          ],
+          "bordo": [
+            "#338000",
+            "#3b5625",
+            "#165016"
+          ]
+        }
+      }
+    },
+    {
+      "key": "cavaliere",
+      "name": "Cavaliere",
+      "file": "cavaliere.svg",
+      "origin": "Emblem of the Royal Cavalry Armory of Seville.svg",
+      "url": "https://commons.wikimedia.org/wiki/File:Emblem_of_the_Royal_Cavalry_Armory_of_Seville.svg",
+      "author": "Heralder (cavallo e cavaliere di Sodacan)",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "note": "Estratto il solo cavaliere a cavallo; geometria invariata. Manto, insegna, gualdrappa e piume prendono la tinta; armatura, finimenti e lancia invariati.",
+      "natural": {
+        "tints": {
+          "manto": {
+            "tincture": "brunatre",
+            "uncommon": true
+          },
+          "drappi": {
+            "tincture": "purpure"
+          }
+        },
+        "note": "Al naturale: cavallo baio Brunatre, insegna, gualdrappa e piume Purpure."
+      },
+      "parts": {
+        "manto": {
+          "medio": [
+            "#ae6330"
+          ],
+          "scuro": [
+            "#784421"
+          ],
+          "bordo": [
+            "#502d16"
+          ]
+        },
+        "drappi": {
+          "chiaro": [
+            "#ce0f25",
+            "#c40b1a",
+            "#008f4c"
+          ],
+          "scuro": [
+            "#aa0000"
+          ],
+          "bordo": [
+            "#800000",
+            "#6c0000",
+            "#005500"
+          ]
+        }
+      }
+    },
+    {
+      "key": "fuciliere",
+      "name": "Fuciliere",
+      "file": "fuciliere.svg",
+      "origin": "Coat of arms of Hetmanate.svg",
+      "url": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Hetmanate.svg",
+      "author": "Wowthatsmeow (con elementi di Sodacan, MihalyVG e Felipe Fidelis Tobias)",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "note": "Estratto il solo cosacco col moschetto, senza scudo; geometria invariata. Veste, fascia, calzoni e stivali prendono la tinta; pelle, colbacco e armi invariati.",
+      "natural": {
+        "tints": {
+          "veste": {
+            "tincture": "purpure"
+          },
+          "calzoni": {
+            "tincture": "eisenfarbe",
+            "uncommon": true
+          }
+        },
+        "note": "Al naturale: veste Purpure, fascia e calzoni Eisenfarbe, tinte fuori dal gioco."
+      },
+      "parts": {
+        "veste": {
+          "chiaro": [
+            "#1668e2"
+          ],
+          "medio": [
+            "#175ecb"
+          ],
+          "scuro": [
+            "#1353b4"
+          ],
+          "bordo": [
+            "#153d79",
+            "#2a2847",
+            "#162e52"
+          ]
+        },
+        "calzoni": {
+          "chiaro": [
+            "#e81212",
+            "#dc0e0e"
+          ],
+          "medio": [
+            "#d40000"
+          ],
+          "scuro": [
+            "#aa0000"
+          ],
+          "bordo": [
+            "#800000"
+          ]
+        }
+      }
+    },
+    {
+      "key": "albero",
+      "name": "Albero",
+      "file": "albero.svg",
+      "origin": "Bornasco-stemma.svg",
+      "url": "https://commons.wikimedia.org/wiki/File:Bornasco-stemma.svg",
+      "author": "CoachGodzup",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "note": "Estratto il solo albero, senza scudo e ornamenti; geometria invariata. La chioma prende la tinta, il tronco resta bruno.",
+      "natural": {
+        "tints": {
+          "chioma": {
+            "tincture": "purpure"
+          }
+        },
+        "note": "Al naturale: chioma Purpure, per non confondersi col verde."
+      },
+      "parts": {
+        "chioma": {
+          "chiaro": [
+            "#5e9436"
+          ],
+          "scuro": [
+            "#4e7b2f"
+          ],
+          "bordo": [
+            "#2d5016"
+          ]
+        }
       }
     }
   ]
