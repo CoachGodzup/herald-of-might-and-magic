@@ -208,7 +208,7 @@ footer.foot a{color:var(--crimson);font-weight:600}
 
   <section class="board-col">
     <div class="panel board-panel">
-      <div class="legend"><span><i style="background:#7dafff"></i>esagono raggiungibile</span><span><i style="background:#e85444"></i>bersaglio attaccabile</span><span><i style="background:#ffd76e"></i>creatura attiva</span><span><i style="background:#C62828"></i>casella smalto: bonus</span><span><i style="background:#8f8c82"></i>roccia</span></div>
+      <div class="legend"><span><i style="background:#7dafff"></i>movimento (bordo tratteggiato)</span><span><i style="background:#e85444"></i>bersaglio attaccabile</span><span><i style="background:#ffd76e"></i>creatura attiva</span><span><i style="background:#C62828"></i>casella smalto: bonus</span><span><i style="background:#8f8c82"></i>roccia</span></div>
       <svg id="board" role="img" aria-label="Plancia di gioco esagonale isometrica, 9 colonne per 9 righe"></svg>
       <div id="overlay"></div>
     </div>
@@ -424,12 +424,20 @@ footer.foot a{color:var(--crimson);font-weight:600}
   const rockSet = new Set(ROCKS.map(p => key(p[0], p[1])));
   const isRock = (q, r) => rockSet.has(key(q, r));
 
-  /* Caselle colorate con i quattro smalti (pattern simmetrico 180°): chi termina su una casella
-     del colore dello sfondo del proprio campo ha +1 danno (rosso/nero) o +1 Resistenza (verde/azzurro). */
-  const ENAMEL_TILES = ['rosso', 'verde', 'azzurro', 'nero'];
+  /* Zone di smalto: algoritmo di Voronoi sulla griglia esagonale (8 semi, simmetrici per
+     rotazione di 180°). Ogni cella eredita lo smalto del seme più vicino; colore pieno,
+     una sola sfumatura. Chi termina su una casella del colore dello sfondo del proprio campo
+     ha +1 danno (rosso/nero) o +1 Resistenza (verde/azzurro). */
+  const ZONE_SEEDS = [
+    [1, 1, 'rosso'], [4, 1, 'verde'], [7, 1, 'azzurro'], [7, 4, 'nero'],
+    [7, 7, 'rosso'], [4, 7, 'verde'], [1, 7, 'azzurro'], [1, 4, 'nero']
+  ];
   function tileEnamel(q, r) {
-    const dq = q - 4, dr = r - 4;
-    return ENAMEL_TILES[(dq * dq + 2 * Math.abs(dq) + 3 * Math.abs(dr) + 2 * ((q + r) & 1)) % 4];
+    // si valuta solo metà scacchiera e si specchia (q,r) ↔ (8-q,8-r) per garantire la simmetria
+    if (r > 4 || (r === 4 && q > 4)) { q = 8 - q; r = 8 - r; }
+    let best = ZONE_SEEDS[0], bd = Infinity;
+    for (const s of ZONE_SEEDS) { const d = hexDist(q, r, s[0], s[1]); if (d < bd) { bd = d; best = s; } }
+    return best[2];
   }
   const isEnamelTid = tid => tid === 'rosso' || tid === 'verde' || tid === 'azzurro' || tid === 'nero';
   function tileMatches(u) { return !!u && isEnamelTid(u.bg) && tileEnamel(u.q, u.r) === u.bg; }
@@ -1114,6 +1122,33 @@ footer.foot a{color:var(--crimson);font-weight:600}
     return ctx;
   }
 
+  const EDGE_NB_EVEN = [[0, -1], [1, 0], [0, 1], [-1, 1], [-1, 0], [-1, -1]];
+  const EDGE_NB_ODD  = [[1, -1], [1, 0], [1, 1], [0, 1], [-1, 0], [0, -1]];
+  function hexVerts(c) {
+    return {
+      x: [c.x, c.x + HW, c.x + HW, c.x, c.x - HW, c.x - HW],
+      y: [c.y - HH, c.y - HH / 2, c.y + HH / 2, c.y + HH, c.y + HH / 2, c.y - HH / 2]
+    };
+  }
+  /* Bordo spesso e tratteggiato attorno all'area di movimento (unione degli esagoni raggiungibili). */
+  function reachBorderSvg(reach) {
+    const dest = new Set();
+    for (const [k, v] of reach) if (v.d > 0) dest.add(k);
+    if (!dest.size) return '';
+    let d = '';
+    for (const k of dest) {
+      const [q, r] = k.split(',').map(Number);
+      const c = hexCenter(q, r), v = hexVerts(c), dirs = (r & 1) ? EDGE_NB_ODD : EDGE_NB_EVEN;
+      for (let i = 0; i < 6; i++) {
+        const nq = q + dirs[i][0], nr = r + dirs[i][1];
+        if (dest.has(key(nq, nr))) continue;
+        const j = (i + 1) % 6;
+        d += `M${v.x[i].toFixed(1)} ${v.y[i].toFixed(1)}L${v.x[j].toFixed(1)} ${v.y[j].toFixed(1)}`;
+      }
+    }
+    return `<g class="moveborder" pointer-events="none"><path d="${d}" fill="none" stroke="rgba(8,14,22,.72)" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><path class="dash" d="${d}" fill="none" stroke="#b6dcff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="11 7"/></g>`;
+  }
+
   function hexSvg(q, r, ctx) {
     const c = hexCenter(q, r), k = key(q, r);
     const top = hexPts(c.x, c.y, 0);
@@ -1125,7 +1160,7 @@ footer.foot a{color:var(--crimson);font-weight:600}
     let ov = '';
     const rch = ctx.reach.get(k);
     const isAct = ctx.act && ctx.act.q === q && ctx.act.r === r;
-    if (rch && rch.d > 0) ov = `<polygon points="${top}" fill="rgba(125,175,255,.44)" stroke="#e2edff" stroke-width="1.4" stroke-linejoin="round"/>`;
+    if (rch && rch.d > 0) ov = `<polygon points="${top}" fill="rgba(125,175,255,.22)" stroke="rgba(226,237,255,.55)" stroke-width="1.1" stroke-linejoin="round"/>`;
     if (ctx.atk.has(k)) ov = `<polygon points="${top}" fill="rgba(232,84,68,.44)" stroke="#ffd0c7" stroke-width="2" stroke-linejoin="round"/>`;
     if (ctx.primary.has(k)) {
       const off = ctx.spellKind === 'offensiva';
@@ -1140,10 +1175,19 @@ footer.foot a{color:var(--crimson);font-weight:600}
           <path d="M ${(c.x - 17).toFixed(1)} ${(c.y + 7).toFixed(1)} L ${(c.x - 13).toFixed(1)} ${(c.y - 6).toFixed(1)} L ${(c.x - 3).toFixed(1)} ${(c.y - 16).toFixed(1)} L ${(c.x + 9).toFixed(1)} ${(c.y - 11).toFixed(1)} L ${(c.x + 17).toFixed(1)} ${(c.y + 1).toFixed(1)} L ${(c.x + 11).toFixed(1)} ${(c.y + 9).toFixed(1)} L ${(c.x - 6).toFixed(1)} ${(c.y + 10).toFixed(1)} Z" fill="#8f8c82" stroke="#3b352b" stroke-width="1.6" stroke-linejoin="round"/>
           <path d="M ${(c.x - 13).toFixed(1)} ${(c.y - 6).toFixed(1)} L ${(c.x - 3).toFixed(1)} ${(c.y - 16).toFixed(1)} L ${(c.x + 9).toFixed(1)} ${(c.y - 11).toFixed(1)} L ${(c.x + 2).toFixed(1)} ${(c.y - 3).toFixed(1)} Z" fill="#c0bcae" opacity=".8"/></g>`
       : '';
+    // confini di zona (Voronoi): tratto scuro spesso dove lo smalto cambia
+    const en0 = tileEnamel(q, r), dirs = (r & 1) ? EDGE_NB_ODD : EDGE_NB_EVEN, v = hexVerts(c);
+    let zb = '';
+    for (let i = 0; i < 6; i++) {
+      const nq = q + dirs[i][0], nr = r + dirs[i][1];
+      if (!inBoard(nq, nr) || tileEnamel(nq, nr) === en0) continue;
+      const j = (i + 1) % 6;
+      zb += `<line x1="${v.x[i].toFixed(1)}" y1="${v.y[i].toFixed(1)}" x2="${v.x[j].toFixed(1)}" y2="${v.y[j].toFixed(1)}" stroke="rgba(14,18,10,.58)" stroke-width="2.8" stroke-linecap="round"/>`;
+    }
     return `<g class="hex" data-hex data-q="${q}" data-r="${r}">
       <polygon points="${right}" fill="${sideR}"/><polygon points="${left}" fill="${sideL}"/>
-      <polygon points="${top}" fill="${topCol}" stroke="rgba(255,255,255,.22)" stroke-width="1.3" stroke-linejoin="round"/>
-      ${ov}${rockSvg}</g>`;
+      <polygon points="${top}" fill="${topCol}" stroke="rgba(255,255,255,.16)" stroke-width="1" stroke-linejoin="round"/>
+      ${ov}${rockSvg}${zb}</g>`;
   }
 
   function unitArtSvg(u, ctx) {
@@ -1212,7 +1256,7 @@ footer.foot a{color:var(--crimson);font-weight:600}
     const fxFilters = Object.keys(FX).map(k => `<filter id="fx-${k}" x="-30%" y="-30%" width="160%" height="160%"><feFlood flood-color="${FX[k].col}" result="c"/><feComposite in="c" in2="SourceGraphic" operator="in"/></filter>`).join('');
     const svg = $('board');
     svg.setAttribute('viewBox', `0 0 ${VBW} ${VBH}`);
-    svg.innerHTML = `<defs>${maskDefs('m-')}${fxFilters}</defs><g class="hexlayer">${hexes}</g><g class="artlayer">${art}</g><g class="barlayer">${bars}</g><g class="fxlayer">${fx}</g><g class="floatlayer">${floats}</g>`;
+    svg.innerHTML = `<defs>${maskDefs('m-')}${fxFilters}</defs><g class="hexlayer">${hexes}</g>${reachBorderSvg(ctx.reach)}<g class="artlayer">${art}</g><g class="barlayer">${bars}</g><g class="fxlayer">${fx}</g><g class="floatlayer">${floats}</g>`;
     svg.classList.toggle('can-move', !S.over && (ctx.reach.size > 1 || ctx.atk.size > 0 || ctx.primary.size > 0));
   }
 
