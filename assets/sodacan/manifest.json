@@ -12,9 +12,6 @@
       "key": "leone",
       "name": "Leone",
       "file": "leone.svg",
-      "sources": [
-        "or"
-      ],
       "origin": "Lion Rampant Guardant Or - Sodacan.svg",
       "url": "https://commons.wikimedia.org/wiki/File:Lion_Rampant_Guardant_Or_-_Sodacan.svg",
       "author": "Ashoppio (ashoppio)",
@@ -22,14 +19,104 @@
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
       "note": "Invariato rispetto all'originale; ricolorato per ogni tinta con la palette Sodacan.",
       "natural": {
-        "steps": [
-          {
-            "source": "or",
+        "tints": {
+          "corpo": {
+            "tincture": "tenne",
+            "uncommon": true
+          },
+          "criniera": {
+            "tincture": "buff",
+            "uncommon": true
+          },
+          "ciuffo": {
             "tincture": "buff",
             "uncommon": true
           }
-        ],
-        "note": "Al naturale: corpo Buff (leone leonato), lingua e artigli Gules invariati."
+        },
+        "note": "Al naturale: criniera e ciuffo della coda Buff su corpo Tenne; lingua e artigli Gules invariati."
+      },
+      "parts": {
+        "corpo": {
+          "chiaro": [
+            "#fff1a2"
+          ],
+          "medio": [
+            "#fee56e"
+          ],
+          "scuro": [
+            "#e5ca00"
+          ],
+          "bordo": [
+            "#806600"
+          ]
+        },
+        "criniera": {
+          "gruppo": "g4338-8-6-0-6-8-3",
+          "chiaro": [
+            "#fff1a1",
+            "#ffefa7"
+          ],
+          "medio": [
+            "#fee46e"
+          ],
+          "scuro": [
+            "#e4c900",
+            "#d1b948"
+          ],
+          "bordo": [
+            "#806600",
+            "#504416"
+          ]
+        },
+        "ciuffo": {
+          "come": "corpo",
+          "solo_naturale": true,
+          "zona": {
+            "gruppo": "g4971-7-6",
+            "poligono": [
+              [
+                345,
+                85
+              ],
+              [
+                460,
+                85
+              ],
+              [
+                460,
+                270
+              ],
+              [
+                402,
+                281
+              ],
+              [
+                395,
+                297
+              ],
+              [
+                389,
+                285
+              ],
+              [
+                383,
+                303
+              ],
+              [
+                378,
+                285
+              ],
+              [
+                372,
+                272
+              ],
+              [
+                345,
+                262
+              ]
+            ]
+          }
+        }
       }
     },
     {
@@ -64,10 +151,6 @@
       "key": "grifone",
       "name": "Grifone",
       "file": "grifone.svg",
-      "sources": [
-        "argent",
-        "or"
-      ],
       "origin": "Silver-Gold Griffin Supporter (Heraldry).svg",
       "url": "https://commons.wikimedia.org/wiki/File:Silver-Gold_Griffin_Supporter_(Heraldry).svg",
       "author": "Sodacan",
@@ -75,28 +158,181 @@
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
       "note": "Invariato rispetto all'originale; corpo e ali uniti nella tinta della creatura.",
       "natural": {
-        "steps": [
-          {
-            "source": "argent",
-            "tincture": "buff",
-            "uncommon": true
-          },
-          {
-            "source": "or",
+        "tints": {
+          "corpo": {
             "tincture": "brunatre",
             "uncommon": true
+          },
+          "ali": {
+            "tincture": "brunatre",
+            "uncommon": true
+          },
+          "becco e zampe": {
+            "tincture": "or"
+          },
+          "artigli": {
+            "tincture": "sable"
+          },
+          "testa": {
+            "tincture": "argent"
+          },
+          "barba": {
+            "tincture": "argent"
           }
-        ],
-        "note": "Al naturale: corpo leonino Buff, ali e testa d'aquila Brunatre (affinità con i due animali che lo compongono)."
+        },
+        "note": "Al naturale: i colori dell'aquila di mare testabianca (aquila americana): testa Argent, piume Brunatre, becco e zampe anteriori Or, artigli Sable."
+      },
+      "parts": {
+        "corpo": {
+          "chiaro": [
+            "#ffffff",
+            "#f8f8f6"
+          ],
+          "medio": [
+            "#f4f4f0",
+            "#ececec"
+          ],
+          "scuro": [
+            "#e2e2de",
+            "#d5d5d0",
+            "#bfbfb7"
+          ],
+          "bordo": [
+            "#b4b1a1",
+            "#a6a08a",
+            "#9f9a84",
+            "#958f75",
+            "#918a6f",
+            "#91896e"
+          ]
+        },
+        "ali": {
+          "chiaro": [
+            "#f8ec9c",
+            "#f8eb9b"
+          ],
+          "medio": [
+            "#f6e078",
+            "#f3dd6e"
+          ],
+          "scuro": [
+            "#ebd25d",
+            "#e1c74d",
+            "#d1b948"
+          ],
+          "bordo": [
+            "#806600",
+            "#c59d00"
+          ]
+        },
+        "becco e zampe": {
+          "come": "ali",
+          "solo_naturale": true,
+          "gruppo": [
+            "g10873-6",
+            "g16046-6-1",
+            "g16046-2"
+          ]
+        },
+        "artigli": {
+          "solo_naturale": true,
+          "chiaro": [
+            "#ee6c6c"
+          ],
+          "medio": [
+            "#e94545"
+          ],
+          "scuro": [
+            "#ce0f25"
+          ],
+          "bordo": [
+            "#800000"
+          ]
+        },
+        "testa": {
+          "come": "corpo",
+          "solo_naturale": true,
+          "zona": {
+            "gruppo": "g11144-7",
+            "poligono": [
+              [
+                180,
+                40
+              ],
+              [
+                400,
+                40
+              ],
+              [
+                400,
+                234
+              ],
+              [
+                332,
+                234
+              ],
+              [
+                320,
+                242
+              ],
+              [
+                310,
+                264
+              ],
+              [
+                299,
+                248
+              ],
+              [
+                288,
+                278
+              ],
+              [
+                277,
+                256
+              ],
+              [
+                266,
+                288
+              ],
+              [
+                256,
+                262
+              ],
+              [
+                245,
+                276
+              ],
+              [
+                236,
+                254
+              ],
+              [
+                223,
+                228
+              ],
+              [
+                214,
+                246
+              ],
+              [
+                180,
+                246
+              ]
+            ]
+          }
+        },
+        "barba": {
+          "come": "corpo",
+          "solo_naturale": true,
+          "gruppo": "g15867-3"
+        }
       }
     },
     {
       "key": "cinghiale",
       "name": "Cinghiale",
       "file": "cinghiale.svg",
-      "sources": [
-        "argent"
-      ],
       "origin": "White Boar Badge of Richard III.svg",
       "url": "https://commons.wikimedia.org/wiki/File:White_Boar_Badge_of_Richard_III.svg",
       "author": "Sodacan",
@@ -104,23 +340,41 @@
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
       "note": "Rimosso il ciuffo d'erba del badge; criniera e zanne restano Or.",
       "natural": {
-        "steps": [
-          {
-            "source": "argent",
+        "tints": {
+          "corpo": {
             "tincture": "brunatre",
             "uncommon": true
           }
-        ],
+        },
         "note": "Al naturale: setole Brunatre, criniera e zanne Or invariati."
+      },
+      "parts": {
+        "corpo": {
+          "chiaro": [
+            "#ffffff"
+          ],
+          "medio": [
+            "#f8f8f6",
+            "#f0f0ec"
+          ],
+          "scuro": [
+            "#e2e2de",
+            "#dbdbd7",
+            "#d5d5d0",
+            "#c7c7bf"
+          ],
+          "bordo": [
+            "#928b70",
+            "#918a6f",
+            "#605c4a"
+          ]
+        }
       }
     },
     {
       "key": "lupo",
       "name": "Lupo",
       "file": "lupo.svg",
-      "sources": [
-        "sable"
-      ],
       "origin": "Wolf Supporter Heraldry.svg",
       "url": "https://commons.wikimedia.org/wiki/File:Wolf_Supporter_Heraldry.svg",
       "author": "LuminousityLotusWiki",
@@ -128,22 +382,31 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "note": "Layer grigio di ombra residuo unito alla sfumatura Inside più scura; lingua e artigli restano Gules.",
       "natural": {
-        "steps": [
-          {
-            "source": "sable",
+        "tints": {
+          "corpo": {
             "tincture": "brunatre",
             "uncommon": true
           }
-        ],
-        "note": "Al naturale: manto bruno Brunatre (palette non comune), lingua e artigli Gules invariati."
+        },
+        "note": "Al naturale: manto bruno Brunatre, lingua e artigli Gules invariati."
       },
-      "flatten": [
-        "#3f3f3f",
-        "#4d4d4d",
-        "#666666",
-        "#808080",
-        "#999999"
-      ]
+      "parts": {
+        "corpo": {
+          "chiaro": [
+            "#666666",
+            "#4d4d4d"
+          ],
+          "medio": [
+            "#333333"
+          ],
+          "scuro": [
+            "#1a1a1a"
+          ],
+          "bordo": [
+            "#000000"
+          ]
+        }
+      }
     },
     {
       "key": "viverna",
@@ -186,11 +449,11 @@
         "steps": [
           {
             "source": "azure",
-            "tincture": "tenne",
+            "tincture": "celestial-azure",
             "uncommon": true
           }
         ],
-        "note": "Al naturale: biscione ramato Tenne (palette non comune; verde e blu sono già tinte araldiche del gioco); bambino, corona e dettagli invariati."
+        "note": "Al naturale: Celestial Azure, vicino all'azzurro storico del biscione visconteo e distinto dall'Azure del gioco; corona e dettagli invariati."
       }
     }
   ]

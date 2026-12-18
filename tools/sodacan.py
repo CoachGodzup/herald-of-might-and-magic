@@ -16,6 +16,9 @@ Comandi:
       sostituisce le sfumature del gruppo sorgente con quelle della tinta scelta
       (la più scura diventa Outline, le altre sono distribuite sulle 3 sfumature Inside).
       I dettagli di altri gruppi (lingua, artigli, ecc.) restano invariati.
+  sodacan.py creature CHIAVE OUT.svg --tincture azure|naturale
+      ricolora una creatura con i ruoli espliciti (chiaro, medio, scuro, bordo) delle
+      sue "parts" in assets/sodacan/manifest.json: da preferire quando esistono.
   sodacan.py render IN.svg OUT.png [-w 128] [--bg white|transparent]
       rasterizza con Inkscape (utile per anteprime o per le sagome di gioco).
   sodacan.py palette [--uncommon]
@@ -28,6 +31,7 @@ Esempi:
 """
 import argparse
 import colorsys
+import json
 import os
 import re
 import shutil
@@ -233,6 +237,120 @@ def build_map(src_cols, tincture, uncommon=False, outline_override=None, flatten
     return label, out, rows
 
 
+ROLES = ('chiaro', 'medio', 'scuro', 'bordo')
+
+
+def group_span(text, gid):
+    """Inizio e fine del gruppo <g id="gid"> nel testo SVG."""
+    at = text.index(f'id="{gid}"')
+    start = text.rindex('<g', 0, at)
+    depth = 0
+    for m in re.finditer(r'<g\b[^>]*?(/?)>|</g>', text[start:]):
+        depth += -1 if m.group(0) == '</g>' else 0 if m.group(1) else 1
+        if depth == 0:
+            return start, start + m.end()
+    raise SystemExit(f'Gruppo {gid} non chiuso')
+
+
+def document_matrix(text, pos):
+    """Matrice (a b c d e f) che porta le coordinate nel punto `pos` del testo ai pixel del documento."""
+    def mul(m, n):
+        return (m[0]*n[0] + m[2]*n[1], m[1]*n[0] + m[3]*n[1], m[0]*n[2] + m[2]*n[3], m[1]*n[2] + m[3]*n[3],
+                m[0]*n[4] + m[2]*n[5] + m[4], m[1]*n[4] + m[3]*n[5] + m[5])
+    svg = re.search(r'<svg\b[^>]*>', text).group(0)
+    width = re.search(r'\swidth="([\d.]+)(mm)?"', svg)
+    box = re.search(r'\sviewBox="([^"]+)"', svg)
+    scale = float(width.group(1)) * (96 / 25.4 if width.group(2) else 1) / float(box.group(1).split()[2]) if box else 1.0
+    stack = [(scale, 0.0, 0.0, scale, 0.0, 0.0)]
+    for m in re.finditer(r'<g\b[^>]*?(/?)>|</g>', text[:pos]):
+        if m.group(0) == '</g>':
+            stack.pop()
+        elif not m.group(1):
+            t = re.search(r'\btransform="(matrix|translate)\(([^)]*)\)"', m.group(0))
+            local = (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)
+            if t:
+                v = [float(x) for x in re.split(r'[\s,]+', t.group(2).strip())]
+                local = tuple(v) if t.group(1) == 'matrix' else (1.0, 0.0, 0.0, 1.0, v[0], v[1] if len(v) > 1 else 0.0)
+            stack.append(mul(stack[-1], local))
+    return stack[-1]
+
+
+def recolour_parts(text, parts, tints):
+    """Ricolora più parti in un solo passaggio, con ruoli espliciti.
+
+    parts: nome -> {chiaro, medio, scuro, bordo: [hex sorgente]}, oppure {come: altra parte} per riusarne i ruoli.
+      gruppo: id (o lista di id) dei <g> a cui limitarsi; ha la precedenza sulle parti senza gruppo.
+      zona: {gruppo, poligono} ricolora solo dentro il poligono (pixel del documento), per i pezzi che
+            nel disegno sono un tracciato unico col corpo: una copia ritagliata sopra l'originale.
+    tints: nome -> (tinta, non_comune).
+    """
+    present = set(find_colours(text))
+    rules, zones = [], []
+    for name, part in parts.items():
+        if name not in tints:
+            continue
+        _, inside, outline = target_ramp(*tints[name])
+        ramp = dict(zip(ROLES, [*inside, outline]))
+        roles = parts[part['come']] if 'come' in part else part
+        cmap = {norm_hex(c): ramp[role] for role in ROLES for c in roles.get(role, [])}
+        missing = sorted(set(cmap) - present)
+        if missing:
+            raise SystemExit(f'{name}: colori assenti nel file: {", ".join(missing)}')
+        if 'zona' in part:
+            zones.append((name, part['zona'], cmap))
+            continue
+        groups = part.get('gruppo')
+        for gid in [groups] if groups is None or isinstance(groups, str) else groups:
+            rules.append((group_span(text, gid) if gid else None, cmap))
+    rules.sort(key=lambda rule: rule[0] is None)
+
+    def repl(m):
+        c = norm_hex(m.group(0))
+        for span, cmap in rules:
+            if c in cmap and (span is None or span[0] <= m.start() < span[1]):
+                return cmap[c]
+        return m.group(0)
+
+    copies = []
+    for name, zone, cmap in zones:
+        start, end = group_span(text, zone['gruppo'])
+        a, b, c, d, e, f = document_matrix(text, start)
+        det = a * d - b * c
+        inverse = (d/det, -b/det, -c/det, a/det, (c*f - d*e)/det, (b*e - a*f)/det)
+        points = ' '.join(f'{x},{y}' for x, y in zone['poligono'])
+        copy = HEX_RE.sub(lambda m: cmap.get(norm_hex(m.group(0)), m.group(0)), text[start:end])
+        copy = re.sub(r'\bid="([^"]+)"', rf'id="\1-{name}"', copy)
+        matrix = ','.join(f'{v:.9g}' for v in inverse)
+        copies.append((end, f'<clipPath id="zona-{name}" clipPathUnits="userSpaceOnUse"><polygon points="{points}" '
+                            f'transform="matrix({matrix})"/></clipPath><g clip-path="url(#zona-{name})">{copy}</g>'))
+    out, last = [], 0
+    marks = [(m.start(), m.end(), repl(m)) for m in HEX_RE.finditer(text)] + [(end, end, c) for end, c in copies]
+    for start, end, new in sorted(marks, key=lambda t: t[:2]):
+        out += [text[last:start], new]
+        last = end
+    return ''.join(out) + text[last:]
+
+
+def creature_svg(creature, src_dir, tincture):
+    """SVG di una creatura del manifest in una tinta, oppure 'naturale'."""
+    text = open(os.path.join(src_dir, creature['file']), encoding='utf-8').read()
+    if tincture == 'naturale':
+        tints = {n: (t['tincture'], t.get('uncommon', False)) for n, t in creature['natural']['tints'].items()}
+    else:       # le parti solo_naturale (zone, artigli...) non si distinguono nelle tinte araldiche
+        tints = {n: (tincture, False) for n, p in creature['parts'].items() if not p.get('solo_naturale')}
+    return recolour_parts(text, creature['parts'], tints)
+
+
+def cmd_creature(args):
+    base = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'assets', 'sodacan')
+    creatures = {c['key']: c for c in json.load(open(os.path.join(base, 'manifest.json'), encoding='utf-8'))['creatures']}
+    c = creatures.get(args.key)
+    if not c or 'parts' not in c:
+        raise SystemExit(f'{args.key}: nessuna parte nel manifest')
+    open(args.output, 'w', encoding='utf-8').write(creature_svg(c, os.path.join(base, 'src'), args.tincture))
+    print(f'Scritto {args.output}')
+
+
 def cmd_palette(args):
     for title, table in (('Palette principale (Sodacan color palette.svg)', MAIN),
                          ('Palette non comune (Sodacan uncommon color palette.svg)', UNCOMMON)):
@@ -335,6 +453,11 @@ def main():
     p.add_argument('--bg', choices=['white', 'transparent'], default='transparent')
     p.set_defaults(func=cmd_render)
 
+    p = sub.add_parser('creature', help='ricolora una creatura del manifest con ruoli espliciti')
+    p.add_argument('key')
+    p.add_argument('output')
+    p.add_argument('--tincture', required=True, help='tinta della palette principale oppure "naturale"')
+    p.set_defaults(func=cmd_creature)
     args = ap.parse_args()
     args.func(args)
 

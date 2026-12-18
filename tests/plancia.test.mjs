@@ -1,0 +1,195 @@
+/* Plancia: regole (partite di riferimento), comandi, interfaccia. */
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { launch, mockUrl } from './browser.mjs';
+import { playGame } from './play.mjs';
+
+let browser;
+before(async () => { browser = await launch(); });
+after(() => browser?.close());
+
+/* stemma: campi come li scrive l'editor, passati nell'URL */
+async function board({ seed = 'classico', stemma, ...opts } = {}) {
+  const page = await browser.newPage(opts);
+  await page.goto(mockUrl('plancia.html', (stemma ? '#stemma=' + Buffer.from(JSON.stringify(stemma)).toString('base64url') + '&' : '#') + 'seed=' + seed));
+  page.text = sel => page.eval(s => document.querySelector(s).textContent.trim(), sel);
+  page.myTurn = () => page.waitFor(() => !document.getElementById('btnWait').disabled);
+  return page;
+}
+const done = async page => { assert.deepEqual(page.errors, []); await page.close(); };
+const hex = (q, r) => `.hex[data-q="${q}"][data-r="${r}"]`;
+
+/* Il registro racconta ogni mossa, danno e magia: se cambia, sono cambiate le regole (o i testi).
+   Cambio voluto: UPDATE_GOLDEN=1 node --test tests/ e si controlla il diff. */
+for (const [seed, policy] of [['classico', 'fight'], ['classico', 'wait'], ['drago', 'fight'], ['torre', 'fight']]) {
+  test(`partita di riferimento ${seed}/${policy}`, async () => {
+    const p = await board({ seed, speed: 50 });
+    const game = await playGame(p, policy);
+    const file = new URL(`golden/${seed}-${policy}.json`, import.meta.url);
+    if (process.env.UPDATE_GOLDEN) writeFileSync(file, JSON.stringify(game, null, 1) + '\n');
+    assert.deepEqual(game, JSON.parse(readFileSync(file, 'utf8')));
+    await done(p);
+  });
+}
+
+test('clic su una casella raggiungibile: la creatura si muove', async () => {
+  const p = await board();
+  await p.hover(hex(3, 1));
+  assert.match(await p.text('#hintbar'), /^Muovi di 3/);
+  await p.click(hex(3, 1));
+  assert.match(await p.text('#logList .log-line:last-child'), /si sposta da .* a D2 \(3 esagoni\)/);
+  await done(p);
+});
+
+test('passando su una creatura se ne vede la scheda', async () => {
+  const p = await board();
+  assert.equal(await p.text('#unitCard h2'), 'Grifone rosso');
+  await p.hover(hex(8, 1));
+  assert.equal(await p.text('#unitCard h2'), 'Cinghiale nero');
+  await done(p);
+});
+
+test('Attendi passa il turno al nemico, che poi lo restituisce', async () => {
+  const p = await board({ speed: 5 });
+  await p.click('#btnWait');
+  assert.ok(await p.eval(() => document.getElementById('btnWait').disabled));
+  assert.match(await p.text('#hintbar'), /^Tocca al nemico/);
+  await p.myTurn();
+  await p.key(' ');
+  assert.ok(await p.eval(() => document.getElementById('btnWait').disabled), 'Spazio equivale ad Attendi');
+  await done(p);
+});
+
+test('magia: scarica non si arma, carica si arma ed Esc annulla', async () => {
+  const p = await board({ speed: 20 });
+  const spell = '[data-spell="1"]', pressed = () => p.eval(s => document.querySelector(s).getAttribute('aria-pressed'), spell);
+  assert.equal(await p.eval(s => document.querySelector(s).getAttribute('aria-disabled'), spell), 'true');
+  await p.click(spell);
+  assert.equal(await pressed(), 'false');
+  /* 8 creature: in 8 Attendi si arriva al round 2, anche subito dopo un clic sulla magia */
+  for (let i = 0; i < 8; i++) { await p.myTurn(); await p.key(' '); }
+  await p.myTurn();
+  assert.equal(await p.text('#roundLabel'), 'Round 2');
+  await p.click(spell);
+  assert.equal(await pressed(), 'true');
+  assert.match(await p.text('#hintbar'), /Egida dell'Aurora: scegli un alleato/);
+  await p.key('Escape');
+  assert.equal(await pressed(), 'false');
+  await done(p);
+});
+
+test('menu: stesso avversario, nuova battaglia, registro', async () => {
+  const p = await board({ seed: 'drago' });
+  const rival = await p.text('#houseB'), seed = () => p.eval(() => location.hash);
+  await p.click('[popovertarget="menu"]'); await p.click('#btnRematch');
+  assert.equal(await seed(), '#seed=drago');
+  assert.equal(await p.text('#houseB'), rival);
+  await p.click('[popovertarget="menu"]'); await p.click('#btnNew');
+  assert.notEqual(await seed(), '#seed=drago');
+  const logOpen = () => p.eval(() => document.getElementById('logPanel').matches(':popover-open'));
+  await p.click('[popovertarget="logPanel"]'); assert.ok(await logOpen());
+  await p.click('[popovertarget="logPanel"]'); assert.ok(!(await logOpen()));
+  await done(p);
+});
+
+const QUARTERED = { forma: 'quadripartito', nome: 'Casa del Serpente Azzurro', campi: [['oro', 'rosso', 'leone'], ['rosso', 'oro', 'grifone'], ['azzurro', 'nero', 'cinghiale'], ['argento', 'azzurro', 'serpente']]
+  .map(([sfondo, animale, cre]) => ({ cre, animale, nat: false, sfondo, pedine: 1, slot: 2, vuoti: 1 })) };
+for (const [w, h, stemma] of [[1440, 900], [1280, 680], [1024, 768], [390, 844], [1440, 900, QUARTERED], [1280, 680, QUARTERED], [1024, 768, QUARTERED], [390, 844, QUARTERED]]) {
+  test(`a ${w}×${h} con ${stemma ? 4 : 2} magie niente è tagliato o coperto`, async () => {
+    const p = await board({ width: w, height: h, stemma });
+    await p.settle();
+    assert.equal(await p.eval(() => document.querySelectorAll('.spell').length), stemma ? 4 : 2);
+    const bad = await p.eval(() => {
+      const out = [];
+      if (document.documentElement.scrollWidth > innerWidth) out.push('scroll orizzontale');
+      for (const el of document.querySelectorAll('.house, .rival, .unit-card, .spell, .hint, .chunk, .queue')) {
+        const b = el.getBoundingClientRect();
+        if (b.width && (b.left < 0 || b.right > innerWidth + 1)) out.push('fuori schermo: ' + (el.id || el.className));
+      }
+      for (const el of document.querySelectorAll('.unit-card > div, .spell-txt')) {
+        const b = el.getBoundingClientRect(), box = el.parentElement.getBoundingClientRect();
+        if (b.bottom > box.bottom || b.top < box.top || el.scrollWidth > el.clientWidth + 1) out.push('testo fuori dal riquadro: ' + el.textContent.trim().slice(0, 40));
+      }
+      const q = document.querySelector('.queue').getBoundingClientRect(), side = document.querySelector('.side.b .side-txt').getBoundingClientRect();
+      if (q.right > side.left && q.top < side.bottom && q.bottom > side.top) out.push('la coda dei turni copre la squadra 2');
+      return out;
+    });
+    assert.deepEqual(bad, []);
+    await p.click('[popovertarget="menu"]');
+    await p.click('#btnRematch');
+    await p.click('#btnWait');
+    await done(p);
+  });
+}
+
+const viewBox = p => p.eval(() => document.getElementById('board').getAttribute('viewBox').split(' ').map(Number));
+
+test('zoom: pulsanti, tasti, rotellina e trascinamento', async () => {
+  const p = await board();
+  const full = await viewBox(p);
+  assert.ok(await p.eval(() => document.getElementById('zoomOut').disabled));
+  await p.click('#zoomIn');
+  assert.ok((await viewBox(p))[2] < full[2]);
+  await p.key('0');
+  assert.deepEqual(await viewBox(p), full);
+  /* la rotellina ingrandisce tenendo fermo il punto sotto il puntatore */
+  const moved = await p.eval(sel => {
+    const b = document.getElementById('board'), c = () => { const r = document.querySelector(sel).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; };
+    const [x, y] = c();
+    b.dispatchEvent(new WheelEvent('wheel', { deltaY: -400, clientX: x, clientY: y, bubbles: true, cancelable: true }));
+    const [x2, y2] = c();
+    return Math.hypot(x - x2, y - y2);
+  }, hex(4, 4));
+  assert.ok(moved < 4, `spostato di ${moved} px`);
+  /* trascinare sposta la vista e non muove la creatura */
+  const before = await viewBox(p), lines = await p.eval(() => document.querySelectorAll('#logList .log-line').length);
+  await p.eval(sel => {
+    const el = document.querySelector(sel), r = el.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+    const b = document.getElementById('board'); b.setPointerCapture = () => {};
+    const ev = (type, dx) => el.dispatchEvent(new PointerEvent(type, { pointerId: 1, clientX: x + dx, clientY: y, bubbles: true }));
+    ev('pointerdown', 0); ev('pointermove', 20); ev('pointermove', 60); ev('pointerup', 60);
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  }, hex(3, 4));
+  assert.ok((await viewBox(p))[0] < before[0]);
+  assert.equal(await p.eval(() => document.querySelectorAll('#logList .log-line').length), lines);
+  for (let i = 0; i < 8; i++) await p.eval(() => document.getElementById('zoomOut').click());
+  assert.deepEqual(await viewBox(p), full);
+  await done(p);
+});
+
+test('le caselle cambiano col seed, si ripetono con lo stesso seed e sono simmetriche', async () => {
+  const p = await board();
+  const read = () => p.eval(() => Object.fromEntries([...document.querySelectorAll('.hex')].map(h => [h.dataset.q + ',' + h.dataset.r, h.querySelector('use').getAttribute('href')])));
+  const first = await read(), maps = new Set([JSON.stringify(first)]);
+  for (const seed of ['a', 'b', 'c']) {
+    await p.goto(mockUrl('plancia.html', '?' + seed + '#seed=' + seed).replace('%3F', '?'));
+    const m = await read();
+    maps.add(JSON.stringify(m));
+    for (const [k, v] of Object.entries(m)) { const [q, r] = k.split(',').map(Number); assert.equal(m[`${8 - q},${8 - r}`], v); }
+    for (const t of ['rosso', 'verde', 'azzurro', 'nero']) assert.ok(Object.values(m).filter(v => v === '#tile-' + t).length >= 14, t);
+  }
+  assert.equal(maps.size, 4);
+  await p.goto(mockUrl('plancia.html', '?di-nuovo#seed=classico'));
+  assert.deepEqual(await read(), first);
+  await done(p);
+});
+
+test('suoni: mossa e magia suonano, i pulsanti li spengono e la scelta resta', async () => {
+  const p = await board();
+  await p.eval(() => { window.heard = []; const play = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { heard.push(this.src.split('/').pop()); return play.call(this); }; });
+  await p.click(hex(3, 1));
+  const heard = () => p.eval(() => heard.splice(0));
+  const got = await heard();
+  assert.ok(got.includes('volo.mp3') && got.some(f => f.startsWith('medieval-dream')), got.join());
+  await p.waitFor(() => HeraldAudio.music.currentTime > 0);
+  await p.click('[popovertarget="menu"]');
+  await p.click('[data-audio="music"]'); await p.click('[data-audio="sfx"]');
+  assert.ok(await p.eval(() => HeraldAudio.music.paused));
+  await heard();
+  await p.eval(() => HeraldAudio.play('rosso'));
+  assert.deepEqual(await heard(), []);
+  await p.goto(mockUrl('plancia.html', '?di-nuovo#seed=classico'));
+  assert.deepEqual(await p.eval(() => [...document.querySelectorAll('[data-audio]')].map(b => b.getAttribute('aria-pressed'))), ['false', 'false']);
+  await done(p);
+});

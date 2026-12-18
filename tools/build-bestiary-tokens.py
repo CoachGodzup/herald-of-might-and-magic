@@ -4,7 +4,7 @@
 Legge assets/sodacan/manifest.json, ricolora ogni SVG sorgente con la palette
 Sodacan tramite tools/sodacan.py (3 sfumature Inside + Outline) e rasterizza
 con Inkscape un PNG trasparente 128×128 (o --size) in assets/tokens/.
-Scrive anche assets/tokens.json con i data URL base64 pronti per i mock.
+Scrive anche assets/tokens.json con i data URL base64 e aggiorna la copia nei due mock.
 
 Uso: python3 tools/build-bestiary-tokens.py [--size 96] [--only leone,serpente]
 
@@ -16,10 +16,13 @@ import argparse
 import base64
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
+
+from sodacan import creature_svg
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MANIFEST = os.path.join(ROOT, 'assets', 'sodacan', 'manifest.json')
@@ -97,20 +100,14 @@ def main():
                 continue
             src = os.path.join(SRC_DIR, c['file'])
             entry = {}
-            # versione al naturale: ricolorata con la palette non comune (colori naturali)
-            nat_png = os.path.join(out_dir, f'{key}-nat.png')
-            nat_steps = (c.get('natural') or {}).get('steps')
-            flatten = c.get('flatten')
-            if nat_steps:
-                nat_svg = os.path.join(tmpdir, f'{key}-nat.svg')
-                recolour(src, nat_svg, nat_steps, flatten)
-                render(inkscape, nat_svg, nat_png, args.size)
-            else:
-                render(inkscape, src, nat_png, args.size)
-            entry['nat'] = nat_png
-            for tid, pal in TINCTURES.items():
+            # 'naturale' usa la palette non comune (colori naturali)
+            for tid, pal in {'nat': 'naturale', **TINCTURES}.items():
                 svg = os.path.join(tmpdir, f'{key}-{tid}.svg')
-                recolour(src, svg, [{'source': fam, 'tincture': pal} for fam in c['sources']], flatten)
+                if 'parts' in c:        # ruoli espliciti: chiaro, medio, scuro, bordo
+                    open(svg, 'w', encoding='utf-8').write(creature_svg(c, SRC_DIR, pal))
+                else:
+                    steps = c['natural']['steps'] if tid == 'nat' else [{'source': fam, 'tincture': pal} for fam in c['sources']]
+                    recolour(src, svg, steps, c.get('flatten'))
                 png = os.path.join(out_dir, f'{key}-{tid}.png')
                 render(inkscape, svg, png, args.size)
                 entry[tid] = png
@@ -136,6 +133,14 @@ def main():
             b64 = base64.b64encode(open(png, 'rb').read()).decode('ascii')
             data[key][tid] = 'data:image/png;base64,' + b64
     json.dump(data, open(TOKENS_JSON, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    # copia incorporata nelle due pagine
+    text = open(TOKENS_JSON, encoding='utf-8').read()
+    for page, const in (('creazione-scudo.html', 'SODACAN_TOKENS'), ('plancia.html', 'TOKENS')):
+        path = os.path.join(ROOT, 'mock', page)
+        html, n = re.subn(rf'^  const {const} = .*;$', lambda _: f'  const {const} = {text};', open(path, encoding='utf-8').read(), flags=re.M)
+        if n != 1:
+            raise SystemExit(f'{page}: costante {const} non trovata')
+        open(path, 'w', encoding='utf-8').write(html)
     print(f"Token generati: {sum(len(v) for v in tokens.values())} PNG, {total/1024:.0f} KB; {TOKENS_JSON} aggiornato ({os.path.getsize(TOKENS_JSON)//1024} KB).")
 
 

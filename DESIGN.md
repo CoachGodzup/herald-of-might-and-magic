@@ -61,10 +61,10 @@ L'interfaccia usa i **nomi araldici francesi** delle tinte (Or, Argent, Gueules,
 | Tinta (FR) | Italiano | Tipo | Colore (HEX) | Sigla | Magia | Incantesimo | Tipo di magia | Tema |
 |---|---|---|---|---|---|---|---|---|
 | **Or** | oro | Metallo | `#E0A81E` | OR | Splendore | Egida dell'Aurora | difensiva (barriera) | luce, sole, protezione |
-| **Argent** | argento | Metallo | `#C9D0D8` | AR | Luna | Rugiada Lunare | difensiva (cura) | luna, cura |
+| **Argent** | argento | Metallo | `#C9D0D8` | AR | Luna | Rugiada Lunare | difensiva (cura ad area) | luna, cura |
 | **Gueules** | rosso | Smalto | `#C62828` | GU | Fiamma | Vampa | offensiva (danno, area circolare) | fuoco |
 | **Azur** | azzurro | Smalto | `#1E5AA8` | AZ | Marea | Onda d'Urto | offensiva (danno, in linea) | acqua, tempesta |
-| **Sable** | nero | Smalto | `#1B1B1F` | SA | Ombra | Mano dell'Abisso | offensiva (danno basso, fa saltare il turno) | tenebre, abisso |
+| **Sable** | nero | Smalto | `#1B1B1F` | SA | Ombra | Mano dell'Abisso | offensiva (un solo nemico, fa saltare il turno) | tenebre, abisso |
 | **Sinople** | verde | Smalto | `#1B7F4B` | SI | Radice | Groviglio | offensiva (danno basso, intrappola) | natura, radici |
 
 - **Tipo di magia = tipo di tinta dello sfondo**: uno **smalto** dà sempre una magia **offensiva** (danno, che usa il contrasto); un **metallo** dà sempre una magia **difensiva** (cura o barriera, che non usa il contrasto).
@@ -164,7 +164,9 @@ Principio: **si gioca con lo scudo, non con un modulo**. Poche parole, tutto si 
 - **Lingua**: nell'editor le tinte sono in italiano semplice (oro, rosso…).
 - **Tastiera**: i campi sono raggiungibili con Tab, Invio apre, Esc chiude.
 - **Persistenza**: salvataggio automatico in `localStorage`. Da fare: fino a 5 stemmi recenti, esportazione/importazione JSON.
-- **Implementazione attuale**: `mock/creazione-scudo.html` (v0.5), con i token a 96px incorporati e quelli a 512px caricati da `assets/tokens-hd/` (se mancano restano i primi). **Gioca** richiede almeno un animale, salva lo stato compatto e apre `mock/plancia.html#stemma=…`; da lì **✎ Modifica stemma** riporta all'editor con lo stesso stato.
+- **Mini tutorial**: quattro schede accanto allo scudo (8 pedine, colore dell'animale, sfondo e magia, mana), ognuna con l'elemento corrispondente in evidenza. Si apre da solo alla prima visita (chiave `hornm.tutorial`), poi dal pulsante **?**; toccare un campo lo chiude.
+- **Ruota dei contrasti**: accanto allo scudo, sei sigilli in cerchio uniti da frecce in senso orario; ogni colore è forte contro il successivo (×1,5) e debole contro il precedente (×0,75). È disegnata dai dati `beats`. Sta a sinistra; passa a destra quando il popup si apre a sinistra; si nasconde col popup aperto sotto i 1280 px.
+- **Implementazione attuale**: `mock/creazione-scudo.html` (v0.5), con i token a 96px incorporati e quelli a 512px caricati da `assets/tokens-hd/` (se mancano restano i primi). **Gioca** richiede almeno un animale, salva lo stato compatto e apre `mock/plancia.html#stemma=…`; da lì *Modifica scudo* nel menu riporta all'editor con lo stesso stato.
 
 ### 3.6 Incantesimi di stemma
 
@@ -172,20 +174,32 @@ Tutti si lanciano **al massimo una volta per round per lato**, durante l'attivaz
 
 | Tinta (sfondo) | Incantesimo | Tipo | Bersaglio | Raggio | L1 | L2 | L3 | L4 | L5 |
 |---|---|---|---|---|---|---|---|---|---|
-| Or | Egida dell'Aurora | difensiva | 1 alleato | 5 | barriera 3 | barriera 5 | barriera 8 | barriera 11 | barriera 15 |
-| Argent | Rugiada Lunare | difensiva | 1 alleato | 5 | cura 4 | cura 7 | cura 10 | cura 14 | cura 18 |
-| Gueules | Vampa | offensiva | tutti i nemici entro 1 esagono dal bersaglio (area circolare) | 4 | 3 | 6 | 9 | 13 | 17 |
-| Azur | Onda d'Urto | offensiva | tutti i nemici sulla linea (origine → bersaglio e oltre, fino al bordo) | 5 | 2 | 4 | 6 | 9 | 12 |
-| Sable | Mano dell'Abisso | offensiva | 1 nemico (perde il prossimo turno) | 4 | 1 | 2 | 4 | 6 | 8 |
-| Sinople | Groviglio | offensiva | 1 nemico (intrappolato) | 4 | 1 | 2 | 4 | 6 | 8 |
+| Or | Egida dell'Aurora | difensiva | 1 alleato | 5 | barriera 4 | barriera 6 | barriera 8 | barriera 12 | barriera 16 |
+| Argent | Rugiada Lunare | difensiva | 1 alleato e gli alleati entro 1 esagono | 5 | cura 3 | cura 6 | cura 10 | cura 14 | cura 18 |
+| Gueules | Vampa | offensiva | tutti i nemici entro 1 esagono dal bersaglio (area circolare) | 4 | 2 | 4 | 5 | 7 | 8 |
+| Azur | Onda d'Urto | offensiva | tutti i nemici sulla linea (origine → bersaglio e oltre, fino al bordo) | 5 | 2 | 3 | 4 | 5 | 6 |
+| Sable | Mano dell'Abisso | offensiva | 1 nemico (perde il prossimo turno) | 4 | 2 | 5 | 8 | 12 | 14 |
+| Sinople | Groviglio | offensiva | 1 nemico (intrappolato) | 4 | 2 | 4 | 6 | 8 | 9 |
 
 - **Barriera** (Egida dell'Aurora): assorbe i prossimi X danni subiti dalla creatura (attacchi in mischia, ritorsioni e incantesimi), prima della Resistenza; si somma a una barriera già presente e nel mock non decade nel tempo. Non usa il contrasto.
-- **Cura** (Rugiada Lunare): recupera Resistenza fino al massimo della creatura; non usa il contrasto. Curare un alleato a Resistenza piena è consentito (sprecato); l'IA lo evita.
-- **Perde il turno** (Mano dell'Abisso): il bersaglio salta la prossima attivazione (anche se è in corso il round successivo); fa meno danni delle altre magie offensive.
+- **Cura** (Rugiada Lunare): il bersaglio e gli alleati feriti entro 1 esagono recuperano Resistenza fino al massimo della creatura; non usa il contrasto. Il bersaglio deve essere ferito.
+- **Perde il turno** (Mano dell'Abisso): il bersaglio salta la prossima attivazione (anche se è in corso il round successivo); colpisce un solo nemico.
 - **Intrappolato / Bloccato** (Groviglio): non può muoversi durante la sua prossima attivazione (può attaccare se già adiacente, o attendere).
 - **Vampa** (area circolare): colpisce il bersaglio e tutti i nemici entro 1 esagono; **Onda d'Urto** (in linea): colpisce tutti i nemici sulla linea dall'origine attraverso il bersaglio fino al bordo; il contrasto si valuta separatamente contro ogni creatura colpita.
 - **Rallentato** (effetto dello stato generico `slow`): Velocità −2 (minimo 1) fino al termine della prossima attivazione; nel mock attuale non è più inflitto da incantesimi.
 - Un incantesimo offensivo può bersagliare qualunque nemico entro il raggio da almeno un alleato (anche se non è adiacente a nessuno); un incantesimo difensivo può bersagliare qualunque alleato entro il raggio.
+
+**Bilanciamento.** I valori sono tarati con `node tools/balance.mjs`: l'IA della plancia gioca contro sé stessa con le regole vere, a lati invertiti, con squadre identiche in cui cambia solo lo sfondo (magia più bonus di casella). Obiettivo: ogni sfondo vicino al 50% di vittorie contro gli altri, a ogni livello. Prima della taratura Vampa vinceva il 61–70% e Mano dell'Abisso il 33–40%. Valori attuali (600 partite per coppia e livello, caselle diverse a ogni partita):
+
+| Livello | Egida | Rugiada | Vampa | Onda d'Urto | Mano dell'Abisso | Groviglio |
+|---|---|---|---|---|---|---|
+| 1 | 53% | 48% | 50% | 55% | 46% | 49% |
+| 2 | 52% | 52% | 52% | 52% | 46% | 47% |
+| 3 | 48% | 48% | 50% | 53% | 50% | 51% |
+| 4 | 49% | 44% | 52% | 53% | 50% | 52% |
+| 5 | 51% | 42% | 50% | 55% | 50% | 53% |
+
+Scarto che resta: Rugiada ai livelli alti arriva tardi (round 4–5) e parte della cura va sprecata. La misura vale per l'IA attuale, non per giocatori umani.
 
 ---
 
@@ -209,11 +223,13 @@ Statistiche base valide in ogni versione (*al naturale* o con tinta). Il costo �
 |---|---|---|---|---|---|---|---|
 | **Leone** | passante | Fante d'assalto | 4 | 7 | 14 | 30 | **Assalto**: +2 Forza all'attacco se prima ha percorso almeno 2 esagoni in questo turno. |
 | **Aquila** | spiegata | Esploratrice | 6 | 5 | 8 | 26 | **Volo**: Vel. 6, sorvola esagoni occupati e ostacoli (sosta solo su esagono libero); dopo l'attacco può muoversi ancora con il movimento rimasto. **Picchiata**: quando attacca non subisce ritorsioni. |
-| **Grifone** | passante | Cavaliere volante | 6 | 6 | 11 | 30 | **Volo** (Vel. 6, muovi → colpisci → muoviti). |
+| **Grifone** | passante | Cavaliere volante | 6 | 6 | 12 | 30 | **Volo** (Vel. 6, muovi → colpisci → muoviti). |
 | **Cinghiale** | rampante | Guardiano | 3 | 5 | 15 | 28 | **Caparbietà**: una volta per battaglia, se il danno lo porterebbe a 0 Resistenza, resta a 1 ma resta **Bloccato** fino alla prossima attivazione. |
 | **Lupo** | passante | Predatore agile | 6 | 5 | 9 | 26 | **Branco**: +2 Forza all'attacco se un'altra creatura alleata è adiacente al bersaglio. |
-| **Viverna** | rampante | Predatore alato | 7 | 8 | 11 | 34 | **Volo** (Vel. 7, muovi → colpisci → muoviti). |
+| **Viverna** | rampante | Predatore alato | 7 | 7 | 11 | 34 | **Volo** (Vel. 7, muovi → colpisci → muoviti). |
 | **Serpente** | biscione | Divoratore lento | 3 | 6 | 12 | 32 | **Ingoia**: quando il suo attacco (o la sua ritorsione) sconfigge una creatura, recupera Resistenza pari alla Resistenza massima della vittima (fino al massimo). |
+
+**Viverna e Grifone.** Con Forza 8 e Resistenza 11/11 la Viverna vinceva in media il 71% delle partite contro il resto del bestiario e il Grifone il 41% (`node tools/balance.mjs creature 1000`). Con Viverna a Forza 7 e Grifone a Resistenza 12 e le caselle casuali si passa al 54% e 45%: la Viverna resta la più veloce, il Grifone è il volante più solido. Restano da ritoccare il Lupo (22%), l'Aquila (67%) e il Cinghiale (66%).
 
 Le abilità si applicano all'attacco attivo; **Ingoia** vale anche sulla ritorsione. **Caparbietà** vale una sola volta per battaglia (anche contro un incantesimo) e scatta solo se il danno porterebbe la Resistenza a 0 o meno. I **volanti** (Vel. 6–7) possono muoversi, attaccare (un solo attacco per attivazione) e spendere il movimento rimasto per riposizionarsi; senza movimento residuo l'attivazione termina. L'**Aquila** in attacco non subisce la ritorsione del difensore (Picchiata).
 
@@ -249,9 +265,9 @@ Gli asset del bestiario sono SVG in **stile Sodacan** da Wikimedia Commons, scel
 | Viverna | [Braganca Dragon.svg](https://commons.wikimedia.org/wiki/File:Braganca_Dragon.svg) | Sodacan, Eugenio Hansen OFS | CC BY-SA 3.0 |
 | Serpente | [Arms of the House of Visconti (1395) - Carnation.svg](https://commons.wikimedia.org/wiki/File:Arms_of_the_House_of_Visconti_(1395)_-_Carnation.svg) (solo biscione) | CoachGodzup | CC BY 4.0 |
 
-**Effetti magie**: [Kenney Particle Pack](https://kenney.nl/assets/particle-pack) (CC0), sprite 128×128 in `assets/kenney/particle-pack/`.
+**Effetti e suoni**: sprite del [Kenney Particle Pack](https://kenney.nl/assets/particle-pack) (CC0) in `assets/kenney/vfx/` (animazioni) e `assets/kenney/particle-pack/` (icone delle magie); suoni in `assets/audio/`. Si rigenerano con `tools/build-fx.py`; fonti in `CREDITS.md`.
 
-**Palette e ricoloro**: ogni tinta usa 3 sfumature *Inside* (chiara, media, scura) + 1 colore *Outline* per i bordi esterni ([Sodacan color palette.svg](https://commons.wikimedia.org/wiki/File:Sodacan_color_palette.svg)); dettagli e versione *al naturale* usano la [palette non comune](https://commons.wikimedia.org/wiki/File:Sodacan_uncommon_color_palette.svg): leone Buff, aquila Brunatre/Or, grifone Buff+Brunatre, cinghiale Brunatre, lupo Eisenfarbe, viverna Orange (creatura fantastica, a contrasto), serpente Tenne. Lo strumento `tools/sodacan.py` e l'agente `.opencode/agents/sodacan.md` eseguono il ricoloro; `tools/build-bestiary-tokens.py` genera i **49 token PNG 96×96** (`assets/tokens/`, `assets/tokens.json`).
+**Palette e ricoloro**: ogni tinta usa 3 sfumature *Inside* (chiara, media, scura) + 1 colore *Outline* per i bordi esterni ([Sodacan color palette.svg](https://commons.wikimedia.org/wiki/File:Sodacan_color_palette.svg)); dettagli e versione *al naturale* usano la [palette non comune](https://commons.wikimedia.org/wiki/File:Sodacan_uncommon_color_palette.svg): leone con criniera e ciuffo della coda Buff e corpo Tenne, aquila Brunatre/Or, grifone con i colori dell'aquila americana (testa Argent, piume Brunatre, becco e zampe Or, artigli Sable), cinghiale Brunatre, lupo Brunatre, viverna Orange (creatura fantastica, a contrasto), serpente Celestial Azure. Lo strumento `tools/sodacan.py` e l'agente `.opencode/agents/sodacan.md` eseguono il ricoloro; `tools/build-bestiary-tokens.py` genera i **49 token PNG 96×96** (`assets/tokens/`, `assets/tokens.json`).
 
 **Catalogo futuro** (file PD già individuati nella stessa serie, o di Vinycomb): Cervo (Stag Trippant), Unicorno, Drago segreante, Aquila bicipite, Coccatrice, Basilisco, Idra, Pegaso, Cane talbot, Cinghiale passante.
 
@@ -282,7 +298,7 @@ Esempi di compagnie valide (v0.5):
 |---|---|---|---|
 | Semplice: sfondo Gueules / animale Or | 8 × Leone d'oro (240 PA) | Vampa **L3** | 8 pedine d'oro |
 | Semplice: sfondo Gueules / animale Or | 7 × Viverna d'oro (238 PA) | Vampa **L4** | 7 pedine, 1 slot vuoto |
-| Semplice: sfondo Gueules / animale Or | 6 × Leone d'oro (180 PA) | Vampa **L5** | 6 pedine, 2 slot vuoti: il massimo (20 danni, Carica 5) |
+| Semplice: sfondo Gueules / animale Or | 6 × Leone d'oro (180 PA) | Vampa **L5** | 6 pedine, 2 slot vuoti: il massimo (8 danni ad area, Carica 5) |
 | Semplice: sfondo Or / animale Gueules | niente (0 PA) | Egida dell'Aurora **L5** | nessuna pedina, 8 slot vuoti (3 + 8 → max 5) |
 | Bipartito: sfondo Or / animale Gueules + sfondo Gueules / animale Or | 4 × Grifone rosso + 4 × Leone d'oro (240 PA) | Egida dell'Aurora **L2**, Vampa **L2** | 8 pedine, due colori, una magia difensiva e una offensiva |
 | Bipartito: sfondo Or / animale Gueules + sfondo Gueules / animale Or | 4 × Grifone rosso + 2 × Leone d'oro (180 PA) | Egida dell'Aurora **L2**, Vampa **L4** | 6 pedine, 2 slot vuoti nel campo Gueules |
@@ -346,14 +362,14 @@ Non esistono attacchi a distanza fisici né attacchi di opportunità nel MVP.
 ### 6.6 Esempio di round
 
 > **Round 3.**
-> Compagnia A — stemma **bipartito**. Campo 1: sfondo **Or** (Egida dell'Aurora) con animale **Gueules** e 3 × Grifone rosso (Forza 6, Res. 11): 1 slot vuoto → Egida dell'Aurora **livello 3** (barriera 8). Campo 2: sfondo **Azur** (Onda d'Urto) con animale **Argent** e 4 × Aquila d'argento (Forza 4, Res. 8): Onda d'Urto **livello 2** (4 danni). Costo totale 3×30 + 4×26 = 194 PA. Nessun incantesimo nei round precedenti: all'inizio del round 3 la Carica è Or 3, Azur 3.
+> Compagnia A — stemma **bipartito**. Campo 1: sfondo **Or** (Egida dell'Aurora) con animale **Gueules** e 3 × Grifone rosso (Forza 6, Res. 12): 1 slot vuoto → Egida dell'Aurora **livello 3** (barriera 8). Campo 2: sfondo **Azur** (Onda d'Urto) con animale **Argent** e 4 × Aquila d'argento (Forza 4, Res. 8): Onda d'Urto **livello 2** (4 danni). Costo totale 3×30 + 4×26 = 194 PA. Nessun incantesimo nei round precedenti: all'inizio del round 3 la Carica è Or 3, Azur 3.
 > Compagnia B — stemma **quadripartito**, tutte le pedine schierate: sfondo **Or** con animale **Sable** (2 × Lupo nero), sfondo **Gueules** con animale **Or** (2 × Leone d'oro), sfondo **Azur** con animale **Argent** (2 × Aquila d'argento), sfondo **Argent** con animale **Sinople** (2 × Cinghiale verde): Egida dell'Aurora, Vampa, Onda d'Urto e Rugiada Lunare di **livello 1**. B ha lanciato Vampa nel round 2: all'inizio del round 3 la Carica è Or 3, Gueules 2, Azur 3, Argent 3.
 >
 > Iniziativa: l'Aquila d'argento di A (Vel. 8) agisce prima del Leone d'oro di B (Vel. 4).
 >
 > 1. L'Aquila d'argento di A vola e attacca il Leone d'oro di B: Argento contrasta bene Or → 4 × 1,5 = 6 danni (Res. 14 → 8). Il Leone ritorce: Or è debole contro Argento → 7 × 0,75 = 5,25 → 5 danni (Aquila Res. 8 → 3). Segnalino ritorsione del Leone consumato.
 > 2. A lancia **Egida dell'Aurora livello 3** (barriera 8; Carica Or 3 → 0) sull'Aquila d'argento (3/8): barriera 8. La magia difensiva non usa il contrasto. A non può lanciare altro in questo round.
-> 3. B risponde con **Vampa livello 1** (4 danni; Carica Gueules 2 → 1) sul Grifone rosso di A: Gueules contro Gueules = ×1,0 → 4 danni (Res. 11 → 7). B non può lanciare altro in questo round.
+> 3. B risponde con **Vampa livello 1** (2 danni; Carica Gueules 2 → 1) sul Grifone rosso di A: Gueules contro Gueules = ×1,0 → 2 danni (Res. 12 → 10). B non può lanciare altro in questo round.
 >
 > Fine del round 3. Cariche di A: Or 0, Azur 3. Cariche di B: Or 3, Gueules 1, Azur 3, Argent 3.
 > Nota: la barriera dell'Aquila assorbirà i prossimi 8 danni (attacchi, ritorsioni o incantesimi) prima della sua Resistenza.
@@ -388,19 +404,26 @@ Il mock giocabile attuale usa la compagnia creata nell'editor (semplice, biparti
 - **Casa del Cinghiale** (IA): stemma bipartito; campo 1 sfondo Azur (Onda d'Urto L2) con 4 × Grifone d'argento (Argent→Azur), campo 2 sfondo Or (Egida dell'Aurora) con 4 × Cinghiale nero (Sable→Or).
 - **Mappa**: *Passo delle Rocche* (4 rocce disposte a 180°). Lo schieramento del giocatore usa le 2 colonne posteriori del proprio lato (semplice: 8 esagoni; bipartito: campo 0 davanti, campo 1 dietro; quadripartito: campi 0–1 davanti, 2–3 dietro).
 
-Disposizione (desktop, 1440×900):
-- **Alto**: stemma in miniatura (con l'animale di ogni campo, o il solo sfondo se *Niente*) e nome delle due casate (con composizione della compagnia e magie su due righe), round, turno corrente, pulsanti *✎ Modifica stemma* (torna all'editor con lo stemma corrente) e *↺ Nuova battaglia* (stessa compagnia).
-- **Sinistra**: ordine di iniziativa verticale con ritratti, Resistenza, stato (scudo, rallentato, bloccato, ✓ se ha già agito).
-- **Centro**: plancia esagonale isometrica **9×9** con evidenziazione dell'esagono attivo (oro tratteggiato), esagoni raggiungibili (blu), bersagli attaccabili (rosso), bersagli delle magie (arancione per offensiva, verde per difensiva, tratteggio per l'area dell'Onda d'Urto); legenda in alto; barra dei suggerimenti sotto la plancia (anteprima di danno, moltiplicatore, ritorsione, costo in esagoni). Sopra ogni creatura: sagoma nel colore dell'animale (o naturale), badge della sigla della tinta, cerchietto della barriera, barra della Resistenza, lettere R/B per *rallentato/bloccato*.
-- **Destra**: registro compatto degli eventi con righe rientrate per i sotto-risultati (danno, scudo, ritorsione, morte) e separatori di round; scroll automatico in fondo.
-- **Basso**: scheda della creatura attiva (ritratto, nome, tipo con nota di contrasto, Vel./Forza/Res., abilità, stati), pulsante *Attendi* (`Spazio`), magie del lato attivo con tipo, livello, **pip di Carica**, effetto, nota di contrasto, pulsante *Lancia* e motivo per cui non è lanciabile (Carica insufficiente, già lanciato nel round, nessun bersaglio, non è il tuo turno). Con 2 magie (semplice, bipartito) le schede sono su una riga; con 4 magie (quadripartito) su schermi larghi (≥ 1360 px) stanno su una sola riga da 4, altrimenti su due righe.
-- **Interazione**: clic su un esagono blu per muoversi (anche in più tratti entro il budget); clic su un nemico adiacente per attaccarlo (per i non volanti l'attivazione termina; i volanti possono poi spendere il movimento rimasto e chiudere con *Attendi*); *Lancia* (o tasti `1`/`2`) arma l'incantesimo, clic sul bersaglio per lanciarlo, `Esc` annulla; `Spazio` attende. L'IA avversaria gioca da sola con pause brevi e rende visibili le proprie mosse nel registro.
-- **Avversario con seed**: a ogni *Nuova battaglia* la compagnia B è generata da un **seed** riproducibile (PRNG deterministico; forma semplice/bipartita/quadripartita, nome, sfondi distinti, animali di tipo opposto, creatura e pedine entro 240 PA, magie dal livello base + slot vuoti) mostrato in alto, nel piè di pagina e nell'URL (`#seed=...`). Il seed speciale `classico` riproduce l'avversario storico *Casa del Cinghiale* (4 Grifoni d'argento + 4 Cinghiali neri, Onda d'Urto L2 + Egida dell'Aurora L2) ed è il default senza hash; il link *↻ stesso avversario* rigioca lo stesso seed. Tutte le unità nemiche sono schierate entro la griglia (anche per il quadripartito). La compagnia del giocatore resta quella dal proprio stemma.
+Principio: **la plancia è la scena, il resto è un HUD**. Poche parole, i dettagli compaiono quando servono. Stesso padiglione porpora dell'editor.
+
+- **Alto**: squadre **1** e **2** ai lati (per l'avversario anche le magie con la loro Carica); al centro il round, l'**ordine dei turni** come fila di gettoni (grande quello di turno, sbiaditi quelli che hanno già agito) e la barra dell'equilibrio.
+- **Centro**: plancia esagonale isometrica **9×9** su un'isola di sabbia da torneo, con castello, alberi, tende e fuochi (Kenney Hexagon Pack). La scenografia è solo decorativa: bloccano il passaggio solo le 4 rocce sulle caselle. Creatura di turno dentro un anello oro che pulsa ai suoi piedi, esagoni raggiungibili chiari con bordo tratteggiato, bersagli rossi, bersagli delle magie arancioni (offensive) o verdi (difensive).
+- **Bonus di casella**: sugli esagoni raggiungibili che danno un vantaggio alla creatura di turno compare un gettone **+1** con spada (danno) o cuore (Resistenza). Sostituisce la legenda.
+- **Sopra ogni creatura**: numero di squadra, barriera in oro, stati (**Z** perde il turno, **✕** bloccato, **½** rallentato), barra della Resistenza.
+- **Suggerimento** sotto la plancia: una sola frase, con l'anteprima di danno e ritorsione quando si punta un bersaglio.
+- **Basso**: scheda della creatura puntata (altrimenti di quella di turno) con Resistenza, Forza, Velocità e contrasti, abilità nel tooltip; le **magie della squadra 1**, sempre visibili, con gettoni di Carica e tooltip con bersaglio o motivo per cui non sono pronte; **Attendi**, *Registro*, *Menu*.
+- **Registro**: pannello a scomparsa con tutti i calcoli. **Menu**: nuova battaglia, stesso avversario, modifica scudo, seed, crediti.
+- **Animazioni**: salto negli spostamenti (più alto per chi vola), affondo e contraccolpo negli attacchi, sbuffo alla sconfitta. Con *riduci movimento* attivo le creature si spostano senza animazione.
+- **Interazione**: clic su un esagono raggiungibile per muoversi (anche in più tratti); clic su un nemico adiacente per attaccarlo (i volanti possono poi spendere il movimento rimasto); clic su una magia (o tasti `1`–`4`) e poi sul bersaglio, `Esc` annulla; `Spazio` attende.
+- **Avversario con seed**: a ogni *Nuova battaglia* la compagnia B è generata da un **seed** riproducibile (PRNG deterministico; forma semplice/bipartita/quadripartita, nome, sfondi distinti, animali di tipo opposto, creatura e pedine entro 240 PA, magie dal livello base + slot vuoti) mostrato nel menu e nell'URL (`#seed=...`). Il seed speciale `classico` riproduce l'avversario storico *Casa del Cinghiale* (4 Grifoni d'argento + 4 Cinghiali neri, Onda d'Urto L2 + Egida dell'Aurora L2) ed è il default senza hash; *Stesso avversario* nel menu rigioca lo stesso seed. Tutte le unità nemiche sono schierate entro la griglia (anche per il quadripartito). La compagnia del giocatore resta quella dal proprio stemma.
 - **Squadre 1 e 2**: al posto degli stemmi, l'interfaccia identifica le due squadre con **1** (giocatore, rosso cremisi) e **2** (avversario, blu marina), ben visibili in alto accanto ai nomi; lo stesso numero compare su pedine (sul lato del giocatore: 1 a sinistra, 2 a destra), iniziativa e scheda attiva. **Barra dell'equilibrio** in alto al centro: mostra la quota di Resistenza+barriera totale rimasta di squadra 1 contro squadra 2 (con i valori numerici). Gli animali restano girati verso il nemico (A a destra, B a sinistra) dal loro verso naturale (Grifone e Serpente a destra, gli altri a sinistra).
-- **Caselle smalti**: le 81 caselle sono divise in **zone di Voronoi** (8 semi esagonali, simmetrici per rotazione di 180°) colorate con i quattro smalti in tinte **desaturate** (una sola sfumatura piena) per non affaticare la lettura, con confini di zona scuri. L'area di movimento della creatura attiva è evidenziata da un **bordo spesso e tratteggiato** attorno agli esagoni raggiungibili. Se una pedina termina il movimento su una casella del colore dello sfondo del proprio campo: rosso o nero → **+1 danno** ai suoi attacchi (e ritorsioni); verde o azzurro → **+1 Resistenza** (si perde uscendo dalla casella).
-- **Effetti magie**: al lancio, sul bersaglio (o su ogni vittima di area/linea) compare lo sprite Kenney Particle Pack tinto per tinta (fuoco, onda, ombra, radici; cura e scudo per le difensive).
-- **Fine partita**: overlay con *Vittoria!*, *Sconfitta* o *Pareggio*, pulsante *Nuova battaglia* e link *✎ Cambia stemma*; la barra dei suggerimenti e la scheda attiva lo confermano. Il piè di pagina riporta la composizione delle due compagnie, il link all'editor e l'attribuzione delle sagome (`CREDITS.md`).
-- **Semplificazioni del mock** (da rivedere in produzione): avversario e mappa fissi (la compagnia del giocatore arriva dall'editor); IA greedy a 1 passo; origine degli incantesimi = alleato più vicino entro il raggio; nessuna animazione di movimento (solo numeri fluttuanti); schermata unica senza schermate Home/Compagnia/Schieramento; per il quadripartito su schermi bassi la barra delle magie può richiedere un piccolo scroll.
+- **Caselle smalti**: le 81 caselle sono divise in **zone** (8 semi esagonali, diversi a ogni seed e simmetrici per rotazione di 180°) colorate con i quattro smalti in tinte **desaturate** per non affaticare la lettura, con una trama leggera dai terreni del Kenney Hexagon Pack (terra marziana per il rosso, erba per il verde, onde per l'azzurro, pietra per il nero), con confini di zona scuri. L'area di movimento della creatura attiva è evidenziata da un **bordo spesso e tratteggiato** attorno agli esagoni raggiungibili. Se una pedina termina il movimento su una casella del colore dello sfondo del proprio campo: rosso o nero → **+1 danno** ai suoi attacchi (e ritorsioni); verde o azzurro → **+1 Resistenza** (si perde uscendo dalla casella).
+- **Effetti**: ogni magia ha un'animazione a strati (alone o cerchio a terra, corpo, scintille) di circa 1,3 secondi, su ogni bersaglio colpito; ci sono anche un fendente per gli attacchi e una nuvola per le sconfitte. Strati e tempi sono in `VFX`. Con *riduci movimento* resta solo il primo strato.
+- **Audio** (`mock/audio.js`, condiviso con l'editor): musica in sottofondo che riparte da dov'era passando da una pagina all'altra, suoni per mossa (passo o battito d'ali), colpo, sconfitta e ogni magia. *Musica* e *Suoni* si spengono dal menu della plancia e in basso a sinistra nell'editor; la scelta resta in `hornm.audio`. La musica parte al primo clic o tasto, come impongono i browser.
+- **Zoom**: rotellina, pizzico, pulsanti + e − o tasti `+` `-`; `0` mostra tutta la plancia. Da 1× a 3×; con lo zoom si trascina per spostarsi.
+- **Caselle**: la disposizione dei colori nasce dal seed (`makeTiles`): semi mossi e mescolati, confini sfrangiati, simmetria di 180° tra le squadre, almeno 14 caselle per colore. Stesso seed, stesse caselle.
+- **Fine partita**: riquadro con *Vittoria!*, *Sconfitta* o *Pareggio*, gli animali del vincitore, *Nuova battaglia* e *Modifica scudo*.
+- **Semplificazioni del mock** (da rivedere in produzione): avversario e mappa fissi (la compagnia del giocatore arriva dall'editor); IA greedy a 1 passo; origine degli incantesimi = alleato più vicino entro il raggio; schermata unica senza schermate Home/Compagnia/Schieramento.
 
 Schermata di battaglia completa (MVP): come il mock, con in più scelta del percorso passo-passo con anteprima, animazione di attacco (mezzo secondo), lampo di colore della tinta e audio.
 
@@ -487,13 +510,13 @@ Schermata di battaglia completa (MVP): come il mock, con in più scelta del perc
   "beats": "argento",
   "weak": "azzurro",
   "magia": "Fiamma",
-  "incantesimo": { "id": "vampa", "nome": "Vampa", "kind": "offensiva", "effect": "danno", "vals": [4, 7, 11, 15, 20], "target": "1 nemico", "range": 3 }
+  "incantesimo": { "id": "vampa", "nome": "Vampa", "kind": "offensiva", "effect": "danno", "vals": [2, 4, 5, 7, 8], "target": "tutti i nemici entro 1 esagono dal bersaglio", "range": 4 }
 }
 ```
 
 ```json
 {
-  "oro": { "id": "egida", "nome": "Egida dell'Aurora", "kind": "difensiva", "effect": "scudo", "vals": [3, 5, 8, 11, 15], "target": "1 alleato", "range": 5 }
+  "oro": { "id": "egida", "nome": "Egida dell'Aurora", "kind": "difensiva", "effect": "scudo", "vals": [4, 6, 8, 12, 16], "target": "1 alleato", "range": 5 }
 }
 ```
 
@@ -540,7 +563,7 @@ Schermata di battaglia completa (MVP): come il mock, con in più scelta del perc
 - **TTK**: una creatura media cade in 2–3 colpi (Resistenza ≈ 2 × Forza).
 - **Durata target**: 6–10 round; 15–25 minuti.
 - **Contrasto**: ×1,5 = un colpo di vantaggio vale quasi un attacco e mezzo; ×0,75 = attacchi poco efficaci. Vale per gli attacchi delle creature (colore dell'animale) e per gli incantesimi offensivi (sfondo); non per cura e barriera.
-- **Magie**: 6 incantesimi (4 offensivi dagli smalti, 2 difensivi dai metalli); livello 1–5 (base 3 / 2 / 1 + slot vuoti del campo, max 5); costo in Carica = livello; 1 incantesimo per round per lato; Carica massima 5. Valori a L1: Egida 3, Rugiada 4, Vampa 4, Onda d'Urto 2 (ad area), Mano dell'Abisso 2 + rallentato, Groviglio 1 + bloccato.
+- **Magie**: 6 incantesimi (4 offensivi dagli smalti, 2 difensivi dai metalli); livello 1–5 (base 3 / 2 / 1 + slot vuoti del campo, max 5); costo in Carica = livello; 1 incantesimo per round per lato; Carica massima 5. Valori a L1: Egida 4, Rugiada 3 (ad area), Vampa 2 (ad area), Onda d'Urto 2 (in linea), Mano dell'Abisso 2 + salta un turno, Groviglio 2 + bloccato.
 - **Slot vuoti**: ogni pedina non schierata vale +1 livello (e +1 round di attesa per un lancio) alla magia del suo campo; è il prezzo per rinunciare a una pedina. Con *Niente* in un campo: semplice → L5, bipartito → L5, quadripartito → L3.
 - **Sfondi e animali**: gli sfondi sono liberi (qualsiasi tinta, ripetibile) e l'unico vincolo è non usare lo stesso colore dell'animale nello stesso campo; le magie offensive/difensive dipendono solo dal tipo dello sfondo scelto.
 - **Budget compagnia**: 240 PA. 8 Leoni, 8 Grifoni o 8 Cinghiali entrano; 8 Viverne (272 PA) no → 7 Viverne + 1 slot vuoto (L4).

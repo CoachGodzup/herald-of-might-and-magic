@@ -44,6 +44,7 @@ python3 tools/sodacan.py recolor IN.svg OUT.svg --tincture argent --source or --
 python3 tools/sodacan.py render IN.svg OUT.png -w 128 [--bg white|transparent]
 ```
 
+- `creature CHIAVE OUT.svg --tincture azure|naturale` ricolora una creatura con i **ruoli espliciti** (`chiaro`, `medio`, `scuro`, `bordo`) scritti nelle sue `parts` in `assets/sodacan/manifest.json`. È la strada da preferire: `recolor` indovina i ruoli dalla luminosità e può sbagliare bordi (grifone e cinghiale li hanno grigio-beige, classificati `or`) o appiattire le sfumature. Una parte con `gruppo` vale solo dentro quel `<g id>` (es. la testa del leone). Con `zona` (gruppo + poligono in pixel del documento) si ricolora solo un pezzo di un tracciato unico, es. la testa del grifone o il ciuffo del leone; `solo_naturale` esclude la parte dalle tinte araldiche. Se una creatura non ha `parts`, aggiungile dopo aver guardato `list`.
 - `recolor` sostituisce **tutte** le sfumature del gruppo sorgente (`--source`: `or`, `argent`, `sable`, `gules`, `vert`, `azure`, `purpure`, `orange`, `magenta`, oppure `auto`): la più scura diventa l'**Outline** della tinta scelta, le altre vengono distribuite sulle 3 sfumature **Inside**. I colori di altri gruppi (dettagli) restano intatti.
 - Per un dettaglio specifico isola il suo gruppo (es. `--source gules` per una lingua rossa) e mappalo su una tinta della palette non comune, senza toccare il corpo.
 - Per un asset con due gruppi principali (es. corpo + ali) esegui due passaggi in sequenza su file temporanei, scegliendo `--source` ogni volta.

@@ -15,13 +15,13 @@ Le creature di `mock/creazione-scudo.html` e `mock/plancia.html` sono ricavate d
 |---|---|---|---|---|
 | **Leone** | [Lion Rampant Guardant Or - Sodacan.svg](https://commons.wikimedia.org/wiki/File:Lion_Rampant_Guardant_Or_-_Sodacan.svg) | Ashoppio (ashoppio) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Ricolorato per ogni tinta (corpo) con la palette Sodacan; lingua e artigli invariati. |
 | **Aquila** | [Eagle no crown-sodacan.svg](https://commons.wikimedia.org/wiki/File:Eagle_no_crown-sodacan.svg) | Ashoppio (ashoppio) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Ricolorato per ogni tinta; becco e artigli restano Gules (Or nella versione al naturale). |
-| **Grifone** | [Silver-Gold Griffin Supporter (Heraldry).svg](https://commons.wikimedia.org/wiki/File:Silver-Gold_Griffin_Supporter_(Heraldry).svg) | Sodacan | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | Corpo e ali uniti nella tinta della creatura; al naturale corpo Buff e ali Brunatre. |
+| **Grifone** | [Silver-Gold Griffin Supporter (Heraldry).svg](https://commons.wikimedia.org/wiki/File:Silver-Gold_Griffin_Supporter_(Heraldry).svg) | Sodacan | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | Corpo e ali uniti nella tinta della creatura; al naturale testa Argent, piume Brunatre, becco e zampe Or (copia ritagliata della testa, disegno invariato). |
 | **Cinghiale** | [White Boar Badge of Richard III.svg](https://commons.wikimedia.org/wiki/File:White_Boar_Badge_of_Richard_III.svg) | Sodacan | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | Rimosso il ciuffo d'erba del badge; criniera e zanne restano Or. |
 | **Lupo** | [Wolf Supporter Heraldry.svg](https://commons.wikimedia.org/wiki/File:Wolf_Supporter_Heraldry.svg) | LuminousityLotusWiki | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Layer grigio di ombra unito alla sfumatura Inside più scura; al naturale ricolorato Brunatre (marrone) con la palette non comune; lingua e artigli invariati. |
 | **Viverna** | [Braganca Dragon.svg](https://commons.wikimedia.org/wiki/File:Braganca_Dragon.svg) (derivato da [Coat of Arms of Catherine of Braganza.svg](https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Catherine_of_Braganza.svg) di Sodacan) | Sodacan (originale), Eugenio Hansen, OFS (derivato) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | Ricolorato per ogni tinta; lingua e artigli restano Gules. |
 | **Serpente** (Biscione) | [Arms of the House of Visconti (1395) - Carnation.svg](https://commons.wikimedia.org/wiki/File:Arms_of_the_House_of_Visconti_(1395)_-_Carnation.svg) | CoachGodzup | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Estratto il solo biscione (senza scudo e senza il bambino); corona e dettagli invariati. |
 
-**Versioni al naturale** (palette non comune): leone Buff; aquila Brunatre con becco/artigli Or; grifone Buff (corpo) + Brunatre (ali); cinghiale Brunatre; lupo Brunatre (marrone); viverna Orange (creatura fantastica, scelta a contrasto); serpente Tenne. **Versioni colorate**: 6 tinte del gioco (oro/Or, argento/Argent, rosso/Gules, azzurro/Azure, nero/Sable, verde/Vert) con 3 sfumature Inside + Outline.
+**Versioni al naturale** (palette non comune): leone con criniera e ciuffo della coda Buff e corpo Tenne; aquila Brunatre con becco/artigli Or; grifone con i colori dell'aquila americana (testa Argent, piume Brunatre, becco e zampe Or, artigli Sable); cinghiale Brunatre; lupo Brunatre (marrone); viverna Orange (creatura fantastica, scelta a contrasto); serpente Celestial Azure. **Versioni colorate**: 6 tinte del gioco (oro/Or, argento/Argent, rosso/Gules, azzurro/Azure, nero/Sable, verde/Vert) con 3 sfumature Inside + Outline.
 
 **Origine e modifiche**: i file sorgente sono in `assets/sodacan/src/`; i metadati completi in `assets/sodacan/manifest.json`. La pipeline (`tools/build-bestiary-tokens.py` + `tools/sodacan.py`) ricolora gli SVG sostituendo i gruppi di colore con le tinte della palette e rasterizza con Inkscape PNG 96×96 trasparenti, incorporati in base64 nei due mock (che restano utilizzabili offline). I token derivati da opere CC BY-SA restano **CC BY-SA 3.0 / 4.0** (opere derivate, con attribuzione e condivisione allo stesso modo); il wolf è CC0; il biscione derivato da CC BY 4.0 resta CC BY 4.0 con attribuzione a CoachGodzup. Il file `Lion passant Azure.svg` (CC BY-SA 4.0) è stato consultato solo come esempio di mappatura dei colori, non è incluso nel repository.
 
@@ -34,7 +34,9 @@ Le creature di `mock/creazione-scudo.html` e `mock/plancia.html` sono ricavate d
 
 ## Effetti delle magie — Kenney Particle Pack
 
-Le animazioni delle magie in `mock/plancia.html` usano sprite del **Particle Pack** di **Kenney** (Kenney Vleugels, [kenney.nl/assets/particle-pack](https://kenney.nl/assets/particle-pack)), rilasciato con licenza **CC0 1.0** ([license](https://creativecommons.org/publicdomain/zero/1.0/)). Credito gradito ma non obbligatorio: *Kenney (www.kenney.nl)*.
+Le animazioni e le icone delle magie in `mock/plancia.html` usano sprite del **Particle Pack** di **Kenney** (Kenney Vleugels, [kenney.nl/assets/particle-pack](https://kenney.nl/assets/particle-pack)), rilasciato con licenza **CC0 1.0** ([license](https://creativecommons.org/publicdomain/zero/1.0/)). Credito gradito ma non obbligatorio: *Kenney (www.kenney.nl)*.
+
+Icone delle magie:
 
 | Magia / effetto | Sprite | File in `assets/kenney/particle-pack/` |
 |---|---|---|
@@ -46,6 +48,44 @@ Le animazioni delle magie in `mock/plancia.html` usano sprite del **Particle Pac
 | Egida dell'Aurora (scudo) | `light_03.png` | sì |
 
 Modifiche: ridimensionamento a 128×128 px, tinta applicata al volo con filtro SVG (`feFlood` + `feComposite`) e incorporazione in base64 in `mock/plancia.html`; `License.txt` originale è in `assets/kenney/particle-pack/`. Gli sprite sono di pubblico dominio (CC0), nessun obbligo di attribuzione.
+
+Animazioni (`assets/kenney/vfx/`, 192×192 px, tinte con `tools/build-fx.py`; pacchetto scaricato da [OpenGameArt](https://opengameart.org/content/particle-pack-80-sprites)): `fuoco-alone.png` da `light_01.png`, `fuoco-scoppio.png` da `scorch_03.png`, `fuoco-colonna.png` da `muzzle_04.png`, `fuoco-fiamma.png` da `flame_05.png`, `onda-anello.png` da `circle_03.png`, `onda-cresta.png` da `slash_04.png`, `onda-gocce.png` da `dirt_02.png`, `onda-vortice.png` da `twirl_01.png`, `ombra-fumo.png` da `smoke_07.png`, `ombra-vortice.png` da `twirl_03.png`, `ombra-spirale.png` da `twirl_02.png`, `ombra-lampo.png` da `star_08.png`, `radice-viticcio.png` da `trace_04.png`, `radice-terra.png` da `dirt_01.png`, `radice-cerchio.png` da `magic_01.png`, `cura-alone.png` da `light_03.png`, `cura-raggio.png` da `trace_06.png`, `cura-cuore.png` da `symbol_01.png`, `scudo-cupola.png` da `circle_01.png`, `scudo-rune.png` da `magic_02.png`, `scudo-stella.png` da `star_09.png`, `ko-fumo.png` da `smoke_09.png`, `colpo-lampo.png` da `scorch_01.png`, `colpo-fendente.png` da `slash_03.png`.
+
+## Musica
+
+**Medieval Dream** di **Frank Schröter** ([Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Medieval_Dream_by_Frank_Schr%C3%B6ter.ogg)), licenza [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). File `assets/audio/medieval-dream-frank-schroter.ogg`, non modificato.
+
+## Suoni
+
+Tutti **CC0 1.0**, scaricati da OpenGameArt: **Kenney** [RPG Sounds](https://opengameart.org/content/50-rpg-sound-effects), [Interface Sounds](https://opengameart.org/content/interface-sounds), [Sci-Fi Sounds](https://opengameart.org/content/sci-fi-sounds); **rubberduck** [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx). Modifiche: tagliati, filtrati e mescolati con `tools/build-fx.py`.
+
+| File in `assets/audio/` | Uso | Originali |
+|---|---|---|
+| `passo.mp3` | mossa a terra | `bookPlace2.ogg` |
+| `volo.mp3` | mossa in volo | `cloth1.ogg`, `bookPlace3.ogg` |
+| `colpo.mp3` | attacco | `knifeSlice2.ogg`, `chop.ogg`, `impactMetal_002.ogg` |
+| `ko.mp3` | sconfitta | `slam_02.ogg`, `lowFrequency_explosion_001.ogg` |
+| `rosso.mp3` | Vampa | `thrusterFire_000.ogg`, `explosionCrunch_000.ogg` |
+| `azzurro.mp3` | Onda d'Urto | `thrusterFire_002.ogg`, `splash_01.ogg`, `splash_02.ogg` |
+| `nero.mp3` | Mano dell'Abisso | `forceField_001.ogg`, `lowFrequency_explosion_000.ogg` |
+| `verde.mp3` | Groviglio | `creak2.ogg`, `dropLeather.ogg`, `creak3.ogg` |
+| `cura.mp3` | Rugiada Lunare | `glass_002.ogg`, `glass_005.ogg`, `bell_03.ogg` |
+| `scudo.mp3` | Egida dell'Aurora | `forceField_003.ogg`, `metal_05.ogg` |
+
+## Scenografia e caselle della plancia — Kenney Hexagon Pack
+
+Rocce, alberi, tende, castello, rovine e le trame delle caselle vengono dall'**Hexagon Pack** di **Kenney** (Kenney Vleugels, [kenney.nl](https://kenney.nl/assets/hexagon-pack)), licenza **CC0 1.0**, scaricato da [OpenGameArt](https://opengameart.org/content/hexagon-pack-310x).
+
+| File in `assets/kenney/hexagon-pack/` | Originale | Modifiche |
+|---|---|---|
+| `tile-rosso.svg` | terreno *Mars* | Portato sulla tinta desaturata del gioco |
+| `tile-verde.svg` | terreno *Grass* | Come sopra |
+| `tile-nero.svg` | terreno *Stone* | Come sopra, scurito |
+| `tile-azzurro.svg` | terreno *Sand* | Ricolorato in azzurro: il pacchetto non ha un terreno blu e le dune diventano onde |
+| `tent1.svg` | tenda blu | Ricolorata in cremisi per la squadra 1 |
+| gli altri SVG | oggetti | Estratti dal foglio vettoriale, ombre di nuovo trasparenti |
+
+La `License.txt` originale è nella cartella. `tools/build-scenery.py` rifà gli SVG, scrive `assets/kenney/scenery.json` e aggiorna la copia incorporata in `mock/plancia.html`.
 
 ## Note
 
