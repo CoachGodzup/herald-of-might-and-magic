@@ -206,14 +206,14 @@ Statistiche base valide in ogni versione (*al naturale* o con tinta). Il costo �
 | Creatura | Postura araldica | Ruolo | Vel. | Forza | Res. | Costo | Abilità |
 |---|---|---|---|---|---|---|---|
 | **Leone** | passante | Fante d'assalto | 4 | 7 | 14 | 30 | **Assalto**: +2 Forza all'attacco se prima ha percorso almeno 2 esagoni in questo turno. |
-| **Aquila** | spiegata | Esploratrice | 8 | 5 | 8 | 26 | **Volo**: Vel. 8, sorvola esagoni occupati e ostacoli (sosta solo su esagono libero); dopo l'attacco può muoversi ancora con il movimento rimasto. **Picchiata**: quando attacca non subisce ritorsioni. |
+| **Aquila** | spiegata | Esploratrice | 6 | 5 | 8 | 26 | **Volo**: Vel. 6, sorvola esagoni occupati e ostacoli (sosta solo su esagono libero); dopo l'attacco può muoversi ancora con il movimento rimasto. **Picchiata**: quando attacca non subisce ritorsioni. |
 | **Grifone** | passante | Cavaliere volante | 6 | 6 | 11 | 30 | **Volo** (Vel. 6, muovi → colpisci → muoviti). |
 | **Cinghiale** | rampante | Guardiano | 3 | 5 | 15 | 28 | **Caparbietà**: una volta per battaglia, se il danno lo porterebbe a 0 Resistenza, resta a 1 ma resta **Bloccato** fino alla prossima attivazione. |
 | **Lupo** | passante | Predatore agile | 6 | 5 | 9 | 26 | **Branco**: +2 Forza all'attacco se un'altra creatura alleata è adiacente al bersaglio. |
 | **Viverna** | rampante | Predatore alato | 7 | 8 | 11 | 34 | **Volo** (Vel. 7, muovi → colpisci → muoviti). |
 | **Serpente** | biscione | Divoratore lento | 3 | 6 | 12 | 32 | **Ingoia**: quando il suo attacco (o la sua ritorsione) sconfigge una creatura, recupera Resistenza pari alla Resistenza massima della vittima (fino al massimo). |
 
-Le abilità si applicano all'attacco attivo; **Ingoia** vale anche sulla ritorsione. **Caparbietà** vale una sola volta per battaglia (anche contro un incantesimo) e scatta solo se il danno porterebbe la Resistenza a 0 o meno. I **volanti** (Vel. 6–8) possono muoversi, attaccare (un solo attacco per attivazione) e spendere il movimento rimasto per riposizionarsi; senza movimento residuo l'attivazione termina. L'**Aquila** in attacco non subisce la ritorsione del difensore (Picchiata).
+Le abilità si applicano all'attacco attivo; **Ingoia** vale anche sulla ritorsione. **Caparbietà** vale una sola volta per battaglia (anche contro un incantesimo) e scatta solo se il danno porterebbe la Resistenza a 0 o meno. I **volanti** (Vel. 6–7) possono muoversi, attaccare (un solo attacco per attivazione) e spendere il movimento rimasto per riposizionarsi; senza movimento residuo l'attivazione termina. L'**Aquila** in attacco non subisce la ritorsione del difensore (Picchiata).
 
 ### 4.3 Colore, al naturale, forza
 
