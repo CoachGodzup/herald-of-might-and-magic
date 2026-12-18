@@ -205,7 +205,7 @@ footer.foot a{color:var(--crimson);font-weight:600}
   <section class="board-col">
     <div class="panel board-panel">
       <div class="legend"><span><i style="background:#7dafff"></i>esagono raggiungibile</span><span><i style="background:#e85444"></i>bersaglio attaccabile</span><span><i style="background:#ffd76e"></i>creatura attiva</span><span><i style="background:#8ea082"></i>campo</span><span><i style="background:#8f8c82"></i>roccia</span></div>
-      <svg id="board" role="img" aria-label="Plancia di gioco esagonale isometrica, 11 colonne per 9 righe"></svg>
+      <svg id="board" role="img" aria-label="Plancia di gioco esagonale isometrica, 9 colonne per 9 righe"></svg>
       <div id="overlay"></div>
     </div>
     <div class="hintbar" id="hintbar" aria-live="polite"></div>
@@ -295,14 +295,14 @@ footer.foot a{color:var(--crimson);font-weight:600}
     }
   };
 
-  /* ---------- Geometria: griglia 11×9 pointy-top, coordinate odd-r ---------- */
-  const COLS = 11, ROWS = 9;
-  const R = 46, FL = 0.64, SQ3 = Math.sqrt(3);
+  /* ---------- Geometria: griglia 9×9 pointy-top, coordinate odd-r ---------- */
+  const COLS = 9, ROWS = 9;
+  const R = 56, FL = 0.64, SQ3 = Math.sqrt(3);
   const HW = R * SQ3 / 2;          // metà larghezza dell'esagono (≈39,8)
   const HH = FL * R;               // metà altezza schiacciata (≈29,4)
   const ROWP = 1.5 * FL * R;       // passo tra righe (≈44,2)
-  const PR = 11;                   // spessore del prisma (facce laterali)
-  const PADX = 26, PADT = 40, PADB = 14;
+  const PR = 13;                   // spessore del prisma (facce laterali)
+  const PADX = 24, PADT = 44, PADB = 16;
   const VBW = Math.round(PADX * 2 + SQ3 * R * (COLS + 0.5));
   const VBH = Math.round(PADT + 2 * HH + ROWP * (ROWS - 1) + PR + PADB);
 
@@ -320,13 +320,13 @@ footer.foot a{color:var(--crimson);font-weight:600}
   const hexLabel = (q, r) => String.fromCharCode(65 + q) + (r + 1);
 
   /* Mappa: Passo delle Rocche — 4 rocce simmetriche per rotazione di 180° */
-  const ROCKS = [[4,3],[6,5],[6,3],[4,5]];
+  const ROCKS = [[3,3],[5,5],[5,3],[3,5]];
   const rockSet = new Set(ROCKS.map(p => key(p[0], p[1])));
   const isRock = (q, r) => rockSet.has(key(q, r));
 
   /* Schieramento: 2 colonne posteriori per lato (A a sinistra, B a destra), righe 2-4-6-8 */
   const DEPLOY_ROWS = [1, 3, 5, 7];
-  const DEPLOY_Q = { A: [1, 0], B: [10, 9] };   // campo 0 → prima colonna, campo 1 → seconda
+  const DEPLOY_Q = { A: [1, 0], B: [8, 7] };   // campo 0 → prima colonna, campo 1 → seconda
 
   /* ---------- Stemma del giocatore (collegamento con l'editor) ---------- */
   const STEM_KEY = 'hornm.stemma.v05';
