@@ -29,6 +29,8 @@ kbd,.kbd{font:600 .68rem ui-sans-serif,system-ui,sans-serif;background:#fffdf7;b
 .house{font-family:Georgia,serif;font-weight:700;font-size:1.04rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .side.a .house{color:var(--crimson)} .side.b .house{color:var(--navy)}
 .co-sub{font-size:.72rem;color:var(--ink-soft);line-height:1.32;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.seedline{font-size:.64rem;color:var(--ink-soft);margin-top:2px;white-space:nowrap}
+.seedline code{font-weight:700;color:var(--ink);background:#f1e4c6;border-radius:4px;padding:0 4px}
 .status{text-align:center;display:flex;flex-direction:column;align-items:center;gap:1px}
 .round{font-family:Georgia,serif;font-size:1.22rem;font-weight:700;letter-spacing:.02em;line-height:1.15}
 .turn{font-size:.78rem;color:var(--ink-soft);white-space:nowrap}
@@ -115,6 +117,11 @@ svg.can-move .hex{cursor:pointer}
 /* Barra azioni */
 .actionbar{max-width:1520px;margin:10px auto 0;display:grid;grid-template-columns:minmax(300px,380px) auto minmax(0,1fr);gap:12px;align-items:stretch;padding:9px 12px}
 .unit-card{display:flex;gap:10px;align-items:center;min-width:0}
+.team-shield{display:block}
+.team-shield-wrap{flex:none;display:flex;align-items:center;margin-left:-9px;margin-right:-3px;position:relative;z-index:2;line-height:0;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+.unit-portrait-wrap{position:relative;flex:none;width:62px;height:62px}
+.unit-portrait-wrap .unit-portrait{width:100%;height:100%}
+.unit-shield-badge{position:absolute;right:-9px;bottom:-5px;line-height:0;z-index:2;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
 .unit-portrait{width:62px;height:62px;border-radius:14px;background:#e5d7b8;border:3px solid var(--sc);flex:none;display:flex;align-items:center;justify-content:center}
 .unit-portrait .sil{display:block}
 .unit-info{min-width:0}
@@ -194,8 +201,9 @@ footer.foot a{color:var(--crimson);font-weight:600}
     <div class="turn" id="turnLabel"></div>
     <div class="status-btns">
       <a class="btn small" id="btnEdit" href="creazione-scudo.html" title="Torna all'editor dello stemma con la compagnia attuale">✎ Modifica stemma</a>
-      <button class="btn small" id="btnNew" title="Ricomincia la schermaglia con la stessa compagnia">↺ Nuova battaglia</button>
+      <button class="btn small" id="btnNew" title="Ricomincia la schermaglia con la stessa compagnia e un nuovo avversario casuale">↺ Nuova battaglia</button>
     </div>
+    <div class="seedline" id="seedLine" title="Seed dell'avversario: riusa #seed=... nell'URL"></div>
   </div>
   <div class="side b">
     <svg class="mini-shield" id="shieldB" viewBox="0 0 300 360" role="img" aria-label="Stemma della Casa del Cinghiale"></svg>
@@ -208,7 +216,7 @@ footer.foot a{color:var(--crimson);font-weight:600}
 
   <section class="board-col">
     <div class="panel board-panel">
-      <div class="legend"><span><i style="background:#7dafff"></i>movimento (bordo tratteggiato)</span><span><i style="background:#e85444"></i>bersaglio attaccabile</span><span><i style="background:#ffd76e"></i>creatura attiva</span><span><i style="background:#C62828"></i>casella smalto: bonus</span><span><i style="background:#8f8c82"></i>roccia</span></div>
+      <div class="legend"><span><i style="background:#7dafff"></i>movimento (bordo tratteggiato)</span><span><i style="background:#e85444"></i>bersaglio attaccabile</span><span><i style="background:#ffd76e"></i>creatura attiva</span><span><i style="background:#B4706A"></i>casella smalto: bonus</span><span><i style="background:#8f8c82"></i>roccia</span></div>
       <svg id="board" role="img" aria-label="Plancia di gioco esagonale isometrica, 9 colonne per 9 righe"></svg>
       <div id="overlay"></div>
     </div>
@@ -323,42 +331,65 @@ footer.foot a{color:var(--crimson);font-weight:600}
     }
   };
 
-  /* ---------- Avversario casuale ---------- */
+  /* ---------- Avversario con seed (riproducibile via #seed=...) ---------- */
   const RIVAL_NAMES = ['Casa del Lupo','Casa dell\'Aquila','Casa del Serpente','Casa della Viverna','Casa del Cinghiale','Casa del Leone','Casa del Drago','Casa del Falco','Casa del Cervo','Casa del Corvo','Casa dell\'Orso','Casa del Cigno'];
   const RIVAL_CRE = ['leone','aquila','grifone','cinghiale','lupo','viverna','serpente'];
-  function randomOpponent() {
+  const RIVAL_CLASSIC = {
+    name: 'Casa del Cinghiale',
+    fields: [
+      { bg:'azzurro', animal:'argento', cre:'grifone',   count:4 },
+      { bg:'oro',     animal:'nero',    cre:'cinghiale', count:4 }
+    ],
+    magic: [ { tid:'azzurro', level:2 }, { tid:'oro', level:2 } ]
+  };
+  function hashSeed(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function randomSeed() {
+    const abc = 'abcdefghjkmnpqrstuvwxyz23456789';
+    let s = '';
+    for (let i = 0; i < 6; i++) s += abc[Math.floor(Math.random() * abc.length)];
+    return s;
+  }
+  function seedFromHash() {
+    const m = (location.hash || '').match(/[#&]seed=([A-Za-z0-9_-]+)/);
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+  function opponentFromSeed(seed) {
+    const key = String(seed || '').trim().toLowerCase();
+    if (key === 'classico' || key === 'classic') return JSON.parse(JSON.stringify(RIVAL_CLASSIC));
+    const rnd = mulberry32(hashSeed(key || 'classico'));
     const forms = [{ fields:1, per:8, base:3 }, { fields:2, per:4, base:2 }, { fields:4, per:2, base:1 }];
-    const fm = forms[Math.floor(Math.random() * forms.length)];
+    const fm = forms[Math.floor(rnd() * forms.length)];
     const tids = ORDER.slice();
-    // fisher-yates
-    for (let i = tids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [tids[i], tids[j]] = [tids[j], tids[i]]; }
+    for (let i = tids.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [tids[i], tids[j]] = [tids[j], tids[i]]; }
     const bgs = tids.slice(0, fm.fields);
     const pool = RIVAL_NAMES.filter(n => n !== COMP.A.name);
-    const name = pool[Math.floor(Math.random() * pool.length)];
+    const name = pool[Math.floor(rnd() * pool.length)];
     const fields = [], magic = [];
     let budget = 240;
     for (let i = 0; i < fm.fields; i++) {
       const bg = bgs[i];
-      // animale di tipo opposto allo sfondo (smalto vs metallo)
       const animals = ORDER.filter(t => t !== bg && T[t].tipo !== T[bg].tipo);
-      const animal = animals[Math.floor(Math.random() * animals.length)];
-      let cre = null, count = 0;
-      if (budget >= 26) {
-        // lascia almeno 26 PA per ogni campo rimanente, se possibile
-        const reserve = Math.max(0, fm.fields - i - 1) * 26;
-        const avail = budget - (budget - reserve >= 26 ? reserve : 0);
-        const cands = RIVAL_CRE.filter(c => CREATURES[c].costo <= avail);
-        if (cands.length) {
-          cre = cands[Math.floor(Math.random() * cands.length)];
-          const maxByBudget = Math.floor(avail / CREATURES[cre].costo);
-          const maxCount = Math.min(fm.per, maxByBudget);
-          const minCount = Math.max(1, Math.min(maxCount, i === fm.fields - 1 ? maxCount : 1));
-          // varia il numero di pedine tra il minimo e il massimo
-          count = minCount + Math.floor(Math.random() * (maxCount - minCount + 1));
-          if (Math.random() < 0.35 && fm.per > 1) count = Math.max(1, count - 1);
-          budget -= count * CREATURES[cre].costo;
-        }
-      }
+      const animal = animals[Math.floor(rnd() * animals.length)];
+      const reserve = (fm.fields - i - 1) * 26;           // garantisce almeno 1 pedina a ogni campo restante
+      const avail = budget - reserve;
+      const cands = RIVAL_CRE.filter(c => CREATURES[c].costo <= avail);
+      const cre = cands[Math.floor(rnd() * cands.length)];
+      const maxCount = Math.max(1, Math.min(fm.per, Math.floor(avail / CREATURES[cre].costo)));
+      let count = 1 + Math.floor(rnd() * maxCount);
+      if (fm.per > 1 && rnd() < 0.35) count = Math.max(1, count - 1);
+      budget -= count * CREATURES[cre].costo;
       fields.push({ bg, animal, cre, count });
       magic.push({ tid: bg, level: Math.min(5, fm.base + (fm.per - count)) });
     }
@@ -534,11 +565,8 @@ footer.foot a{color:var(--crimson);font-weight:600}
   /* Esagoni di schieramento delle pedine (colonne posteriori del proprio lato). */
   function deployCells(side) {
     const fields = COMP[side].fields, n = fields.length, cells = [];
-    if (side === 'B') {                      // avversario: campo 0 in q=10 (retro), campo 1 in q=9 (fronte)
-      fields.forEach((f, fi) => { for (let k = 0; k < f.count && k < DEPLOY_ROWS.length; k++) cells.push({ fi, q: DEPLOY_Q.B[fi], r: DEPLOY_ROWS[k] }); });
-      return cells;
-    }
-    const FRONT = 1, BACK = 0, R4 = DEPLOY_ROWS;
+    // A schiera a sinistra (fronte verso destra q=1), B a destra (fronte verso sinistra q=7)
+    const FRONT = side === 'A' ? 1 : 7, BACK = side === 'A' ? 0 : 8, R4 = DEPLOY_ROWS;
     if (n === 1) {                           // semplice: 8 pedine → 4 in prima colonna, 4 in seconda
       const order = [...R4.map(r => ({ q: FRONT, r })), ...R4.map(r => ({ q: BACK, r }))];
       for (let k = 0; k < fields[0].count && k < order.length; k++) cells.push({ fi: 0, q: order[k].q, r: order[k].r });
@@ -591,6 +619,7 @@ footer.foot a{color:var(--crimson);font-weight:600}
   /* ---------- Stato della partita ---------- */
   let S = null;
   let aiTimer = null;
+  let currentSeed = 'classico';
   const ui = { mode: 'idle', spell: null, hover: null };
   const now = () => performance.now();
 
@@ -603,10 +632,11 @@ footer.foot a{color:var(--crimson);font-weight:600}
   const adjacentFoes = u => alive(sideOf(u.side)).filter(e => hexDist(u.q, u.r, e.q, e.r) === 1);
   const spellVal = m => T[m.tid].vals[m.level - 1];
 
-  function newGame() {
+  function newGame(seed) {
     clearTimeout(aiTimer);
     ui.mode = 'idle'; ui.spell = null; ui.hover = null;
-    COMP.B = randomOpponent();                 // avversario sempre diverso a ogni battaglia
+    currentSeed = seed ? (String(seed).trim().toLowerCase().slice(0, 32) || randomSeed()) : randomSeed();
+    COMP.B = opponentFromSeed(currentSeed);    // avversario riproducibile dal seed (o nuovo casuale)
     S = { round: 0, ptr: 0, order: [], active: null, units: [], magic: { A: [], B: [] }, floats: [], fx: [], log: [], over: null };
     let id = 1;
     ['A', 'B'].forEach(side => {
@@ -624,6 +654,7 @@ footer.foot a{color:var(--crimson);font-weight:600}
     addLog('sys', `Schermaglia sul <b>Passo delle Rocche</b>: <b>${esc(COMP.A.name)}</b> contro <b>${esc(COMP.B.name)}</b>. Obiettivo: sconfiggere tutte le creature nemiche. Le caselle colorate degli smalti danno +1 danno (rosso, nero) o +1 Resistenza (verde, azzurro) a chi vi termina con lo stesso sfondo del proprio campo.`);
     startRound(1);
     renderAll();
+    try { history.replaceState(null, '', location.pathname + location.search + '#seed=' + encodeURIComponent(currentSeed)); } catch (e) {}
     nextTurn();
   }
 
@@ -958,17 +989,17 @@ footer.foot a{color:var(--crimson);font-weight:600}
     </defs></svg>`;
   }
 
-  function miniShieldHtml(side) {
+  function miniShieldHtml(side, uid) {
     const comp = COMP[side], fs = comp.fields, n = fs.length;
     const areas = FIELD_AREAS[n], boxes = ANIMAL_BOX[n];
-    const mp = 'ms-' + side + '-';
+    const mp = uid || ('ms-' + side);
     let body = '', animals = '', clips = '';
     fs.forEach((f, i) => {
       const a = areas[i], bg = T[f.bg];
       body += `<rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" fill="${tinctureFill(f.bg)}"/>`
         + (bg.pat ? `<rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" fill="url(#pat-${bg.pat})"/>` : '');
       if (!f.cre) return;
-      clips += `<clipPath id="fc-${side}-${i}"><rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}"/></clipPath>`;
+      clips += `<clipPath id="fc-${mp}-${i}"><rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}"/></clipPath>`;
       const g = boxes[i], sc = g.size / 128;
       const tok = tokenFor(f.cre, f.nat ? null : f.animal);
       let inner = '';
@@ -979,7 +1010,7 @@ footer.foot a{color:var(--crimson);font-weight:600}
           `<rect x="0" y="0" width="128" height="128" fill="${col}"${op ? ` opacity="${op}"` : ''} transform="translate(${g.x} ${g.y}) scale(${(sc * k).toFixed(4)}) translate(-64 -64)" mask="url(#${mp}${f.cre})"/>`;
         inner = `${layer(1.06, '#1c140c', .5)}${layer(1, f.nat ? NAT.fill : tinctureFill(f.animal))}`;
       }
-      animals += `<g clip-path="url(#fc-${side}-${i})">${inner}</g>`;
+      animals += `<g clip-path="url(#fc-${mp}-${i})">${inner}</g>`;
     });
     const divide = n === 1 ? '' : `<path d="${n === 2 ? 'M150 0 V360' : 'M150 0 V360 M0 180 H300'}" stroke="#20160c" stroke-opacity=".55" stroke-width="3"/>`;
     const desc = fs.map(f => {
@@ -993,6 +1024,36 @@ footer.foot a{color:var(--crimson);font-weight:600}
       <path d="${SHIELD_PATH}" fill="none" stroke="url(#rim)" stroke-width="12" stroke-linejoin="round"/>
       <path d="${SHIELD_PATH}" fill="none" stroke="#3a2a12" stroke-width="2.5" stroke-linejoin="round"/>`
       ;
+  }
+
+  /* ---------- Scudo della compagnia come badge (al posto del simbolo dello smalto) ---------- */
+  let badgeUid = 0;
+  function companyShieldContent(side, uid) {
+    const comp = COMP[side], fs = comp.fields, n = fs.length;
+    const areas = FIELD_AREAS[n], boxes = ANIMAL_BOX[n];
+    let body = '';
+    fs.forEach((f, i) => {
+      const a = areas[i];
+      body += `<rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" fill="${T[f.bg].hex}"/>`;
+      if (!f.cre) return;
+      const tok = tokenFor(f.cre, f.nat ? null : f.animal), b = boxes[i];
+      if (tok) body += `<image href="${tok}" x="${(b.x - b.size * 0.5).toFixed(1)}" y="${(b.y - b.size * 0.5).toFixed(1)}" width="${b.size}" height="${b.size}" preserveAspectRatio="xMidYMid meet"/>`;
+    });
+    if (n === 2) body += `<path d="M150 0 V360" stroke="#20160c" stroke-opacity=".65" stroke-width="10"/>`;
+    if (n === 4) body += `<path d="M150 0 V360 M0 180 H300" stroke="#20160c" stroke-opacity=".65" stroke-width="10"/>`;
+    return `<defs><clipPath id="${uid}"><path d="${SHIELD_PATH}"/></clipPath></defs>
+      <g clip-path="url(#${uid})"><rect width="300" height="360" fill="#2a2118"/>${body}</g>
+      <path d="${SHIELD_PATH}" fill="none" stroke="#8a6a2a" stroke-width="20" stroke-linejoin="round"/>
+      <path d="${SHIELD_PATH}" fill="none" stroke="#3a2a12" stroke-width="5" stroke-linejoin="round"/>`;
+  }
+  /* A (a sinistra) con la punta verso destra, B (a destra) verso sinistra: girati verso il nemico. */
+  function companyShieldBadgeHtml(side, size) {
+    const uid = 'tb' + (++badgeUid), rot = side === 'A' ? -90 : 90;
+    return `<svg class="team-shield" viewBox="-185 -185 370 370" width="${size}" height="${size}" aria-hidden="true"><g transform="rotate(${rot}) translate(-150 -180)">${companyShieldContent(side, uid)}</g></svg>`;
+  }
+  function companyShieldBadgeSvg(side, cx, cy, size) {
+    const uid = 'tb' + (++badgeUid), rot = side === 'A' ? -90 : 90, sc = size / 370;
+    return `<g class="team-badge" transform="translate(${cx} ${cy}) rotate(${rot}) scale(${sc.toFixed(4)}) translate(-150 -180)">${companyShieldContent(side, uid)}</g>`;
   }
 
   function compLine(side) {
@@ -1009,8 +1070,8 @@ footer.foot a{color:var(--crimson);font-weight:600}
   }
 
   function renderAll() {
-    $('shieldA').innerHTML = miniShieldHtml('A');
-    $('shieldB').innerHTML = miniShieldHtml('B');
+    $('shieldA').innerHTML = miniShieldHtml('A', 'hdrA');
+    $('shieldB').innerHTML = miniShieldHtml('B', 'hdrB');
     $('shieldA').setAttribute('aria-label', shieldLabel('A'));
     $('shieldB').setAttribute('aria-label', shieldLabel('B'));
     $('houseA').textContent = COMP.A.name;
@@ -1020,8 +1081,8 @@ footer.foot a{color:var(--crimson);font-weight:600}
     const btnEdit = $('btnEdit');
     if (btnEdit) { btnEdit.setAttribute('href', editHref); btnEdit.title = "Torna all'editor dello stemma con la compagnia attuale"; }
     const foot = $('foot');
-    if (foot) foot.innerHTML = `Plancia di gioco — mock v0.5 · <strong>${esc(COMP.A.name)}</strong>: ${esc(compLine('A'))} · contro <strong>${esc(COMP.B.name)}</strong>: ${esc(compLine('B'))}. <a href="${editHref}">✎ Modifica lo stemma nell'editor</a>. Bestiario in stile Sodacan da Wikimedia Commons (Ashoppio, Sodacan, LuminousityLotusWiki, Eugenio Hansen OFS, CoachGodzup; CC BY-SA / CC0 / CC BY — ricolorato con la palette Sodacan; vedi <a href="../CREDITS.md">CREDITS.md</a>).`;
-    document.title = `Herald of Might and Magic · Plancia di gioco — ${COMP.A.name} vs ${COMP.B.name}`;
+    if (foot) foot.innerHTML = `Plancia di gioco — mock v0.5 · <strong>${esc(COMP.A.name)}</strong>: ${esc(compLine('A'))} · contro <strong>${esc(COMP.B.name)}</strong>: ${esc(compLine('B'))}. Avversario seed <code>${esc(currentSeed)}</code> (<a href="#seed=${encodeURIComponent(currentSeed)}" id="sameSeedLink">↻ stesso avversario</a>; riusa <code>#seed=${esc(currentSeed)}</code> nell'URL oppure <code>#seed=classico</code> per Cinghiali neri + Grifoni argenti). <a href="${editHref}">✎ Modifica lo stemma nell'editor</a>. Bestiario in stile Sodacan da Wikimedia Commons (Ashoppio, Sodacan, LuminousityLotusWiki, Eugenio Hansen OFS, CoachGodzup; CC BY-SA / CC0 / CC BY — ricolorato con la palette Sodacan; vedi <a href="../CREDITS.md">CREDITS.md</a>).`;
+    document.title = `Herald of Might and Magic · Plancia di gioco — ${COMP.A.name} vs ${COMP.B.name} (seed ${currentSeed})`;
     render();
   }
 
@@ -1054,6 +1115,7 @@ footer.foot a{color:var(--crimson);font-weight:600}
   /* ---------- Barra superiore e iniziativa ---------- */
   function renderStatus() {
     $('roundLabel').textContent = `Round ${S.round}`;
+    const sl = $('seedLine'); if (sl) sl.innerHTML = `avversario seed <code>${esc(currentSeed)}</code> · riusa <code>#seed=${esc(currentSeed)}</code>`;
     const u = activeUnit();
     const tl = $('turnLabel');
     if (S.over) { tl.innerHTML = 'Partita conclusa'; tl.className = 'turn over'; }
@@ -1080,6 +1142,7 @@ footer.foot a{color:var(--crimson);font-weight:600}
     return `<div class="init-row${isActive ? ' active' : ''}${u.done ? ' done' : ''}" style="--sc:${SIDE_COL[u.side]}">
       <span class="arrow">${isActive ? '▶' : ''}</span>
       <span class="portrait" title="${typeLine(u)}">${portraitSvg(u, 21)}</span>
+      <span class="team-shield-wrap" title="Scudo di ${esc(COMP[u.side].name)}">${companyShieldBadgeHtml(u.side, 16)}</span>
       <div class="init-main">
         <div class="init-name"><span class="nm">${unitName(u)}${u.done ? ' <span class="tick">✓</span>' : ''}</span><span class="init-hp">${u.hp}/${effMax(u)}${marks}</span></div>
         <div class="hpbar${hpCls}"><i style="width:${(pct * 100).toFixed(0)}%"></i></div>
@@ -1096,6 +1159,8 @@ footer.foot a{color:var(--crimson);font-weight:600}
   }
 
   /* ---------- Plancia ---------- */
+  /* Tinte smalto desaturate per il pavimento (una sola sfumatura piena, meno fastidiose) */
+  const TILE_TINT = { rosso: '#B4706A', verde: '#72957A', azzurro: '#6A88A6', nero: '#4E5055' };
   function hexPts(cx, cy, dy) {
     const o = dy || 0;
     return `${cx.toFixed(1)},${(cy - HH + o).toFixed(1)} ${(cx + HW).toFixed(1)},${(cy - HH / 2 + o).toFixed(1)} ${(cx + HW).toFixed(1)},${(cy + HH / 2 + o).toFixed(1)} ${cx.toFixed(1)},${(cy + HH + o).toFixed(1)} ${(cx - HW).toFixed(1)},${(cy + HH / 2 + o).toFixed(1)} ${(cx - HW).toFixed(1)},${(cy - HH / 2 + o).toFixed(1)}`;
@@ -1154,7 +1219,7 @@ footer.foot a{color:var(--crimson);font-weight:600}
     const top = hexPts(c.x, c.y, 0);
     const right = `${(c.x + HW).toFixed(1)},${(c.y + HH / 2).toFixed(1)} ${c.x.toFixed(1)},${(c.y + HH).toFixed(1)} ${c.x.toFixed(1)},${(c.y + HH + PR).toFixed(1)} ${(c.x + HW).toFixed(1)},${(c.y + HH / 2 + PR).toFixed(1)}`;
     const left = `${c.x.toFixed(1)},${(c.y + HH).toFixed(1)} ${(c.x - HW).toFixed(1)},${(c.y + HH / 2).toFixed(1)} ${(c.x - HW).toFixed(1)},${(c.y + HH / 2 + PR).toFixed(1)} ${c.x.toFixed(1)},${(c.y + HH + PR).toFixed(1)}`;
-    const topCol = T[tileEnamel(q, r)].hex;                 // smalto pieno, una sola sfumatura
+    const topCol = TILE_TINT[tileEnamel(q, r)];              // smalto desaturato, una sola sfumatura
     const shadeHex = (hex, f) => '#' + hex.slice(1).match(/../g).map(x => Math.max(0, Math.round(parseInt(x, 16) * f)).toString(16).padStart(2, '0')).join('');
     const sideR = shadeHex(topCol, 0.60), sideL = shadeHex(topCol, 0.72);
     let ov = '';
@@ -1218,11 +1283,7 @@ footer.foot a{color:var(--crimson);font-weight:600}
     const pct = Math.min(1, Math.max(0, u.hp / effMax(u)));
     const col = pct > 0.5 ? '#5cb85c' : pct > 0.25 ? '#e0a02a' : '#d64535';
     let s = `<g data-hex data-q="${u.q}" data-r="${u.r}" transform="translate(${c.x.toFixed(1)} ${c.y.toFixed(1)})">`;
-    if (u.tid) {
-      s += `<g transform="translate(21,-21)"><circle r="8.8" fill="${tinctureFill(u.tid)}" stroke="${SIDE_COL[u.side]}" stroke-width="2.6"/><text x="0" y="2.4" text-anchor="middle" font-size="6.6" font-weight="800" fill="${T[u.tid].ink}" font-family="ui-sans-serif,system-ui,sans-serif">${T[u.tid].sigla}</text></g>`;
-    } else {
-      s += `<g transform="translate(21,-21)"><circle r="8.8" fill="${NAT.fill}" stroke="${SIDE_COL[u.side]}" stroke-width="2.6"/><text x="0" y="2.2" text-anchor="middle" font-size="5.6" font-weight="800" fill="#33210f" font-family="ui-sans-serif,system-ui,sans-serif">NAT</text></g>`;
-    }
+    s += companyShieldBadgeSvg(u.side, 21, -22, 23);
     if (u.barrier > 0) {
       s += `<g transform="translate(-22,-21)"><circle r="8.4" fill="#dde7f3" stroke="#1e5aa8" stroke-width="1.6"/><text x="0" y="2.6" text-anchor="middle" font-size="8" font-weight="800" fill="#1e3f66" font-family="ui-sans-serif,system-ui,sans-serif">${u.barrier}</text></g>`;
     }
@@ -1329,7 +1390,7 @@ footer.foot a{color:var(--crimson);font-weight:600}
     if (tileMatches(u)) chips.push(`<span class="chip good">Casella ${T[u.bg].it}:${tileBonusNote(u)}</span>`);
     const typeExtra = u.tid ? `<div class="unit-wheel">${wheelNote(u.tid)}</div>` : '';
     return `<div class="unit-card">
-      <span class="unit-portrait" style="border-color:${SIDE_COL[u.side]}">${portraitSvg(u, 44)}</span>
+      <span class="unit-portrait-wrap"><span class="unit-portrait" style="border-color:${SIDE_COL[u.side]}">${portraitSvg(u, 44)}</span><span class="unit-shield-badge" title="Scudo di ${esc(COMP[u.side].name)}">${companyShieldBadgeHtml(u.side, 25)}</span></span>
       <div class="unit-info">
         <div class="unit-name">${unitName(u)} <span class="side-tag" style="background:${SIDE_COL[u.side]}">${u.side === 'A' ? 'tua' : 'nemica'}</span></div>
         <div class="unit-type">${typeLine(u)}</div>
@@ -1633,17 +1694,21 @@ footer.foot a{color:var(--crimson);font-weight:600}
     });
     $('overlay').addEventListener('click', e => { if (e.target.closest && e.target.closest('#btnAgain')) newGame(); });
     $('btnNew').addEventListener('click', () => newGame());
+    $('foot').addEventListener('click', e => {
+      const a = e.target.closest && e.target.closest('#sameSeedLink');
+      if (a) { e.preventDefault(); newGame(currentSeed); }
+    });
     document.addEventListener('keydown', onKey);
 
     /* Stemma del giocatore: hash (dall'editor) → localStorage → compagnia dimostrativa Casa del Grifone */
     let custom = false;
     const fromHash = stemmaFromHash();
+    const fromSeed = seedFromHash();
     if (fromHash && applyStemma(fromHash.o)) custom = true;
     else { const saved = stemmaFromStore(); if (saved && applyStemma(saved)) custom = true; }
     if (custom) { try { localStorage.setItem(STEM_KEY, JSON.stringify(stemmaCompact())); } catch (e) {} }
     editHref = 'creazione-scudo.html#stemma=' + b64urlEncode(JSON.stringify(stemmaCompact()));
-    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
-    newGame();
+    newGame(fromSeed || 'classico');
   }
 
   init();
