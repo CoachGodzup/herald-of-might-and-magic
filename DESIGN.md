@@ -114,6 +114,7 @@ Una riserva di mana per casata: +1 a round, massimo 4. Ogni magia costa 2 e se n
 
 ## 6. Interfaccia
 
+- **Aspetto**: tutto è un oggetto sul tavolo. Finestre in cornice di legno con angoli dorati, pulsanti intagliati (dorato solo quello principale), schede di pergamena, sigillo di ceralacca per chiudere, icone piene da gioco da tavolo. Niente angoli tondi, ombre da sito o interruttori barrati. Lo stile sta in `mock/ui.css`.
 - **Editor**: uno scudo gigante da cliccare. Ogni campo apre un popup con figure divise per ruolo, scheda, colore, sfondo. Tutorial in 4 schede, riaperto dal pulsante *?*.
 - **Battaglia**: la plancia è la scena e riempie lo spazio, senza cornice attorno. In alto squadre, ordine dei turni e salute delle due torri; in basso la truppa puntata, le magie e *Attendi*. Su ogni truppa il numero di creature. Una sola frase di suggerimento, con danni e caduti previsti.
 - **Avversario**: generato da un seed (`#seed=...`); `classico` è sempre Casa del Cinghiale.

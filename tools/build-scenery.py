@@ -65,7 +65,7 @@ class Sheet:
     """Foglio vettoriale: tracciati con il loro riquadro."""
 
     def __init__(self, path):
-        head, body = open(path, encoding='utf-8').read().split('</defs>', 1)
+        head, _, body = open(path, encoding='utf-8').read().rpartition('</defs>')
         self.paths = re.findall(r'<path\b[^>]*/>', body)
         self.gradients = {re.search(r'id="([^"]+)"', g).group(1): g
                           for g in re.findall(r'<(?:linear|radial)Gradient.*?</(?:linear|radial)Gradient>', head, re.S)}

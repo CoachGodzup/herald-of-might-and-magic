@@ -29,13 +29,15 @@ DESIGN.md                        # documento di design (bozza 0.6)
 CREDITS.md                       # crediti e licenze degli asset
 mock/creazione-scudo.html        # mock standalone dell'editor dello stemma
 mock/plancia.html                # mock standalone della plancia di gioco
+mock/ui.css, mock/icone.js       # aspetto condiviso dalle due pagine: finestre, pulsanti, icone
 assets/sodacan/                  # SVG sorgente Sodacan + manifest (autori, licenze)
 assets/tokens/                   # 119 token PNG (17 creature × 6 tinte + al naturale)
 assets/tokens-hd/                # gli stessi token a 512px, per lo scudo gigante dell'editor
-assets/kenney/                   # effetti delle magie, rocce e terreno della plancia (Kenney, CC0)
+assets/kenney/                   # effetti delle magie, rocce, terreno, cornici e pulsanti (Kenney, CC0)
 tools/sodacan.py                 # ricoloro SVG con le palette Sodacan
 tools/build-bestiary-tokens.py   # genera i token del bestiario
 tools/build-scenery.py           # estrae rocce e terreno della plancia dall'Hexagon Pack
+tools/build-ui.py                # prepara cornici, pulsanti e icone dai pacchetti Kenney
 tools/build-fx.py                # prepara animazioni delle magie e suoni dai pacchetti originali
 tools/balance.mjs                # misura l'equilibrio di creature, magie, forme e stili simulando partite
 assets/audio/                    # musica (Frank Schröter, CC BY 4.0) e suoni (CC0)

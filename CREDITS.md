@@ -86,6 +86,17 @@ Tutti **CC0 1.0**, scaricati da OpenGameArt: **Kenney** [RPG Sounds](https://ope
 | `cura.mp3` | Rugiada Lunare | `glass_002.ogg`, `glass_005.ogg`, `bell_03.ogg` |
 | `scudo.mp3` | Egida dell'Aurora | `forceField_003.ogg`, `metal_05.ogg` |
 
+## Cornici, pulsanti e icone — Kenney
+
+Da quattro pacchetti di **Kenney** ([kenney.nl](https://kenney.nl)), tutti **CC0 1.0**, scaricati da OpenGameArt. I file sono in `assets/kenney/ui/` con le licenze originali; `tools/build-ui.py` li rifà.
+
+| File | Pacchetto | Modifiche |
+|---|---|---|
+| `legno*.svg`, `oro*.svg`, `pergamena.svg` | [UI Pack: RPG Extension](https://opengameart.org/content/ui-pack-rpg-extension) | Estratti dal foglio vettoriale; quelli dorati ricolorati |
+| `cornice.svg`, `fregio.svg` | [Fantasy UI Borders](https://opengameart.org/content/fantasy-ui-borders) | Angoli e fregio convertiti in SVG e dorati; assi di legno disegnate attorno |
+| `mock/icone.js` | [Board Game Icons](https://opengameart.org/content/board-game-icons) | 15 icone, colorate dalla pagina |
+| `music*.png`, `audio*.png` | [Game Icons](https://opengameart.org/content/game-icons) | Nessuna |
+
 ## Rocce e terreno della plancia — Kenney Hexagon Pack
 
 Rocce, sassi e le trame del terreno vengono dall'**Hexagon Pack** di **Kenney** (Kenney Vleugels, [kenney.nl](https://kenney.nl/assets/hexagon-pack)), licenza **CC0 1.0**, scaricato da [OpenGameArt](https://opengameart.org/content/hexagon-pack-310x).
