@@ -152,6 +152,7 @@ svg.can-move .hex{cursor:pointer}
 .cpip.need{box-shadow:0 0 0 1.5px rgba(184,138,42,.75)}
 .spell-eff{font-size:.75rem;line-height:1.32}
 .spell-ctr{font-size:.67rem;color:var(--ink-soft);line-height:1.3}
+.spell-trait{font-size:.69rem;font-weight:600;color:var(--ink);line-height:1.3;margin-bottom:1px}
 .spell-foot{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:3px}
 .cast{border:1px solid var(--line);background:#fffdf7;border-radius:8px;padding:3px 12px;font-size:.76rem;font-weight:700;color:var(--ink);white-space:nowrap}
 .cast:not(:disabled):hover{border-color:var(--brass);background:#fff3cf}
@@ -253,13 +254,17 @@ footer.foot a{color:var(--crimson);font-weight:600}
     argento: { fr:'Argent',  it:'argento', tipo:'Metallo', kind:'difensiva', sigla:'AR', hex:'#C9D0D8', grad:'g-argento', ink:'#1c2430', pat:null,
                magic:'Luna', spell:'Rugiada Lunare', effect:'cura', vals:[4,7,10,14,18], target:'1 alleato', range:5, beats:'oro', weak:'rosso', adjM:"d'argento", adjF:"d'argento" },
     rosso:   { fr:'Gueules', it:'rosso',   tipo:'Smalto',  kind:'offensiva', sigla:'GU', hex:'#C62828', grad:null,       ink:'#ffffff', pat:'rosso',
-               magic:'Fiamma', spell:'Vampa', effect:'danno', vals:[4,7,11,15,20], target:'1 nemico', range:3, beats:'argento', weak:'azzurro', adjM:'rosso', adjF:'rossa' },
+               magic:'Fiamma', spell:'Vampa', effect:'danno', vals:[3,6,9,13,17], target:'tutti i nemici entro 1 esagono dal bersaglio', range:4, beats:'argento', weak:'azzurro', adjM:'rosso', adjF:'rossa', area:1,
+               trait:'Fuoco · area circolare: colpisce il bersaglio e tutti i nemici entro 1 esagono.' },
     azzurro: { fr:'Azur',    it:'azzurro', tipo:'Smalto',  kind:'offensiva', sigla:'AZ', hex:'#1E5AA8', grad:null,       ink:'#ffffff', pat:'azzurro',
-               magic:'Marea', spell:"Onda d'Urto", effect:'danno', vals:[2,4,6,9,12], target:'1 nemico + adiacenti', range:5, beats:'rosso', weak:'nero', adjM:'azzurro', adjF:'azzurra', splash:true },
+               magic:'Marea', spell:"Onda d'Urto", effect:'danno', vals:[2,4,6,9,12], target:'tutti i nemici sulla linea', range:5, beats:'rosso', weak:'nero', adjM:'azzurro', adjF:'azzurra', line:true,
+               trait:'Marea · in linea: colpisce tutti i nemici sulla linea, dal primo oltre il bersaglio fino al bordo.' },
     nero:    { fr:'Sable',   it:'nero',    tipo:'Smalto',  kind:'offensiva', sigla:'SA', hex:'#1B1B1F', grad:null,       ink:'#ffffff', pat:'nero',
-               magic:'Ombra', spell:"Mano dell'Abisso", effect:'danno', vals:[2,3,5,7,10], target:'1 nemico', range:4, beats:'azzurro', weak:'verde', adjM:'nero', adjF:'nera', slow:true },
+               magic:'Ombra', spell:"Mano dell'Abisso", effect:'danno', vals:[1,2,4,6,8], target:'1 nemico (perde il prossimo turno)', range:4, beats:'azzurro', weak:'verde', adjM:'nero', adjF:'nera', skip:true,
+               trait:'Ombra · fa meno danni, ma il bersaglio salta la prossima attivazione.' },
     verde:   { fr:'Sinople', it:'verde',   tipo:'Smalto',  kind:'offensiva', sigla:'SI', hex:'#1B7F4B', grad:null,       ink:'#ffffff', pat:'verde',
-               magic:'Radice', spell:'Groviglio', effect:'danno', vals:[1,2,4,6,8], target:'1 nemico', range:4, beats:'nero', weak:'oro', adjM:'verde', adjF:'verde', block:true }
+               magic:'Radice', spell:'Groviglio', effect:'danno', vals:[1,2,4,6,8], target:'1 nemico (intrappolato)', range:4, beats:'nero', weak:'oro', adjM:'verde', adjF:'verde', block:true,
+               trait:'Verde · intrappola: il bersaglio non può muoversi alla prossima attivazione.' }
   };
   const ORDER = ['oro','argento','rosso','azzurro','nero','verde'];
   const NAT = { fill:'#D9B27A', rim:'#33210f' };
@@ -267,11 +272,11 @@ footer.foot a{color:var(--crimson);font-weight:600}
 
   const CREATURES = {
     leone:     { name:'Leone',     fem:false, vel:4, forza:7, res:14, costo:30, fly:false, abil:"Assalto: +2 Forza all'attacco se prima ha percorso almeno 2 esagoni in questo turno." },
-    aquila:    { name:'Aquila',    fem:true,  vel:8, forza:4, res:8,  costo:26, fly:true,  abil:'Volo: sorvola esagoni occupati e ostacoli.' },
-    grifone:   { name:'Grifone',   fem:false, vel:6, forza:6, res:11, costo:30, fly:true,  abil:'Volo: sorvola esagoni occupati e ostacoli.' },
-    cinghiale: { name:'Cinghiale', fem:false, vel:3, forza:5, res:18, costo:28, fly:false, abil:'Caparbietà: una volta per battaglia resiste a un colpo letale con 1 Resistenza.' },
+    aquila:    { name:'Aquila',    fem:true,  vel:10, forza:4, res:8, costo:26, fly:true,  abil:'Volo: Vel. 10, sorvola esagoni occupati e ostacoli; dopo l\'attacco può muoversi ancora con il movimento rimasto.' },
+    grifone:   { name:'Grifone',   fem:false, vel:10, forza:6, res:11, costo:30, fly:true, abil:'Volo: Vel. 10, sorvola esagoni occupati e ostacoli; dopo l\'attacco può muoversi ancora con il movimento rimasto.' },
+    cinghiale: { name:'Cinghiale', fem:false, vel:3, forza:5, res:15, costo:28, fly:false, abil:'Caparbietà: una volta per battaglia resiste a un colpo letale con 1 Resistenza, ma resta Bloccato fino alla prossima attivazione.' },
     lupo:      { name:'Lupo',      fem:false, vel:6, forza:5, res:9,  costo:26, fly:false, abil:'Branco: +2 Forza se un altro alleato è adiacente al bersaglio.' },
-    viverna:   { name:'Viverna',   fem:true,  vel:5, forza:8, res:11, costo:34, fly:true,  abil:'Volo: sorvola esagoni occupati e ostacoli.' }
+    viverna:   { name:'Viverna',   fem:true,  vel:10, forza:8, res:11, costo:34, fly:true, abil:'Volo: Vel. 10, sorvola esagoni occupati e ostacoli; dopo l\'attacco può muoversi ancora con il movimento rimasto.' }
   };
 
   /* Le due compagnie della schermaglia: lo SFONDO di ogni campo dà la magia,
@@ -316,6 +321,36 @@ footer.foot a{color:var(--crimson);font-weight:600}
     const x1 = q1 - ((r1 - (r1 & 1)) >> 1), z1 = r1, y1 = -x1 - z1;
     const x2 = q2 - ((r2 - (r2 & 1)) >> 1), z2 = r2, y2 = -x2 - z2;
     return Math.max(Math.abs(x1 - x2), Math.abs(y1 - y2), Math.abs(z1 - z2));
+  }
+  const toCube = (q, r) => { const x = q - ((r - (r & 1)) >> 1), z = r; return { x, y: -x - z, z }; };
+  const fromCube = (x, y, z) => [x + ((z - (z & 1)) >> 1), z];
+  function cubeRound(x, y, z) {
+    let rx = Math.round(x), ry = Math.round(y), rz = Math.round(z);
+    const dx = Math.abs(rx - x), dy = Math.abs(ry - y), dz = Math.abs(rz - z);
+    if (dx > dy && dx > dz) rx = -ry - rz; else if (dy > dz) ry = -rx - rz; else rz = -rx - ry;
+    return { x: rx, y: ry, z: rz };
+  }
+  /* Linea di esagoni da a a b (cubi con arrotondamento), estesa oltre b nella stessa direzione. */
+  function hexLine(aq, ar, bq, br) {
+    const A = toCube(aq, ar), B = toCube(bq, br);
+    const N = hexDist(aq, ar, bq, br);
+    const cubes = [];
+    for (let i = 0; i <= N; i++) {
+      const t = N === 0 ? 0 : i / N;
+      cubes.push(cubeRound(A.x + (B.x - A.x) * t + 1e-6, A.y + (B.y - A.y) * t + 2e-6, A.z + (B.z - A.z) * t - 1e-6));
+    }
+    const cells = [];
+    for (const c of cubes) { const [q, r] = fromCube(c.x, c.y, c.z); if (inBoard(q, r)) cells.push([q, r]); }
+    if (cubes.length >= 2) {
+      const last = cubes[cubes.length - 1], prev = cubes[cubes.length - 2];
+      const sx = last.x - prev.x, sy = last.y - prev.y, sz = last.z - prev.z;
+      for (let k = 1; k <= 14; k++) {
+        const [q, r] = fromCube(last.x + sx * k, last.y + sy * k, last.z + sz * k);
+        if (!inBoard(q, r)) break;
+        cells.push([q, r]);
+      }
+    }
+    return cells;
   }
   const hexLabel = (q, r) => String.fromCharCode(65 + q) + (r + 1);
 
@@ -484,7 +519,7 @@ footer.foot a{color:var(--crimson);font-weight:600}
         S.units.push({
           id: id++, side, cre: f.cre, tid: f.nat ? null : f.animal, nat: !!f.nat,
           q: c.q, r: c.r, hp: CREATURES[f.cre].res, maxHp: CREATURES[f.cre].res,
-          barrier: 0, slowed: 0, blocked: 0, caparbio: true, done: false, retaliated: false, movedThisTurn: 0
+          barrier: 0, slowed: 0, blocked: 0, caparbio: true, done: false, retaliated: false, movedThisTurn: 0, attacked: false, stunned: 0
         });
       });
       S.magic[side] = COMP[side].magic.map(m => ({ tid: m.tid, level: m.level, charge: 0, used: false }));
@@ -535,7 +570,16 @@ footer.foot a{color:var(--crimson);font-weight:600}
     while (true) {
       while (S.ptr < S.order.length) {
         const u = unitById(S.order[S.ptr]);
-        if (u && u.hp > 0 && !u.done) { beginTurn(u); return; }
+        if (u && u.hp > 0 && !u.done) {
+          if (u.stunned > 0) {
+            u.stunned--; u.done = true;
+            if (u.slowed) u.slowed = 0; if (u.blocked) u.blocked = 0;
+            addLog(u.side, `${unitName(u)} <b>perde il turno</b> (Mano dell'Abisso) e salta l'attivazione.`);
+            S.ptr++;
+            continue;
+          }
+          beginTurn(u); return;
+        }
         S.ptr++;
       }
       if (!S.units.some(u => u.hp > 0)) return;
@@ -544,7 +588,7 @@ footer.foot a{color:var(--crimson);font-weight:600}
   }
 
   function beginTurn(u) {
-    u.movedThisTurn = 0;
+    u.movedThisTurn = 0; u.attacked = false;
     S.active = u.id; ui.mode = 'idle'; ui.spell = null; ui.hover = null;
     render();
     if (u.side === 'B' && !S.over) aiTimer = setTimeout(() => aiTurn(u.id), 750);
@@ -612,7 +656,7 @@ footer.foot a{color:var(--crimson);font-weight:600}
     const rem = dmg - res.absorbed;
     if (rem > 0) {
       if (rem >= target.hp && target.cre === 'cinghiale' && target.caparbio) {
-        target.caparbio = false; res.caparbio = true;
+        target.caparbio = false; res.caparbio = true; target.blocked = 1;
         res.hpLoss = target.hp - 1; target.hp = 1;
       } else {
         res.hpLoss = Math.min(target.hp, rem);
@@ -631,7 +675,7 @@ footer.foot a{color:var(--crimson);font-weight:600}
     const parts = [];
     if (res.absorbed) parts.push(`scudo assorbe ${res.absorbed}${u.barrier ? ` (resta ${u.barrier})` : ' (scudo infranto)'}`);
     if (res.hpLoss) parts.push(`Resistenza → <b>${u.hp}/${u.maxHp}</b>`);
-    if (res.caparbio) parts.push('resiste con <b>Caparbietà</b> (resta a 1)');
+    if (res.caparbio) parts.push('resiste con <b>Caparbietà</b> (resta a 1 e resta <b>Bloccato</b>)');
     if (parts.length) s += ' · ' + parts.join(' · ');
     if (res.killed) s += ' — <b>sconfitto</b>';
     return s;
@@ -686,6 +730,7 @@ footer.foot a{color:var(--crimson);font-weight:600}
       addLog(def.side, '&nbsp;&nbsp;&nbsp;&nbsp;↳ ' + damageLog(att, r2, ''));
     }
     checkOver();
+    return res;
   }
 
   /* ---------- Incantesimi di stemma ---------- */
@@ -696,8 +741,14 @@ footer.foot a{color:var(--crimson);font-weight:600}
     const map = new Map();
     if (sp.effect === 'danno') {
       for (const e of foes) {
-        if (!allies.some(a => hexDist(a.q, a.r, e.q, e.r) <= sp.range)) continue;
-        const splash = sp.splash ? foes.filter(f => f.id !== e.id && hexDist(f.q, f.r, e.q, e.r) === 1).map(f => f.id) : [];
+        const origin = nearestOrigin(side, e, sp.range);
+        if (!origin) continue;
+        let splash = [];
+        if (sp.area) splash = foes.filter(f => f.id !== e.id && hexDist(f.q, f.r, e.q, e.r) <= sp.area).map(f => f.id);
+        else if (sp.line) {
+          const cells = new Set(hexLine(origin.q, origin.r, e.q, e.r).map(([q, r]) => key(q, r)));
+          splash = foes.filter(f => f.id !== e.id && cells.has(key(f.q, f.r))).map(f => f.id);
+        }
         map.set(e.id, { splash });
       }
     } else {
@@ -729,8 +780,8 @@ footer.foot a{color:var(--crimson);font-weight:600}
         const mv = M(m.tid, v.tid);
         const dmg = Math.max(1, Math.round(val * mv));
         const res = dealDamage(v, dmg);
-        addLog(side, '&nbsp;&nbsp;↳ ' + damageLog(v, res, `${multNote(m.tid, v.tid)}`) + (res.killed ? '' : (sp.slow ? ' · <b>rallentato</b>' : '') + (sp.block ? ' · <b>bloccato</b>' : '')));
-        if (!res.killed) { if (sp.slow) v.slowed = 1; if (sp.block) v.blocked = 1; }
+        addLog(side, '&nbsp;&nbsp;↳ ' + damageLog(v, res, `${multNote(m.tid, v.tid)}`) + (res.killed ? '' : (sp.skip ? ' · <b>perde il prossimo turno</b>' : '') + (sp.block ? ' · <b>intrappolato</b> (bloccato)' : '')));
+        if (!res.killed) { if (sp.skip) v.stunned = 1; if (sp.block) v.blocked = 1; }
       }
     } else if (sp.effect === 'cura') {
       const before = target.hp;
@@ -938,7 +989,7 @@ footer.foot a{color:var(--crimson);font-weight:600}
       return ctx;
     }
     ctx.reach = reachable(act);
-    for (const e of adjacentFoes(act)) ctx.atk.add(key(e.q, e.r));
+    if (!act.attacked) for (const e of adjacentFoes(act)) ctx.atk.add(key(e.q, e.r));
     return ctx;
   }
 
@@ -1005,6 +1056,7 @@ footer.foot a{color:var(--crimson);font-weight:600}
     let mark = '';
     if (u.slowed) mark += `<text x="-24" y="-2" text-anchor="middle" font-size="9" fill="#9fd8ff" stroke="#0c2233" stroke-width="2" paint-order="stroke" font-weight="700">R</text>`;
     if (u.blocked) mark += `<text x="-24" y="9" text-anchor="middle" font-size="9" fill="#ffcf7a" stroke="#33210f" stroke-width="2" paint-order="stroke" font-weight="700">B</text>`;
+    if (u.stunned) mark += `<text x="-24" y="20" text-anchor="middle" font-size="9" fill="#e0c2ff" stroke="#2a123d" stroke-width="2" paint-order="stroke" font-weight="700">T</text>`;
     s += mark + '</g>';
     return s;
   }
@@ -1054,7 +1106,7 @@ footer.foot a{color:var(--crimson);font-weight:600}
         const val = spellVal(m);
         if (sp.effect === 'danno') {
           const hits = [hov, ...spellTargets('A', ui.spell).get(hov.id).splash.map(unitById)].filter(Boolean);
-          extra = ' → ' + hits.map(v => `${unitName(v)}: <strong>${Math.max(1, Math.round(val * M(m.tid, v.tid)))} danni</strong> (${mBadge(m.tid, v.tid)})`).join(', ');
+          extra = ' → ' + hits.map(v => `${unitName(v)}: <strong>${Math.max(1, Math.round(val * M(m.tid, v.tid)))} danni</strong> (${mBadge(m.tid, v.tid)})`).join(', ') + (sp.skip ? ' · <strong>perde il prossimo turno</strong>' : '') + (sp.block ? ' · <strong>intrappolato</strong>' : '');
         } else if (sp.effect === 'cura') extra = ` → +${Math.min(val, hov.maxHp - hov.hp)} Resistenza`;
         else extra = ` → barriera +${val}`;
       }
@@ -1077,7 +1129,8 @@ footer.foot a{color:var(--crimson);font-weight:600}
     }
     const parts = [];
     if (canMove) parts.push(`clicca un esagono <strong>blu</strong> per muoverti (${budgetLeft} esagon${budgetLeft === 1 ? 'o' : 'i'} disponibil${budgetLeft === 1 ? 'e' : 'i'})`);
-    if (foes.length) parts.push(`clicca un nemico <strong>rosso</strong> adiacente per attaccarlo`);
+    if (foes.length && !act.attacked) parts.push(`clicca un nemico <strong>rosso</strong> adiacente per attaccarlo`);
+    if (act.attacked && parts.length) parts.push(`il volo ti permette di riposizionarti ancora, poi <strong>Attendi</strong> (Spazio)`);
     if (!parts.length) parts.push(`nessuna mossa disponibile: premi <strong>Attendi</strong> (Spazio)`);
     h.innerHTML = `<span class="hint-ico">➤</span><span><strong>${unitName(act)}</strong>: ${parts.join(', oppure ')}.${extra}</span>`;
   }
@@ -1091,6 +1144,8 @@ footer.foot a{color:var(--crimson);font-weight:600}
     if (u.blocked > 0) chips.push(`<span class="chip bad">Bloccato</span>`);
     if (u.cre === 'cinghiale') chips.push(`<span class="chip">${u.caparbio ? 'Caparbietà pronta' : 'Caparbietà usata'}</span>`);
     if (u.retaliated) chips.push(`<span class="chip">Ritorsione già usata</span>`);
+    if (u.attacked) chips.push(`<span class="chip">Attacco già usato</span>`);
+    if (u.stunned > 0) chips.push(`<span class="chip bad">Perde il prossimo turno</span>`);
     const typeExtra = u.tid ? `<div class="unit-wheel">${wheelNote(u.tid)}</div>` : '';
     return `<div class="unit-card">
       <span class="unit-portrait" style="border-color:${SIDE_COL[u.side]}">${portraitSvg(u, 44)}</span>
@@ -1126,7 +1181,7 @@ footer.foot a{color:var(--crimson);font-weight:600}
       : sp.effect === 'cura' ? `cura <strong>${val}</strong> Resistenza a ${sp.target} · raggio ${sp.range}`
       : `barriera <strong>${val}</strong> (assorbe i prossimi ${val} danni) a ${sp.target} · raggio ${sp.range}`;
     const extraLine = sp.effect === 'danno'
-      ? `<div class="spell-ctr">${wheelNote(m.tid)}${sp.slow ? ' · infligge <b>rallentato</b>' : ''}${sp.block ? ' · infligge <b>bloccato</b>' : ''}</div>`
+      ? `${sp.trait ? `<div class="spell-trait">${sp.trait}</div>` : ''}<div class="spell-ctr">${wheelNote(m.tid)}</div>`
       : `<div class="spell-ctr">Non usa il contrasto: cura e scudi non hanno moltiplicatori.</div>`;
     const btnLabel = armed ? 'Annulla (Esc)' : 'Lancia';
     return `<div class="spell${armed ? ' armed' : ''}" style="--c:${T[m.tid].hex}">
@@ -1186,8 +1241,16 @@ footer.foot a{color:var(--crimson);font-weight:600}
 
     const tgt = unitAt(q, r);
     if (tgt && tgt.side === 'B' && hexDist(act.q, act.r, tgt.q, tgt.r) === 1) {
+      if (act.attacked) return;              // un solo attacco per attivazione
       doAttack(act, tgt);
-      if (!S.over) endTurn(act); else render();
+      if (S.over) { render(); return; }
+      if (CREATURES[act.cre].fly && act.hp > 0) {
+        // Volo: dopo l'attacco si può ancora usare il movimento rimasto
+        act.attacked = true;
+        const rem = act.blocked ? 0 : effSpeed(act) - act.movedThisTurn;
+        if (rem > 0) { render(); return; }
+      }
+      endTurn(act);
       return;
     }
 
@@ -1306,7 +1369,12 @@ footer.foot a{color:var(--crimson);font-weight:600}
         const uu = unitById(id); if (!uu || uu.hp <= 0) return;
         const tt = unitById(target.id) || target;
         doAttack(uu, tt);
-        if (!S.over) { render(); aiTimer = setTimeout(() => endTurn(uu), 560); }
+        if (S.over) return;
+        uu.attacked = true;
+        render();
+        const rem = CREATURES[uu.cre].fly && uu.hp > 0 && !uu.blocked ? effSpeed(uu) - uu.movedThisTurn : 0;
+        if (rem > 0) aiTimer = setTimeout(() => aiRetreat(id), 480);
+        else aiTimer = setTimeout(() => endTurn(uu), 560);
       }, moved ? 600 : 260);
     } else {
       aiTimer = setTimeout(() => {
@@ -1317,6 +1385,29 @@ footer.foot a{color:var(--crimson);font-weight:600}
         aiTimer = setTimeout(() => endTurn(uu), moved ? 520 : 140);
       }, moved ? 560 : 120);
     }
+  }
+
+  /* Volanti: dopo l'attacco si allontanano dal nemico con il movimento rimasto. */
+  function aiRetreat(id) {
+    if (!S || S.over) return;
+    const u = unitById(id);
+    if (!u || u.hp <= 0 || S.active !== id) return;
+    const foes = alive('A');
+    if (!foes.length) { endTurn(u); return; }
+    const curD = Math.min(...foes.map(f => hexDist(u.q, u.r, f.q, f.r)));
+    const rch = reachable(u);
+    let best = null;
+    for (const info of rch.values()) {
+      if (info.d === 0) continue;
+      const ds = foes.map(f => hexDist(info.q, info.r, f.q, f.r));
+      const d1 = Math.min(...ds), d2 = ds.reduce((a, b) => a + b, 0);
+      if (d1 > curD && (!best || d1 > best.d1 || (d1 === best.d1 && d2 > best.d2))) best = { q: info.q, r: info.r, d: info.d, d1, d2 };
+    }
+    if (best) {
+      moveUnit(u, best.q, best.r, best.d);
+      render();
+      aiTimer = setTimeout(() => endTurn(u), 380);
+    } else endTurn(u);
   }
 
   /* ---------- Eventi e avvio ---------- */
