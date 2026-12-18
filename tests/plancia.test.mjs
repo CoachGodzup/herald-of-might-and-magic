@@ -35,6 +35,7 @@ for (const [seed, policy] of [['classico', 'fight'], ['classico', 'wait'], ['dra
 
 test('clic su una casella raggiungibile: la creatura si muove', async () => {
   const p = await board();
+  await p.myTurn();
   await p.hover(hex(4, 6));
   assert.match(await p.text('#hintbar'), /^Muovi di \d/);
   await p.click(hex(4, 6));
@@ -44,23 +45,26 @@ test('clic su una casella raggiungibile: la creatura si muove', async () => {
 
 test('passando su una creatura se ne vede la scheda', async () => {
   const p = await board();
-  assert.equal(await p.text('#unitCard h2'), '6 × Grifone rosso');
+  await p.myTurn();
+  assert.match(await p.text('#unitCard h2'), /^\d × Grifone rosso$/);
   await p.hover(hex(7, 6));
   assert.equal(await p.text('#unitCard h2'), '8 × Cinghiale nero');
   await p.hover(hex(8, 4));
   assert.equal(await p.text('#unitCard h2'), 'Torre');
-  assert.match(await p.text('#unitCard'), /Abbattila per vincere/);
+  assert.match(await p.text('#unitCard'), /Abbattila per vincere\. Recluta al round 3/);
   await done(p);
 });
 
 test('Attendi passa il turno al nemico, che poi lo restituisce', async () => {
   const p = await board({ speed: 5 });
-  await p.click('#btnWait');
-  assert.ok(await p.eval(() => document.getElementById('btnWait').disabled));
-  assert.match(await p.text('#hintbar'), /^Tocca al nemico/);
   await p.myTurn();
+  /* qui le quattro truppe del giocatore agiscono di fila: tre Attendi dal pulsante, l'ultimo con Spazio */
+  for (let i = 0; i < 3; i++) await p.click('#btnWait');
+  assert.ok(await p.eval(() => !document.getElementById('btnWait').disabled));
   await p.key(' ');
   assert.ok(await p.eval(() => document.getElementById('btnWait').disabled), 'Spazio equivale ad Attendi');
+  assert.match(await p.text('#hintbar'), /^Tocca al nemico/);
+  await p.myTurn();
   await done(p);
 });
 
@@ -169,6 +173,12 @@ test('la torre porta lo scudo della casata e la sua salute, e si può attaccare'
   await done(p);
 });
 
+test('il terreno cambia col seed ma resta uguale a parità di seed', async () => {
+  const look = async seed => { const p = await board({ seed }); const h = await p.eval(() => [...document.querySelectorAll('.hex use')].map(u => u.getAttribute('href')).join() + document.querySelectorAll('.hex').length); await done(p); return h; };
+  const [a, b, c] = [await look('drago'), await look('drago'), await look('torre')];
+  assert.equal(a, b); assert.notEqual(a, c); assert.match(a, /tile-terra/);
+});
+
 test('chi cammina percorre più di un esagono e l\'area si vede tutta', async () => {
   const p = await board({ speed: 5, stemma: { forma: 'semplice', nome: 'Galoppo', campi: [{ cre: 'cavallo', animale: 'oro', nat: false, sfondo: 'rosso' }] } });
   await p.myTurn();
@@ -179,6 +189,7 @@ test('chi cammina percorre più di un esagono e l\'area si vede tutta', async ()
 
 test('suoni: mossa e magia suonano, i pulsanti li spengono e la scelta resta', async () => {
   const p = await board();
+  await p.myTurn();
   await p.eval(() => { window.heard = []; const play = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { heard.push(this.src.split('/').pop()); return play.call(this); }; });
   await p.click(hex(4, 6));
   const heard = () => p.eval(() => heard.splice(0));

@@ -6,8 +6,7 @@ tracciati che cadono nel suo riquadro. Scrive un SVG per oggetto in
 assets/kenney/hexagon-pack/ e i data URL con le dimensioni in assets/kenney/scenery.json,
 incorporato in mock/plancia.html (costante SCENERY).
 
-Le 4 caselle degli smalti sono i terreni Mars, Grass, Sand e Stone portati sulle tinte
-desaturate del gioco: il blu non esiste nel pacchetto, sono le onde di Sand ricolorate.
+Le caselle sono i terreni Grass (prato) e Mars (terra battuta) portati sulle tinte del gioco.
 
 Uso: python3 tools/build-scenery.py cartella/Vector
      (la cartella con hexagonVector_objects.svg e hexagonVector_tiles.svg)
@@ -30,26 +29,13 @@ BOARD = os.path.join(ROOT, 'mock', 'plancia.html')
 OBJECTS = {
     'rock1': (131, 318, 175, 376), 'rock2': (188, 316, 232, 384), 'rock3': (246, 316, 301, 383),
     'rock4': (1424, 364, 1484, 427), 'stone1': (124, 454, 160, 485), 'stone2': (124, 500, 159, 537),
-    'tent2': (234, 398, 275, 444), 'round1': (490, 388, 513, 438), 'round2': (460, 397, 478, 433),
-    'pine1': (529, 395, 558, 439), 'pine2': (570, 401, 594, 437), 'ruin': (893, 368, 939, 424),
-    'tower': (832, 586, 884, 675), 'castle': (1184, 468, 1288, 592), 'fire': (254, 572, 279, 612),
-    'logs': (398, 762, 438, 797), 'hay': (615, 403, 651, 438), 'walls': (752, 586, 806, 643),
 }
 
 
-def blue_to_crimson(svg):
-    def conv(m):
-        r, g, b = (int(x, 16) for x in m.groups())
-        return '#%02X%02X%02X' % (round(b * .8), r, r) if b > r + 20 else m.group(0)
-    return re.sub(r'#([0-9A-Fa-f]{2})([0-9A-Fa-f]{2})([0-9A-Fa-f]{2})', conv, svg)
-
-
-# smalto -> (riquadro nel foglio dei terreni, tinta della casella, contrasto della trama)
+# terreno -> (riquadro nel foglio dei terreni, tinta della casella, contrasto della trama)
 TILES = {
-    'rosso': ((519.5, 449.5, 640.5, 590.5), '#B4706A', 1.5),      # Mars
-    'verde': ((519.5, -0.5, 640.5, 140.5), '#72957A', 1.8),       # Grass
-    'azzurro': ((519.5, 299.5, 640.5, 440.5), '#6A88A6', 2.2),    # Sand: le dune diventano onde
-    'nero': ((519.5, 599.5, 640.5, 740.5), '#4E5055', 1.8),       # Stone
+    'prato': ((519.5, -0.5, 640.5, 140.5), '#7A9E6B', 1.8),      # Grass
+    'terra': ((519.5, 449.5, 640.5, 590.5), '#B5986A', 1.3),     # Mars
 }
 
 
@@ -116,8 +102,6 @@ def main():
     for name, area in OBJECTS.items():
         svg, w, h, _ = objects.extract(name, area)
         save(name, svg, w, h)
-        if name == 'tent2':
-            save('tent1', blue_to_crimson(svg), w, h)   # tenda rossa per la squadra 1
     for name, (area, target, contrast) in TILES.items():
         svg, w, h, own = terrain.extract(name, area)
         biggest = max(own, key=lambda o: o[1][2] * o[1][3])[0]

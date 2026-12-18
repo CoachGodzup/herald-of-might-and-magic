@@ -2,7 +2,7 @@
 
 > Titolo di lavoro — tattico a turni su griglia esagonale isometrica, schermaglia 1v1 nel browser (desktop), senza installazione.
 
-Disegni uno **scudo araldico** e quello che disegni scende in campo: ogni **figura** è una truppa, il suo **colore** decide contro chi è forte, lo **sfondo** è la magia. Vince chi **abbatte la torre** dell'altra casata.
+Disegni uno **scudo araldico** e quello che disegni scende in campo: ogni **figura** è una truppa, il suo **colore** dà un piccolo vantaggio e un piccolo svantaggio, lo **sfondo** è la magia. Vince chi **abbatte la torre** dell'altra casata.
 
 **Stato attuale: bozza 0.6**, due pagine giocabili senza dipendenze, collegate tra loro.
 
@@ -32,10 +32,10 @@ mock/plancia.html                # mock standalone della plancia di gioco
 assets/sodacan/                  # SVG sorgente Sodacan + manifest (autori, licenze)
 assets/tokens/                   # 119 token PNG (17 creature × 6 tinte + al naturale)
 assets/tokens-hd/                # gli stessi token a 512px, per lo scudo gigante dell'editor
-assets/kenney/                   # effetti delle magie e scenografia della plancia (Kenney, CC0)
+assets/kenney/                   # effetti delle magie, rocce e terreno della plancia (Kenney, CC0)
 tools/sodacan.py                 # ricoloro SVG con le palette Sodacan
 tools/build-bestiary-tokens.py   # genera i token del bestiario
-tools/build-scenery.py           # estrae scenografia e caselle della plancia dall'Hexagon Pack
+tools/build-scenery.py           # estrae rocce e terreno della plancia dall'Hexagon Pack
 tools/build-fx.py                # prepara animazioni delle magie e suoni dai pacchetti originali
 tools/balance.mjs                # misura l'equilibrio di creature, magie, forme e stili simulando partite
 assets/audio/                    # musica (Frank Schröter, CC BY 4.0) e suoni (CC0)
@@ -54,12 +54,12 @@ Servono **Node 22+** e **Chrome** (altro percorso: `CHROME_PATH=...`), nessuna d
 
 | File | Cosa controlla |
 |---|---|
-| `tests/editor.test.mjs` | scelte nel popup, ruota dei contrasti, tutorial, regole dello scudo, scudi salvati in passato, tastiera, passaggio alla plancia e ritorno |
+| `tests/editor.test.mjs` | scelte nel popup, vantaggi dei colori, tutorial, regole dello scudo, scudi salvati in passato, tastiera, passaggio alla plancia e ritorno |
 | `tests/plancia.test.mjs` | 4 partite intere confrontate riga per riga con `tests/golden/`, torri, movimento, zoom, suoni, comandi, magie, menu, impaginazione a 4 dimensioni con 2 e 4 magie |
-| `tests/balance.test.mjs` | tutte le regole sul motore vero, valori uguali nelle due pagine, creature, forme, stili e magie tra 38% e 62% di vittorie |
-| `tests/assets.test.mjs` | token, ricoloro, scenografia incorporata, effetti, suoni, licenze e crediti |
+| `tests/balance.test.mjs` | tutte le regole sul motore vero, valori uguali nelle due pagine, creature, colori, forme, stili e magie tra 36% e 64% di vittorie |
+| `tests/assets.test.mjs` | token, ricoloro, terreno incorporato, effetti, suoni, licenze e crediti |
 
-Per i valori: `node tools/balance.mjs creature 200` (oppure `magie`, `forme`, `stili`) fa giocare l'IA contro sé stessa e stampa le percentuali di vittoria. `--stat '{"leone":{"forza":4}}'` e `--vals '{"rosso":[8,10,13]}'` provano valori diversi senza toccare i file.
+Per i valori: `node tools/balance.mjs creature 200` (oppure `colori`, `magie`, `forme`, `stili`) fa giocare l'IA contro sé stessa e stampa le percentuali di vittoria. `--stat '{"leone":{"forza":4}}'` e `--vals '{"rosso":[8,10,13]}'` provano valori diversi senza toccare i file.
 
 Le partite di riferimento segnalano ogni cambio alle regole. Se il cambio è voluto: `UPDATE_GOLDEN=1 node --test tests/plancia.test.mjs`, poi si controlla il diff di `tests/golden/`.
 

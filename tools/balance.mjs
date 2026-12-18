@@ -1,6 +1,7 @@
 /* Bilanciamento: fa giocare l'IA della plancia contro sé stessa con le regole vere di mock/plancia.html.
    Ogni sfida si gioca a lati invertiti. I risultati sono percentuali di vittorie: 50 = pari.
      node tools/balance.mjs creature [partite per coppia]   ogni creatura contro ogni altra, con la stessa spalla
+     node tools/balance.mjs colori [partite per coppia]     ogni colore della figura contro gli altri e al naturale
      node tools/balance.mjs magie [partite per coppia]      ogni sfondo contro gli altri, a parità di truppe
      node tools/balance.mjs forme [partite per coppia]      semplice, bipartito e quadripartito
      node tools/balance.mjs stili [partite per coppia]      correre alla torre, giocare misto, eliminare prima le truppe
@@ -21,7 +22,7 @@ export function loadGame() {
   const end = js.lastIndexOf('})();');
   js = js.slice(0, end).replace(/\n {2}init\(\);\s*$/, '\n').replace(/\n {2}function render\(\) \{/, '\n  function render() { return;')
     .replace(/\n {2}function (renderAll|renderLog|addLog|animateClash|pushFx|pushFloat)\(([^)]*)\) \{/g, '\n  function $1($2) { return;')
-    + '\n  globalThis.__game = { T, COMP, CREATURES, ROSTER, FORMS, FOCUS, MANA, MAX_ROUNDS, company, count, newGame, startRound, alive, towerOf, inBoard, neighbors, canHit, isRock, hexDist, effSpeed, reachable, attackPreview, doAttack, endTurn, bless, spellTargets, castSpell, state: () => S };\n' + js.slice(end);
+    + '\n  globalThis.__game = { T, COMP, CREATURES, ROSTER, FORMS, FOCUS, MANA, TINT_FX, RECRUIT, statsOf, MAX_ROUNDS, company, count, newGame, startRound, alive, towerOf, inBoard, neighbors, canHit, isRock, hexDist, effSpeed, reachable, attackPreview, doAttack, endTurn, bless, spellTargets, castSpell, state: () => S };\n' + js.slice(end);
   const queue = [];
   const stub = new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => '' : k === 'matches' ? false : stub, apply: () => stub, set: () => true });
   const box = {};
@@ -77,7 +78,7 @@ function squad(g, rnd, forma = 'bipartito', first) {
   const tints = Object.keys(g.T), beasts = g.ROSTER.slice(), fields = [], bgs = tints.slice();
   for (let i = 0; i < g.FORMS[forma].fields; i++) {
     const bg = bgs.splice(rnd.n(bgs.length), 1)[0], cre = beasts.splice(rnd.n(beasts.length), 1)[0];
-    fields.push({ bg, animal: rnd.of(tints.filter(t => t !== bg)), cre: i === 0 && first ? first : cre });
+    fields.push({ bg, animal: rnd.of([null, ...tints.filter(t => t !== bg)]), cre: i === 0 && first ? first : cre });
   }
   return g.company('x', forma, fields);
 }
@@ -86,6 +87,8 @@ export const MODES = {
   creature: (g, n) => duel(g, g.ROSTER, n, (c, rnd) => squad(g, rnd, 'bipartito', c)),
   forme: (g, n) => duel(g, Object.keys(g.FORMS), n, (f, rnd) => squad(g, rnd, f)),
   stili: (g, n) => duel(g, ['torre', 'misto', 'truppe'], n, (_, rnd) => squad(g, rnd, rnd.of(Object.keys(g.FORMS))), { focus: { torre: 5, misto: g.FOCUS.A, truppe: .3 } }),
+  /* ogni colore contro gli altri, su tutta la squadra; 'naturale' è il metro */
+  colori: (g, n) => duel(g, [...Object.keys(g.T), 'naturale'], n, (t, rnd) => { const c = squad(g, rnd, rnd.of(Object.keys(g.FORMS))); c.fields.forEach(f => { f.animal = t === 'naturale' ? null : t; }); return c; }),
   magie: (g, n) => Object.fromEntries([1, 2, 3].map(level => [level, duel(g, Object.keys(g.T), n, (t, rnd) => ({ ...squad(g, rnd, ['quadripartito', 'bipartito', 'semplice'][level - 1]), magic: [{ tid: t, level }] }))]))
 };
 

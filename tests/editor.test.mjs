@@ -59,8 +59,8 @@ test('la scheda mostra numeri, ruolo e colore; la magia cresce con lo scudo che 
   await p.click(opt('c:centauro')); await p.click(opt('t:rosso')); await p.click(opt('b:oro'));
   const s = await sheet();
   assert.deepEqual(s.n, ['Truppa', 'Attacco', 'Salute', 'Velocità', 'Raggio']);
-  assert.match(s.t, /×1,5 contro argento, ×0,75 contro azzurro/);
-  await p.click(opt('t:nat')); assert.match((await sheet()).t, /né forte né debole/);
+  assert.match(s.t, /rosso, \+10% attacco, −10% salute/);
+  await p.click(opt('t:nat')); assert.match((await sheet()).t, /al naturale, nessun cambio/);
   const stars = () => p.eval(() => document.querySelector('.stars').getAttribute('aria-label'));
   await p.click(opt('b:verde')); assert.equal(await stars(), 'livello 2 su 3');
   await p.click(field(1)); await p.click(opt('b:verde')); assert.equal(await stars(), 'livello 3 su 3');
@@ -133,22 +133,16 @@ for (const [w, h] of [[1440, 900], [1000, 720], [390, 844]]) {
   });
 }
 
-test('la ruota dei contrasti gira in senso orario e segue le regole', async () => {
-  const p = await editor({ width: 1440, height: 900 });
-  const label = await p.eval(() => document.getElementById('wheel').getAttribute('aria-label'));
-  const pairs = [...label.matchAll(/(\w+) è forte contro (\w+)/g)].map(m => [m[1].toLowerCase(), m[2]]);
-  assert.deepEqual(pairs, [['oro', 'verde'], ['verde', 'nero'], ['nero', 'azzurro'], ['azzurro', 'rosso'], ['rosso', 'argento'], ['argento', 'oro']]);
-  const turns = await p.eval(() => {
-    const b = document.getElementById('wheel').getBoundingClientRect(), cx = b.x + b.width / 2, cy = b.y + b.height / 2;
-    return [...document.querySelectorAll('#wheel circle')].map(c => { const r = c.getBoundingClientRect(); return Math.atan2(r.y + r.height / 2 - cy, r.x + r.width / 2 - cx); });
-  });
-  turns.forEach((a, i) => { const d = (turns[(i + 1) % 6] - a + 2 * Math.PI) % (2 * Math.PI); assert.ok(d > 0 && d < Math.PI, 'il successivo è in senso orario'); });
-  const clear = () => p.eval(() => {
-    const w = document.querySelector('.wheel').getBoundingClientRect(), hit = e => { const r = e.getBoundingClientRect(); return r.width && r.left < w.right && r.right > w.left && r.top < w.bottom && r.bottom > w.top; };
-    return !hit(document.getElementById('shield')) && !hit(document.getElementById('pop')) && w.left >= 0 && w.right <= innerWidth;
-  });
-  assert.ok(await clear(), 'a sinistra dello scudo');
-  for (const i of [0, 1]) { await p.click(field(i)); await p.settle(); assert.ok(await clear(), 'non copre il popup del campo ' + i); }
+test('ogni colore mostra vantaggio e svantaggio, e i numeri della scheda cambiano', async () => {
+  const p = await editor();
+  await p.click(field(0)); await p.click(opt('c:leone')); await p.click(opt('b:verde'));
+  const read = () => p.eval(() => ({ atk: +document.querySelectorAll('.sheet dd')[1].textContent, up: document.querySelector('.sheet .up dt')?.textContent, down: document.querySelector('.sheet .down dt')?.textContent }));
+  await p.click(opt('t:nat')); const nat = await read();
+  assert.deepEqual([nat.up, nat.down], [undefined, undefined]);
+  await p.click(opt('t:rosso')); const red = await read();
+  assert.ok(red.atk > nat.atk); assert.deepEqual([red.up, red.down], ['Attacco', 'Salute']);
+  assert.equal(await p.eval(() => document.querySelectorAll('.tints .sway svg').length), 12);
+  assert.equal(await p.eval(() => document.querySelector('.wheel')), null);
   await done(p);
 });
 

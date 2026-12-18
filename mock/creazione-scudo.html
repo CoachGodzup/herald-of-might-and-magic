@@ -64,12 +64,11 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #fff;
 .toggles [aria-pressed="true"]{background:var(--gold);color:var(--ink);text-decoration:none}
 .credits{position:fixed;right:14px;bottom:10px;color:#e3d2ea;font-size:.8rem}
 
-.wheel{position:absolute;left:calc((50vw - var(--half,190px))/2);top:46%;width:clamp(190px,calc(50vw - var(--half,190px) - 70px),300px);margin:0;transform:translate(-50%,-50%);transition:opacity .2s;pointer-events:none}
-.wheel svg{display:block;width:100%;overflow:visible;filter:drop-shadow(0 10px 12px rgba(15,4,20,.45))}
-.wheel text{font:700 16px var(--serif);text-anchor:middle;fill:var(--parchment)}
-.wheel figcaption{margin-top:12px;text-align:center;color:var(--parchment);font-size:1rem;line-height:1.35;text-wrap:balance}
-/* Col popup a sinistra la ruota passa a destra: serve proprio mentre si sceglie il colore */
-.editing-left .wheel{left:calc(100% - (50vw - var(--half,190px))/2)}
+.up{color:#17683d}.down{color:#b02222}
+.up dd,.down dd{color:inherit}
+.sway{display:flex;justify-content:center;gap:4px;font-size:.8rem;font-weight:700;line-height:1}
+.sway span,.trait span{display:inline-flex;align-items:center;gap:1px}
+.sway svg{width:11px;height:11px}
 
 /* Mini tutorial: una scheda a destra dello scudo, con l'elemento di cui parla in evidenza */
 #tut{position:absolute;z-index:4;left:calc(50% + var(--half,190px) + 24px);top:46%;width:min(340px,calc(50vw - var(--half,190px) - 40px));transform:translateY(-50%);background:var(--parchment);border:4px solid var(--gold);border-radius:18px;padding:16px;box-shadow:0 20px 44px rgba(15,4,20,.5)}
@@ -82,15 +81,14 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #fff;
 .tut-art .duel img{width:54px;border-radius:50%;padding:6px}
 .tut-art .duel{display:flex;align-items:center;gap:8px}
 .tut-art svg{width:34px;display:block;overflow:visible}
+.tut-art .trait{display:flex;align-items:center;font-size:1.1rem}
+.tut-art .trait svg{width:17px}
 @keyframes fill{to{background-size:100% 100%}}
 .tut-nav{display:flex;align-items:center;gap:8px;margin-top:14px}
 .tut-nav span{margin-right:auto;color:var(--ink-soft)}
 .tut-nav button{border:0;border-radius:10px;padding:8px 14px;background:var(--parchment-2);font-weight:700}
 .tut-nav .go{background:var(--gold)}
 .tut-nav button:hover{filter:brightness(1.06)}
-.wheel svg{transform-box:fill-box;transform-origin:center}
-[data-tut="1"] .wheel svg{animation:look .9s ease-in-out 2}
-@keyframes look{50%{transform:scale(1.14)}}
 [data-tut="2"] .field .glow{animation:hello 1s calc(var(--n)*.25s) ease-out 2}
 #btnHelp{width:56px;font-size:1.6rem;font-weight:700}
 
@@ -141,17 +139,12 @@ h3{font-size:1rem;margin:14px 0 6px}
 @media (min-width:821px) and (max-width:1279px){
   .editing-left .scene{transform:translateX(200px)}
   .editing-right .scene{transform:translateX(-200px)}
-  .editing .wheel{opacity:0}
   #pop.left{right:auto;left:16px}
   #pop.right{left:auto;right:16px}
 }
 /* Schermi stretti: popup dal basso, scudo sempre visibile sopra */
 @media (max-width:820px){
   .scene{padding-inline:12px}
-  .wheel{position:static;transform:none;width:124px;flex:none}
-  .wheel text{display:none}
-  .wheel figcaption{display:none}
-  .editing .wheel{display:none}
   #tut{position:fixed;left:0;right:0;top:auto;bottom:0;width:min(100%,480px);margin:auto;transform:none;border-radius:18px 18px 0 0;border-bottom:0}
   .tut-art{height:76px}
   #btnHelp{width:50px}
@@ -177,10 +170,6 @@ h3{font-size:1rem;margin:14px 0 6px}
 <div class="valance"></div>
 <main class="scene">
   <h1 class="sr">Crea il tuo scudo</h1>
-  <figure class="wheel">
-    <svg id="wheel" viewBox="-150 -150 300 300" role="img" aria-label=""></svg>
-    <figcaption>La freccia va da chi è forte a chi è debole</figcaption>
-  </figure>
   <div class="stage"><svg id="shield" viewBox="32 14 236 338" role="group" aria-label="Il tuo scudo"></svg></div>
   <div class="name"><input id="houseInput" type="text" maxlength="24" placeholder="Dai un nome alla casata" aria-label="Nome della casata" autocomplete="off" spellcheck="false"></div>
   <div class="bar">
@@ -210,25 +199,25 @@ h3{font-size:1rem;margin:14px 0 6px}
   const T = {
     oro:     { fr:'Or',      it:'oro',     tipo:'Metallo', kind:'difensiva', sigla:'OR', hex:'#E0A81E', grad:'g-oro',    ink:'#2b1d00', pat:'oro',
                magic:'Splendore', spell:"Egida dell'Aurora", effect:'scudo', vals:[14,22,29], extra:'',
-               target:'1 alleato', range:5, beats:'verde', weak:'argento', adjM:"d'oro", adjF:"d'oro" },
+               target:'1 alleato', range:5, adjM:"d'oro", adjF:"d'oro" },
     argento: { fr:'Argent',  it:'argento', tipo:'Metallo', kind:'difensiva', sigla:'AR', hex:'#C9D0D8', grad:'g-argento', ink:'#1c2430', pat:null,
                magic:'Luna', spell:'Rugiada Lunare', effect:'cura', vals:[8,11,17], extra:'ad area',
-               target:'1 alleato e gli alleati entro 1 esagono', range:5, beats:'oro', weak:'rosso', adjM:"d'argento", adjF:"d'argento", area:1 },
+               target:'1 alleato e gli alleati entro 1 esagono', range:5, adjM:"d'argento", adjF:"d'argento", area:1 },
     rosso:   { fr:'Gueules', it:'rosso',   tipo:'Smalto',  kind:'offensiva', sigla:'GU', hex:'#C62828', grad:null,       ink:'#ffffff', pat:'rosso',
                magic:'Fiamma', spell:'Vampa', effect:'danno', vals:[8,10,13], extra:'area raggio 1',
-               target:'tutti i nemici entro 1 esagono dal bersaglio', range:4, beats:'argento', weak:'azzurro', adjM:'rosso', adjF:'rossa', area:1,
+               target:'tutti i nemici entro 1 esagono dal bersaglio', range:4, adjM:'rosso', adjF:'rossa', area:1,
                trait:'Fuoco · area circolare: colpisce il bersaglio e tutti i nemici entro 1 esagono.' },
     azzurro: { fr:'Azur',    it:'azzurro', tipo:'Smalto',  kind:'offensiva', sigla:'AZ', hex:'#1E5AA8', grad:null,       ink:'#ffffff', pat:'azzurro',
                magic:'Marea', spell:"Onda d'Urto", effect:'danno', vals:[8,10,15], extra:'in linea',
-               target:'tutti i nemici sulla linea', range:5, beats:'rosso', weak:'nero', adjM:'azzurro', adjF:'azzurra', line:true,
+               target:'tutti i nemici sulla linea', range:5, adjM:'azzurro', adjF:'azzurra', line:true,
                trait:'Marea · in linea: colpisce tutti i nemici sulla linea, dal bersaglio fino al bordo.' },
     nero:    { fr:'Sable',   it:'nero',    tipo:'Smalto',  kind:'offensiva', sigla:'SA', hex:'#1B1B1F', grad:null,       ink:'#ffffff', pat:'nero',
                magic:'Ombra', spell:"Mano dell'Abisso", effect:'danno', vals:[3,9,15], extra:'perde un turno',
-               target:'1 nemico (perde il prossimo turno)', range:4, beats:'azzurro', weak:'verde', adjM:'nero', adjF:'nera', skip:true,
+               target:'1 nemico (perde il prossimo turno)', range:4, adjM:'nero', adjF:'nera', skip:true,
                trait:'Ombra · colpisce un solo nemico, che salta la prossima attivazione.' },
     verde:   { fr:'Sinople', it:'verde',   tipo:'Smalto',  kind:'offensiva', sigla:'SI', hex:'#1B7F4B', grad:null,       ink:'#ffffff', pat:'verde',
                magic:'Radice', spell:'Groviglio', effect:'danno', vals:[6,13,19], extra:'intrappola',
-               target:'1 nemico (intrappolato)', range:4, beats:'nero', weak:'oro', adjM:'verde', adjF:'verde', block:true,
+               target:'1 nemico (intrappolato)', range:4, adjM:'verde', adjF:'verde', block:true,
                trait:'Verde · intrappola: il bersaglio non può muoversi alla prossima attivazione.' }
   };
 
@@ -236,25 +225,42 @@ h3{font-size:1rem;margin:14px 0 6px}
 
   /* Ogni figura è una truppa: n creature, ognuna con la sua forza e la sua resistenza. Stessi valori di plancia.html. */
   const CREATURES = {
-    leone:     { name:'Leone',     ruolo:'terra', fem:false, n:6,  forza:3, res:9,  vel:4, fly:false, abil:'Assalto: +1 Attacco a testa se prima ha percorso almeno 2 esagoni.' },
+    leone:     { name:'Leone',     ruolo:'terra', fem:false, n:6,  forza:3, res:10,  vel:4, fly:false, abil:'Assalto: +1 Attacco a testa se prima ha percorso almeno 2 esagoni.' },
     cinghiale: { name:'Cinghiale', ruolo:'terra', fem:false, n:8,  forza:2, res:12,  vel:3, fly:false, abil:'Testardo: risponde a ogni attacco ravvicinato, non solo al primo del round.' },
     cavallo:   { name:'Cavallo',   ruolo:'terra', fem:false, n:6,  forza:3, res:10,  vel:6, fly:false, abil:'Galoppo: la creatura di terra più veloce.' },
-    gigante:   { name:'Gigante',   ruolo:'terra', fem:false, n:3,  forza:6, res:29, vel:2, fly:false, abil:'Sfondatore: danni doppi alle torri.' },
+    gigante:   { name:'Gigante',   ruolo:'terra', fem:false, n:3,  forza:6, res:30, vel:2, fly:false, abil:'Sfondatore: danni doppi alle torri.' },
     aquila:    { name:'Aquila',    ruolo:'volo',  fem:true,  n:9,  forza:2, res:6,  vel:6, fly:true,  abil:'Picchiata: chi viene attaccato non risponde. In volo supera rocce e truppe.' },
     grifone:   { name:'Grifone',   ruolo:'volo',  fem:false, n:6,  forza:3, res:10,  vel:5, fly:true,  abil:'Colpisci e fuggi: dopo l\'attacco può usare il movimento rimasto. In volo supera rocce e truppe.' },
     angelo:    { name:'Angelo',    ruolo:'volo',  fem:false, n:5,  forza:4, res:10, vel:5, fly:true,  abil:'Benedizione: a fine turno cura la truppa vicina più ferita. In volo supera rocce e truppe.' },
-    arciere:   { name:'Arciere',   ruolo:'tiro',  fem:false, n:8, forza:2, res:9,  vel:2, range:4, fly:false, abil:'Tiro lungo: colpisce fino a 4 esagoni senza risposta. Da vicino fa metà danni; le rocce fermano il tiro.' },
-    centauro:  { name:'Centauro',  ruolo:'tiro',  fem:false, n:5,  forza:2, res:20,  vel:4, range:3, fly:false, abil:'Tiro in corsa: colpisce fino a 3 esagoni senza risposta. Da vicino fa metà danni; le rocce fermano il tiro.' }
+    arciere:   { name:'Arciere',   ruolo:'tiro',  fem:false, n:8, forza:2, res:8,  vel:2, range:4, fly:false, abil:'Tiro lungo: colpisce fino a 4 esagoni senza risposta. Da vicino fa metà danni; le rocce fermano il tiro.' },
+    centauro:  { name:'Centauro',  ruolo:'tiro',  fem:false, n:5,  forza:2, res:19,  vel:4, range:3, fly:false, abil:'Tiro in corsa: colpisce fino a 3 esagoni senza risposta. Da vicino fa metà danni; le rocce fermano il tiro.' }
   };
   const ROLES = { terra:'Terra', volo:'Volo', tiro:'Tiro' };
   const ROLE_HINT = { terra:'Cinghiale e gigante reggono bene chi vola; il cavallo raggiunge chi tira.', volo:'Chi vola scavalca rocce e truppe e piomba su chi tira.', tiro:'Chi tira logora i lenti, ma soffre chi arriva in fretta.' };
   const ALIAS = { viverna:'grifone', fuciliere:'arciere', fante:'cinghiale', cavaliere:'cavallo', lupo:'cavallo' };   // scudi salvati con le creature di prima
   const MAX_LEVEL = 3;
 
+  /* Colore della figura: un vantaggio e uno svantaggio (attacco e salute in percentuale, velocità in esagoni). Al naturale non cambia nulla. */
+  const TINT_FX = {
+    rosso:   { forza:10, res:-10 },
+    nero:    { forza:5, vel:-1 },
+    oro:     { res:5, vel:-1 },
+    verde:   { res:10, forza:-5 },
+    azzurro: { vel:1, forza:-20 },
+    argento: { vel:1, res:-20 }
+  };
+  const SWAY_NAME = { forza:'attacco', res:'salute', vel:'velocità' };
+  function statsOf(cre, tid) {
+    const { forza, res, vel } = CREATURES[cre], s = { forza, res, vel };
+    for (const [k, d] of Object.entries(TINT_FX[tid] || {})) s[k] = k === 'vel' ? Math.max(1, vel + d) : s[k] * (100 + d) / 100;
+    return s;
+  }
+  const swayText = tid => Object.entries(TINT_FX[tid]).map(([k, d]) => `${d > 0 ? '+' : '−'}${Math.abs(d)}${k === 'vel' ? '' : '%'} ${SWAY_NAME[k]}`);
+
   const FORMS = {
-    semplice:      { label:'Un campo, 3 truppe uguali e una magia forte',   fields:1, figures:3, bulk:1.2, cut:'' },
+    semplice:      { label:'Un campo, 3 truppe uguali e una magia forte',   fields:1, figures:3, bulk:1.18, cut:'' },
     bipartito:     { label:'Due campi, 2 truppe ciascuno e due magie',      fields:2, figures:2, bulk:1, cut:'M150 0 V360' },
-    quadripartito: { label:'Quattro campi, una truppa ciascuno e quattro magie', fields:4, figures:1, bulk:1.07, cut:'M150 0 V360 M0 180 H300' }
+    quadripartito: { label:'Quattro campi, una truppa ciascuno e quattro magie', fields:4, figures:1, bulk:1.08, cut:'M150 0 V360 M0 180 H300' }
   };
 
   /* Sullo scudo 300×360: area del campo e figure (centro e lato), una per truppa */
@@ -353,22 +359,6 @@ h3{font-size:1rem;margin:14px 0 6px}
         <svg viewBox="30 12 240 342" aria-hidden="true"><g clip-path="url(#shieldClip)"><rect width="300" height="360" fill="#fffaeb"/><path d="${f.cut || 'M0 0'}" stroke="#2a2118" stroke-width="20"/></g><path d="${SHIELD_PATH}" fill="none" stroke="#2a2118" stroke-width="20" stroke-linejoin="round"/></svg></button>`).join('');
   }
 
-  /* ---------- Ruota dei contrasti: in senso orario, ogni colore è forte contro il successivo ---------- */
-  function renderWheel() {
-    const ring = [ORDER[0]];
-    while (T[ring.at(-1)].beats !== ring[0]) ring.push(T[ring.at(-1)].beats);
-    const R = 106, r = 34, step = 360 / ring.length;
-    const at = (deg, rad = R) => { const a = (deg - 90) * Math.PI / 180; return [rad * Math.cos(a), rad * Math.sin(a)].map(n => n.toFixed(1)).join(' '); };
-    const arrows = ring.map((_, i) => {
-      const a = i * step + 21, b = (i + 1) * step - 29;
-      return `<path d="M${at(a)} A${R} ${R} 0 0 1 ${at(b)}" fill="none" stroke="#e9b93c" stroke-width="11"/><path d="M${at(b - 1, R - 15)} L${at(b + 9)} L${at(b - 1, R + 15)} Z" fill="#e9b93c"/>`;
-    }).join('');
-    const seals = ring.map((t, i) => `<g transform="translate(${at(i * step)})"><circle r="${r}" fill="${T[t].hex}" stroke="#f6ecd4" stroke-width="4"/>
-      <text y="5" style="fill:${T[t].ink}">${cap(T[t].it)}</text></g>`).join('');
-    $('wheel').innerHTML = `${arrows}${seals}<text y="-4" style="font-size:22px">Forte</text><text y="18" style="font-size:22px">contro</text>`;
-    $('wheel').setAttribute('aria-label', 'Ruota dei contrasti. ' + ring.map(t => `${cap(T[t].it)} è forte contro ${T[T[t].beats].it}`).join(', ') + '.');
-  }
-
   /* ---------- Mini tutorial ---------- */
   const TUT_KEY = 'hornm.tutorial';
   const token = (cre, t, bg) => `<img src="${SODACAN_TOKENS[cre][t]}" alt=""${bg ? ` style="background:${T[bg].hex}"` : ''}>`;
@@ -377,14 +367,14 @@ h3{font-size:1rem;margin:14px 0 6px}
       art: () => `<div class="eight">${token('leone', 'oro').repeat(2)}${token('grifone', 'rosso').repeat(2)}</div>`,
       text:'Ogni figura che disegni scende in campo come una truppa. Scegli una forma: tre truppe uguali, due coppie o quattro truppe diverse.' },
     { title:'Il colore della figura',
-      art: () => `<div class="duel">${token('leone', 'rosso', 'oro')}<span>danni ×1,5</span>${token('aquila', 'argento', 'azzurro')}</div>`,
-      text:'Decide contro chi è forte. Segui la freccia della ruota: fa più danni al colore successivo (×1,5) e meno a quello precedente (×0,75). Al naturale è neutro.' },
+      art: () => ['rosso', 'oro', 'azzurro'].map(t => `<div class="trait">${token('leone', t)}${swayIcon(Object.entries(TINT_FX[t])[0])}</div>`).join(''),
+      text:'Dà un piccolo vantaggio e un piccolo svantaggio. Rosso e nero colpiscono più forte, oro e verde resistono di più, azzurro e argento sono più veloci. Al naturale non cambia nulla.' },
     { title:'Lo sfondo è la magia',
       art: () => ORDER.map(t => `<svg viewBox="26 8 248 350"><path d="${SHIELD_PATH}" fill="${T[t].hex}" stroke="#8a7650" stroke-width="10"/></svg>`).join(''),
       text:'I metalli proteggono: l\'oro fa da barriera, l\'argento cura. Gli smalti attaccano. Più scudo occupa un colore, più la sua magia è forte. Guadagni 1 mana a round e ogni magia ne costa 2.' },
     { title:'Abbatti la torre',
       art: () => `${token('torre', 'nat')}`,
-      text:'Vinci se cade la torre nemica, o se elimini tutte le truppe. La torre tira a chi si avvicina: prima apri la strada, poi attacca. E non lasciare sguarnita la tua.' }
+      text:'Vinci se cade la torre nemica, o se elimini tutte le truppe. La torre tira a chi si avvicina, e ogni tre round ne esce una piccola recluta presa dal tuo scudo.' }
   ];
   let tut = -1;
   function showTut(i, focus = true) {
@@ -414,6 +404,14 @@ h3{font-size:1rem;margin:14px 0 6px}
   };
   const dot = t => `<span class="dot" style="background:${T[t].hex}"></span>${T[t].it}`;
 
+  /* Piccola icona con + o − */
+  const STAT_ICON = {
+    forza:'<path d="M27 2 L30 5 L14 22 L10 18 Z" fill="currentColor"/><path d="M6 16 L16 26 M10 22 L3 29" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>',
+    res:'<path d="M16 29 C4 20 2 14 2 9 C2 4 6 2 9 2 C13 2 15 5 16 7 C17 5 19 2 23 2 C26 2 30 4 30 9 C30 14 28 20 16 29 Z" fill="currentColor"/>',
+    vel:'<path d="M5 6 L15 16 L5 26 M16 6 L26 16 L16 26" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'
+  };
+  const swayIcon = ([k, d]) => `<span class="${d < 0 ? 'down' : 'up'}">${d < 0 ? '−' : '+'}<svg viewBox="0 0 32 32" aria-hidden="true">${STAT_ICON[k]}</svg></span>`;
+
   function renderPop() {
     const pop = $('pop');
     if (open < 0) return;
@@ -426,14 +424,15 @@ h3{font-size:1rem;margin:14px 0 6px}
     const beasts = Object.entries(ROLES).map(([role, label]) => `<div class="role" role="group" aria-label="${label}"><h3>${label}</h3>` + Object.entries(CREATURES).filter(([, k]) => k.ruolo === role).map(([id, k]) =>
       tile('c:' + id, f.creature === id, k.name, `<span class="pic" style="background:${bg.hex}">${img(id, tokenOf(f))}</span>`, `title="${k.abil}"`)).join('') + '</div>').join('');
 
-    const stats = [['Truppa', sizeOf(f.creature)], ['Attacco', c.forza], ['Salute', c.res], ['Velocità', c.vel], ['Raggio', c.range || 1]];
-    const sheet = `<div class="sheet"><dl>${stats.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+    const n = sizeOf(f.creature), tid = f.nat ? null : f.tint, st = statsOf(f.creature, tid), fx = TINT_FX[tid] || {};
+    const stats = [['Truppa', n], ['Attacco', Math.round(n * st.forza), 'forza'], ['Salute', Math.round(n * st.res), 'res'], ['Velocità', st.vel, 'vel'], ['Raggio', c.range || 1]];
+    const sheet = `<div class="sheet"><dl>${stats.map(([k, v, id]) => `<div${fx[id] ? ` class="${fx[id] > 0 ? 'up' : 'down'}"` : ''}><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
       <p>${c.abil}</p><p>${ROLE_HINT[c.ruolo]}</p>
-      <p><strong>Colore:</strong> ${f.nat ? 'al naturale, né forte né debole' : `danni ×1,5 contro ${dot(T[f.tint].beats)}, ×0,75 contro ${dot(T[f.tint].weak)}`}</p></div>`;
+      <p><strong>Colore:</strong> ${f.nat ? 'al naturale, nessun cambio' : `${dot(f.tint)}, ${swayText(f.tint).join(', ')}`}</p></div>`;
 
     const tints = `<h3>Colore</h3><div class="grid tints">` + [...ORDER, 'nat'].map(t =>
-      tile('t:' + t, tokenOf(f) === t, t === 'nat' ? 'Natura' : cap(T[t].it), `<span class="pic">${img(f.creature, t)}</span>`,
-        t === 'nat' ? 'title="Al naturale: né forte né debole contro gli altri colori"' : '')).join('') + '</div>';
+      tile('t:' + t, tokenOf(f) === t, t === 'nat' ? 'Natura' : cap(T[t].it), `<span class="pic">${img(f.creature, t)}</span><span class="sway">${t === 'nat' ? '–' : Object.entries(TINT_FX[t]).map(swayIcon).join('')}</span>`,
+        `title="${t === 'nat' ? 'Al naturale: nessun cambio' : `${cap(T[t].it)}: ${swayText(t).join(', ')}`}"`)).join('') + '</div>';
 
     const grounds = ORDER.map(t => {
       const same = !f.nat && t === f.tint;
@@ -617,7 +616,6 @@ h3{font-size:1rem;margin:14px 0 6px}
 
   normalize();
   renderForms();
-  renderWheel();
   renderShield();
   placePop();
   $('shield').classList.add('hello');

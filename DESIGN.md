@@ -9,7 +9,7 @@ Bozza 0.6. Tattico a turni su esagoni: disegni uno scudo araldico e quello che d
 | Sullo scudo | In battaglia |
 |---|---|
 | **Figura** | una truppa: quante creature e con quali abilità |
-| **Colore della figura** | contro chi è forte o debole |
+| **Colore della figura** | un piccolo vantaggio e un piccolo svantaggio |
 | **Sfondo** | la magia |
 | **Partizione** | com'è composta la squadra |
 
@@ -19,18 +19,28 @@ Prima di aggiungere una regola: si riesce a leggerla sullo scudo? Se no, non ent
 
 | Forma | Truppe | Magie | Grandezza dei gruppi | Vittorie misurate |
 |---|---|---|---|---|
-| Semplice | 3 uguali | 1 forte | ×1,2 | 52% |
-| Bipartito | 2 + 2 | 2 medie | ×1 | 52% |
-| Quadripartito | 4 diverse | 4 deboli | ×1,07 | 46% |
+| Semplice | 3 uguali | 1 forte | ×1,18 | 48% |
+| Bipartito | 2 + 2 | 2 medie | ×1 | 56% |
+| Quadripartito | 4 diverse | 4 deboli | ×1,08 | 46% |
 
 - Unica regola di composizione: figura e sfondo di colore diverso. Gli sfondi si possono ripetere.
-- Ogni figura può essere in una delle 6 tinte o **al naturale** (colori fuori dalle 6 tinte, né forte né debole).
+- Ogni figura può essere in una delle 6 tinte o **al naturale** (colori fuori dalle 6 tinte, nessun vantaggio né svantaggio).
 - **Forza della magia** = quanto scudo occupa il suo colore: un quarto 1, metà 2, tre quarti o tutto 3. Due campi dello stesso colore danno una sola magia, più forte.
 - Niente Punti Arma, posti vuoti o quantità da scegliere: la grandezza del gruppo la decide la creatura.
 
-### Ruota dei colori
+### Il colore della figura
 
-Or → Sinople → Sable → Azur → Gueules → Argent → Or. Ogni colore fa **×1,5** danni al successivo e **×0,75** al precedente. Vale per attacchi (colore della figura) e magie offensive (sfondo). Barriere e cure non usano i colori.
+| Colore | Vantaggio | Svantaggio | Vittorie misurate |
+|---|---|---|---|
+| Rosso | +10% attacco | −10% salute | 51% |
+| Nero | +5% attacco | −1 velocità | 58% |
+| Oro | +5% salute | −1 velocità | 55% |
+| Verde | +10% salute | −5% attacco | 53% |
+| Azzurro | +1 velocità | −20% attacco | 44% |
+| Argento | +1 velocità | −20% salute | 47% |
+| Al naturale | – | – | 43% |
+
+Rosso e nero colpiscono più forte, oro e verde resistono di più, azzurro e argento sono più veloci. Il vantaggio non dipende dal nemico: non ci sono confronti tra colori, né per gli attacchi né per le magie. La ruota dei contrasti delle bozze precedenti è stata tolta perché complicava senza dare nulla.
 
 ## 3. Le truppe
 
@@ -38,23 +48,24 @@ Una truppa è una pedina con un numero. Attacco e salute sono **a testa**: la tr
 
 | Creatura | Ruolo | Truppa | Attacco | Salute | Velocità | Raggio | Abilità | Vittorie misurate |
 |---|---|---|---|---|---|---|---|---|
-| **Leone** | Terra | 6 | 3 | 9 | 4 | 1 | Assalto: +1 Attacco a testa se prima ha percorso almeno 2 esagoni. | 53% |
+| **Leone** | Terra | 6 | 3 | 10 | 4 | 1 | Assalto: +1 Attacco a testa se prima ha percorso almeno 2 esagoni. | 53% |
 | **Cinghiale** | Terra | 8 | 2 | 12 | 3 | 1 | Testardo: risponde a ogni attacco ravvicinato, non solo al primo del round. | 52% |
 | **Cavallo** | Terra | 6 | 3 | 10 | 6 | 1 | Galoppo: la creatura di terra più veloce. | 52% |
-| **Gigante** | Terra | 3 | 6 | 29 | 2 | 1 | Sfondatore: danni doppi alle torri. | 49% |
+| **Gigante** | Terra | 3 | 6 | 30 | 2 | 1 | Sfondatore: danni doppi alle torri. | 49% |
 | **Aquila** | Volo | 9 | 2 | 6 | 6 | 1 | Picchiata: chi viene attaccato non risponde. In volo supera rocce e truppe. | 56% |
 | **Grifone** | Volo | 6 | 3 | 10 | 5 | 1 | Colpisci e fuggi: dopo l'attacco può usare il movimento rimasto. In volo supera rocce e truppe. | 49% |
 | **Angelo** | Volo | 5 | 4 | 10 | 5 | 1 | Benedizione: a fine turno cura la truppa vicina più ferita. In volo supera rocce e truppe. | 45% |
-| **Arciere** | Tiro | 8 | 2 | 9 | 2 | 4 | Tiro lungo: colpisce fino a 4 esagoni senza risposta. Da vicino fa metà danni; le rocce fermano il tiro. | 48% |
-| **Centauro** | Tiro | 5 | 2 | 20 | 4 | 3 | Tiro in corsa: colpisce fino a 3 esagoni senza risposta. Da vicino fa metà danni; le rocce fermano il tiro. | 47% |
+| **Arciere** | Tiro | 8 | 2 | 8 | 2 | 4 | Tiro lungo: colpisce fino a 4 esagoni senza risposta. Da vicino fa metà danni; le rocce fermano il tiro. | 48% |
+| **Centauro** | Tiro | 5 | 2 | 19 | 4 | 3 | Tiro in corsa: colpisce fino a 3 esagoni senza risposta. Da vicino fa metà danni; le rocce fermano il tiro. | 49% |
 
 - **Terra**: cinghiale e gigante reggono bene chi vola; il cavallo raggiunge chi tira. **Volo**: scavalca rocce e truppe e piomba su chi tira. **Tiro**: logora i lenti e soffre chi arriva in fretta. Non ci sono bonus tra ruoli: viene da velocità, gittata e risposte.
 - **Disegni fuori dal gioco**: viverna, fuciliere, fante e cavaliere sono pronti per diventare aspetti alternativi di grifone, arciere, cinghiale e cavallo. Lupo, serpente e albero sono da parte. Gli scudi salvati con le creature di prima si aprono lo stesso.
 
 ## 4. La battaglia
 
-- **Plancia** 9×9 speculare (le righe dispari hanno un esagono in meno), con quattro rocce. Il terreno non dà bonus.
-- **Torre**: una per squadra, a metà del lato corto, con lo scudo della casata. 65 di salute, immobile, raggiungibile da tre esagoni soltanto. A inizio round fa 8 danni alla truppa nemica più vicina entro 3 esagoni. Non risponde agli attacchi, non ha colore, le magie non la toccano.
+- **Plancia** 9×9 speculare (le righe dispari hanno un esagono in meno), con quattro rocce. Prato, sentiero, fiori e sassi cambiano col seed e sono solo estetici.
+- **Torre**: una per squadra, a metà del lato corto, con lo scudo della casata. 85 di salute, immobile, raggiungibile da tre esagoni soltanto. A inizio round fa 8 danni alla truppa nemica più vicina entro 3 esagoni. Non risponde agli attacchi, non ha colore, le magie non la toccano.
+- **Reclute**: ogni tre round da ogni torre esce una piccola truppa, un terzo del normale, presa a turno dalle figure dello scudo. Agisce subito. Se gli esagoni attorno alla torre sono occupati, non esce.
 - **Fine**: vince chi abbatte la torre o elimina tutte le truppe. Dopo 20 round vince la torre messa meglio; a parità, chi ha più salute in campo.
 - **Turno**: agiscono le truppe dalla più veloce; a parità le squadre si alternano e parte sempre la stessa, scelta dal seed. Una truppa si muove e poi attacca.
 - **Risposta**: chi viene attaccato da vicino e sopravvive risponde, una volta a round, con le creature rimaste.
@@ -66,26 +77,27 @@ Una riserva di mana per casata: +1 a round, massimo 4. Ogni magia costa 2 e se n
 
 | Sfondo | Magia | Effetto | Forza 1 | Forza 2 | Forza 3 | Vittorie misurate (1 / 2 / 3) |
 |---|---|---|---|---|---|---|
-| Or | Egida dell'Aurora | barriera su una truppa | 14 | 22 | 29 | 48 / 49 / 47% |
-| Argent | Rugiada Lunare | cura una truppa e le alleate vicine | 8 | 11 | 17 | 50 / 50 / 49% |
-| Gueules | Vampa | danni a un nemico e a chi gli sta accanto | 8 | 10 | 13 | 48 / 49 / 50% |
-| Azur | Onda d'Urto | danni a tutti i nemici in linea | 8 | 10 | 15 | 49 / 45 / 49% |
-| Sable | Mano dell'Abisso | danni a un nemico, che salta il turno | 3 | 9 | 15 | 53 / 56 / 55% |
-| Sinople | Groviglio | danni a un nemico, che resta bloccato | 6 | 13 | 19 | 52 / 51 / 50% |
+| Or | Egida dell'Aurora | barriera su una truppa | 14 | 22 | 29 | 46 / 54 / 45% |
+| Argent | Rugiada Lunare | cura una truppa e le alleate vicine | 8 | 11 | 17 | 50 / 52 / 52% |
+| Gueules | Vampa | danni a un nemico e a chi gli sta accanto | 8 | 10 | 13 | 53 / 51 / 48% |
+| Azur | Onda d'Urto | danni a tutti i nemici in linea | 8 | 10 | 15 | 52 / 45 / 54% |
+| Sable | Mano dell'Abisso | danni a un nemico, che salta il turno | 3 | 9 | 15 | 52 / 46 / 49% |
+| Sinople | Groviglio | danni a un nemico, che resta bloccato | 6 | 13 | 19 | 47 / 52 / 52% |
 
 ## 5. Equilibrio
 
-`node tools/balance.mjs` fa giocare l'IA contro sé stessa con le regole vere: `creature`, `magie`, `forme`, `stili`. Obiettivo 45–55%, tollerato 40–60%. Vale per l'IA, non per le persone: i valori vanno confermati giocando.
+`node tools/balance.mjs` fa giocare l'IA contro sé stessa con le regole vere: `creature`, `colori`, `magie`, `forme`, `stili`. Obiettivo 45–55%, tollerato 40–60%. Vale per l'IA, non per le persone: i valori vanno confermati giocando.
 
-- La torre decide il 60.3% delle partite nella prova tra creature.
-- **Stili**: puntare sulla torre vince il 49%, giocare misto il 47%, eliminare prima le truppe il 54%.
+- La torre decide il 58,3% delle partite nella prova tra creature. Una partita dura 6-8 round: torre più robusta e reclute l'hanno allungata di un paio di round.
+- Un esagono di velocità vale molto più di un 10% di attacco o di salute: con malus uguali per tutti, azzurro e argento vincevano il 73%.
+- **Stili**: puntare sulla torre vince il 48%, giocare misto il 45%, eliminare prima le truppe il 56%.
 - Chi muove per primo vince circa il 50%. Alternare chi inizia a ogni round dava due mosse di fila e decideva le partite: non reintrodurlo.
 - **Errore storico**: fino alla bozza 0.5 le creature di terra si muovevano di un solo esagono per volta, qualunque fosse la velocità, e l'IA non proseguiva. Le misure di allora non sono confrontabili con queste.
 
 ## 6. Interfaccia
 
 - **Editor**: uno scudo gigante da cliccare. Ogni campo apre un popup con figure divise per ruolo, scheda, colore, sfondo. Tutorial in 4 schede, riaperto dal pulsante *?*.
-- **Battaglia**: la plancia è la scena. In alto squadre, ordine dei turni e salute delle due torri; in basso la truppa puntata, le magie e *Attendi*. Su ogni truppa il numero di creature. Una sola frase di suggerimento, con danni e caduti previsti.
+- **Battaglia**: la plancia è la scena e riempie lo spazio, senza cornice attorno. In alto squadre, ordine dei turni e salute delle due torri; in basso la truppa puntata, le magie e *Attendi*. Su ogni truppa il numero di creature. Una sola frase di suggerimento, con danni e caduti previsti.
 - **Avversario**: generato da un seed (`#seed=...`); `classico` è sempre Casa del Cinghiale.
 - **IA**: prova ogni esagono raggiungibile e ogni bersaglio e sceglie lo scambio migliore; nei primi round evita di esporsi. `FOCUS` regola quanto le interessa la torre.
 - **Accessibilità**: tratteggi araldici per ogni tinta nell'editor, tastiera (`1`–`4` magie, `Spazio` attendi, `Esc` annulla, `+` `-` `0` zoom), *riduci movimento* rispettato.

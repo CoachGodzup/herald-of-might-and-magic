@@ -6,7 +6,7 @@ import { loadGame, MODES } from '../tools/balance.mjs';
 
 const g = loadGame();
 const field = (cre, animal = null, bg = 'nero') => ({ cre, animal, bg });
-/* Una truppa a testa, messe dove serve; le altre vengono tolte. Al naturale: nessun contrasto di colore. */
+/* Una truppa a testa, messe dove serve; le altre vengono tolte. Al naturale: il colore non cambia nulla. */
 function duel(cre, at, foe = 'leone', foeAt = [8, 8], { tint = null, foeTint = null, bg = 'nero' } = {}) {
   g.COMP.A = g.company('a', 'bipartito', [field(cre, tint, bg), field('leone')]);
   g.COMP.B = g.company('b', 'bipartito', [field(foe, foeTint), field('leone')]);
@@ -24,6 +24,8 @@ test('editor e plancia hanno gli stessi valori di creature, forme e magie', () =
   const spells = s => [...s.matchAll(/spell:(?:'[^']+'|"[^"]+"), effect:'\w+', vals:\[[\d,]+\]/g)].map(m => m[0]);
   const beasts = s => [...s.matchAll(/^ {4}\w+: +\{ name:.*ruolo:.*$/gm)].map(m => m[0].replace(/,$/, '')).filter(l => !l.includes("ruolo:'torre'"));
   const bulk = s => [...s.matchAll(/fields:(\d), figures:(\d), bulk:([\d.]+)/g)].map(m => m[0]);
+  const tints = s => s.slice(s.indexOf('const TINT_FX'), s.indexOf('const swayText'));
+  assert.ok(tints(ed).length > 400); assert.equal(tints(ed), tints(pl));
   assert.equal(spells(ed).length, 6); assert.equal(beasts(ed).length, 9); assert.equal(bulk(ed).length, 3);
   assert.deepEqual([spells(ed), beasts(ed), bulk(ed)], [spells(pl), beasts(pl), bulk(pl)]);
 });
@@ -105,13 +107,34 @@ test('abilità: assalto del leone, sfondatore del gigante, benedizione dell\'ang
   g.bless(a.u); assert.ok(a.mate.hp > 1 && a.mate.hp <= a.mate.maxHp); assert.equal(all, 2);
 });
 
-test('colori: ×1,5 e ×0,75 sulla ruota, neutro al naturale, nessun errore in nessun caso', () => {
-  const dmg = (a, b) => { const { u, e } = duel('leone', [3, 4], 'leone', [4, 4], { tint: a, foeTint: b }); const p = g.attackPreview(u, e).dmg; g.doAttack(u, e); return p; };
-  const base = dmg(null, null);
-  for (const t of Object.keys(g.T)) {
-    assert.equal(dmg(t, g.T[t].beats), Math.round(base * 1.5)); assert.equal(dmg(t, g.T[t].weak), Math.round(base * .75));
-    assert.equal(dmg(t, null), base); assert.equal(dmg(null, t), base);
+test('colori: un vantaggio e uno svantaggio a testa, gli stessi contro chiunque; al naturale nessuno', () => {
+  for (const c of [...g.ROSTER, 'torre']) { const { forza, res, vel } = g.CREATURES[c]; assert.deepEqual(g.statsOf(c, null), { forza, res, vel }); }
+  assert.deepEqual(Object.keys(g.TINT_FX).sort(), Object.keys(g.T).sort());
+  const pairs = new Set();
+  for (const [t, fx] of Object.entries(g.TINT_FX)) {
+    const [[up, a], [down, b]] = Object.entries(fx), base = g.statsOf('leone', null), s = g.statsOf('leone', t);
+    assert.ok(a > 0 && b < 0 && s[up] > base[up] && s[down] < base[down], t); pairs.add(up + down);
+    const dmg = foeTint => { const { u, e } = duel('leone', [3, 4], 'leone', [4, 4], { tint: t, foeTint }); return g.attackPreview(u, e).dmg; };
+    assert.equal(new Set([null, ...Object.keys(g.T)].map(dmg)).size, 1, t + ': il danno non dipende dal colore del nemico');
   }
+  assert.equal(pairs.size, 6, 'sei colori, sei coppie diverse');
+  for (const c of g.ROSTER) assert.ok(g.statsOf(c, 'oro').vel >= 1, c);
+});
+
+test('reclute: ogni tre round, dalle figure dello scudo a turno; se la torre è circondata non escono', () => {
+  g.COMP.A = g.COMP.B = g.company('x', 'bipartito', [field('cinghiale', 'oro'), field('aquila', null)]); g.newGame('x');
+  const size = () => g.alive('A').length, start = size(), seen = [];
+  for (let n = 2; n <= 6; n++) {
+    const before = size(); g.startRound(n);
+    if (n % g.RECRUIT.every) assert.equal(size(), before); else { assert.equal(size(), before + 1); seen.push(g.alive('A').at(-1)); }
+  }
+  assert.equal(size(), start + 2);
+  assert.deepEqual(seen.map(u => [u.cre, u.tid]), [['cinghiale', 'oro'], ['aquila', null]]);
+  for (const u of seen) { assert.equal(g.hexDist(u.q, u.r, 0, 4), 1); assert.ok(g.count(u) < g.CREATURES[u.cre].n / 2); assert.equal(u.hp, u.maxHp); }
+  assert.equal(new Set(g.state().units.map(u => u.id)).size, g.state().units.length);
+  const free = g.neighbors(0, 4).filter(([q, r]) => g.inBoard(q, r) && !g.state().units.some(u => u.hp > 0 && u.q === q && u.r === r));
+  const foes = g.alive('B'); free.forEach(([q, r], i) => Object.assign(foes[i], { q, r, hp: 999 }));
+  const n = size(); g.startRound(9); assert.ok(size() <= n);
 });
 
 test('la torre tira a inizio round alla truppa più vicina entro 3 esagoni', () => {
@@ -169,6 +192,7 @@ test('bilanciamento: creature, forme, stili e magie restano vicini alla parità,
   inside(c.table, 38, 62, 'creatura');
   assert.ok(parseFloat(c.stats.torre) > 35, `la torre decide solo il ${c.stats.torre}`);
   assert.ok(parseFloat(c.stats.tempo) < 2, `tempo scaduto ${c.stats.tempo}`);
+  inside(MODES.colori(g, 100).table, 36, 64, 'colore');
   inside(MODES.forme(g, 400).table, 38, 62, 'forma');
   inside(MODES.stili(g, 400).table, 36, 64, 'stile');
   for (const [l, r] of Object.entries(MODES.magie(g, 120))) inside(r.table, 38, 62, 'magia di livello ' + l);

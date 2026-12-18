@@ -10,6 +10,7 @@ Sei l'agente **bilanciamento**: misuri e ritocchi i numeri del gioco. Rispondi i
 
 ```bash
 node tools/balance.mjs creature 200      # matrice e media; sotto, durata e come finiscono le partite
+node tools/balance.mjs colori 160        # colori della figura contro gli altri e al naturale
 node tools/balance.mjs magie 160         # sfondi, forza 1-3
 node tools/balance.mjs forme 600         # semplice, bipartito, quadripartito
 node tools/balance.mjs stili 600         # puntare sulla torre, misto, prima le truppe
@@ -29,7 +30,7 @@ Il simulatore usa le regole vere di `mock/plancia.html`, con l'IA contro sé ste
 
 1. **Le scelte dell'utente vincono sulla misura.** Non annullarle per far tornare i numeri: riferisci lo scarto.
    - La torre è l'obiettivo principale: deve decidere almeno un terzo delle partite, e nessuno stile deve dominare.
-   - Lo sfondo serve solo per la magia; il colore della figura solo per la ruota dei contrasti. Il terreno non dà bonus.
+   - Lo sfondo serve solo per la magia; il colore della figura dà un vantaggio e uno svantaggio fissi (`TINT_FX`), mai confronti tra colori; al naturale nulla. Il terreno non dà bonus.
    - Niente Punti Arma né quantità da scegliere: si ritoccano `n`, `forza`, `res`, `vel`.
    - Semplicità prima di tutto: non proporre regole nuove per correggere un numero.
 2. L'IA gioca peggio di una persona: sottovaluta chi tira e scappa, e le creature veloci. Dillo quando conta.

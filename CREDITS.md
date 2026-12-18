@@ -86,18 +86,15 @@ Tutti **CC0 1.0**, scaricati da OpenGameArt: **Kenney** [RPG Sounds](https://ope
 | `cura.mp3` | Rugiada Lunare | `glass_002.ogg`, `glass_005.ogg`, `bell_03.ogg` |
 | `scudo.mp3` | Egida dell'Aurora | `forceField_003.ogg`, `metal_05.ogg` |
 
-## Scenografia e caselle della plancia — Kenney Hexagon Pack
+## Rocce e terreno della plancia — Kenney Hexagon Pack
 
-Rocce, alberi, tende, castello, rovine e le trame delle caselle vengono dall'**Hexagon Pack** di **Kenney** (Kenney Vleugels, [kenney.nl](https://kenney.nl/assets/hexagon-pack)), licenza **CC0 1.0**, scaricato da [OpenGameArt](https://opengameart.org/content/hexagon-pack-310x).
+Rocce, sassi e le trame del terreno vengono dall'**Hexagon Pack** di **Kenney** (Kenney Vleugels, [kenney.nl](https://kenney.nl/assets/hexagon-pack)), licenza **CC0 1.0**, scaricato da [OpenGameArt](https://opengameart.org/content/hexagon-pack-310x).
 
 | File in `assets/kenney/hexagon-pack/` | Originale | Modifiche |
 |---|---|---|
-| `tile-rosso.svg` | terreno *Mars* | Portato sulla tinta desaturata del gioco |
-| `tile-verde.svg` | terreno *Grass* | Come sopra |
-| `tile-nero.svg` | terreno *Stone* | Come sopra, scurito |
-| `tile-azzurro.svg` | terreno *Sand* | Ricolorato in azzurro: il pacchetto non ha un terreno blu e le dune diventano onde |
-| `tent1.svg` | tenda blu | Ricolorata in cremisi per la squadra 1 |
-| gli altri SVG | oggetti | Estratti dal foglio vettoriale, ombre di nuovo trasparenti |
+| `tile-prato.svg` | terreno *Grass* | Portato sulla tinta del prato |
+| `tile-terra.svg` | terreno *Mars* | Portato sulla tinta della terra battuta |
+| `rock*.svg`, `stone*.svg` | oggetti | Estratti dal foglio vettoriale, ombre di nuovo trasparenti |
 
 La `License.txt` originale è nella cartella. `tools/build-scenery.py` rifà gli SVG, scrive `assets/kenney/scenery.json` e aggiorna la copia incorporata in `mock/plancia.html`.
 

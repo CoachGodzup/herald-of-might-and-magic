@@ -20,13 +20,9 @@ test('la scenografia incorporata nella plancia coincide con scenery.json', () =>
   assert.equal(inline, read('assets/kenney/scenery.json'));
 });
 
-test('ogni decorazione usata dalla plancia esiste', () => {
-  const page = read('mock/plancia.html'), scenery = JSON.parse(read('assets/kenney/scenery.json'));
-  const props = page.slice(page.indexOf('const PROPS_BACK'), page.indexOf('const GROUND'));
-  const used = [...props.matchAll(/\['(\w+)'/g)].map(m => m[1]);
-  assert.ok(used.length > 30);
-  const tiles = ['rosso', 'verde', 'azzurro', 'nero'].map(t => 'tile-' + t);
-  for (const n of [...used, 'rock1', 'rock2', 'rock3', 'rock4', ...tiles]) assert.ok(scenery[n], n);
+test('la plancia ha tutte le rocce e i terreni che usa, e nient\'altro', () => {
+  const scenery = JSON.parse(read('assets/kenney/scenery.json'));
+  assert.deepEqual(Object.keys(scenery).sort(), ['rock1', 'rock2', 'rock3', 'rock4', 'stone1', 'stone2', 'tile-prato', 'tile-terra']);
 });
 
 test('ogni pacchetto Kenney ha licenza e voce nei crediti', () => {
