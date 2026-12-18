@@ -1,0 +1,589 @@
+# Herald of Might and Magic — Design Document
+
+| | |
+|---|---|
+| **Titolo di lavoro** | Herald of Might and Magic |
+| **Genere** | Tattico a turni su griglia esagonale, schermaglia 1v1 |
+| **Piattaforma** | Browser desktop (HTML5 / WebGL), nessuna installazione |
+| **Modalità (MVP)** | Schermaglia contro IA; hotseat locale come estensione |
+| **Durata partita** | 15–25 minuti (6–10 round) |
+| **Lingue** | Italiano, Inglese |
+| **Versione** | Bozza 0.5 — 18 dicembre 2026 |
+
+> **Mock interattivi** (si aprono direttamente nel browser, senza dipendenze):
+> - [`mock/creazione-scudo.html`](mock/creazione-scudo.html) — **editor dello stemma v0.5**: per ogni campo si sceglie l'animale, il suo colore e lo sfondo a contrasto (che è la magia).
+> - [`mock/plancia.html`](mock/plancia.html) — **plancia di gioco v0.5**: schermaglia completa giocabile contro un'IA semplice sulla mappa *Passo delle Rocche* (regole del cap. 6).
+
+---
+
+## 1. Visione in una frase
+
+> Scegli uno **stemma** (semplice, bipartito o quadripartito) e, per ogni campo, un **animale** (creatura), il suo **colore** (una tinta o *al naturale*) e uno **sfondo a contrasto** che è la **magia** del campo: offensiva se lo sfondo è uno smalto, difensiva se è un metallo. Il colore dell'animale è il tipo delle tue pedine e decide i contrasti dei loro attacchi; lo sfondo decide la magia e non si ripete tra i campi. Schiera fino a **8 creature araldiche** (8, 4 + 4 o 2 + 2 + 2 + 2), lascia vuoti gli slot che vuoi per rendere più potenti le tue magie, e vinci la schermaglia sconfiggendo ogni creatura nemica su una griglia esagonale isometrica.
+
+### Pilastri di design
+
+1. **Lo stemma è la tua magia.** Ogni campo ha uno sfondo a contrasto che dà l'incantesimo del campo; la forma dello stemma fissa gli slot di colore disponibili e il livello base delle magie, e ogni slot lasciato vuoto rende più potente la magia di quel campo.
+2. **Ogni colore è una lama a doppio taglio.** Ogni smalto o metallo corrisponde a una magia, contrasta bene uno smalto (vantaggio) ed è debole contro un altro (svantaggio). Il contrasto vale per gli **attacchi delle creature** (in base al **colore dell'animale**) e per gli **incantesimi offensivi** (in base allo **sfondo**).
+3. **Un campo, un animale, uno sfondo.** Ogni campo dello stemma sceglie una creatura (l'animale), il suo colore (una tinta, ripetibile in altri campi, oppure *al naturale*) e uno sfondo a contrasto (metallo su smalto o smalto su metallo), diverso da quello degli altri campi; lo scudo raffigura l'animale di ogni campo una volta sola. Il colore dell'animale è il tipo delle pedine; lo sfondo è la magia del campo.
+4. **Il mana si carica col tempo.** Ogni magia dello stemma ha la sua Carica: più l'incantesimo è forte, più round impiega a caricarsi.
+5. **Araldica viva e libera.** Le creature sono figure araldiche di pubblico dominio prese da Wikimedia Commons, ricolorabili in ogni smalto o lasciate *al naturale*.
+
+---
+
+## 2. Flusso di gioco
+
+```
+Home ─▶ Schermaglia (mappa, difficoltà) ─▶ Editor Stemma* ─▶ Compagnia ─▶ Schieramento ─▶ Battaglia ─▶ Esito
+                                                │
+                                                └─ (stemma salvato e riusabile)
+```
+
+\* **La creazione dello stemma è obbligatoria** prima di ogni partita: si crea uno stemma nuovo o se ne richiama uno salvato.
+
+1. **Home**: titolo, *Schermaglia*, *Sfida in due* (hotseat, post-MVP), *Crediti*, *Impostazioni*.
+2. **Schermaglia**: si sceglie mappa e difficoltà. A difficoltà Facile/Normale l'avversario (IA) mostra in anticipo stemma e compagnia; a Difficile li rivela solo dopo la conferma.
+3. **Editor Stemma**: forma, animali, colore di ogni animale, sfondo a contrasto (magia) di ogni campo, nome della casata; lo scudo disegna l'animale scelto in ogni campo, una volta sola (cap. 3.4–3.5).
+4. **Compagnia**: per ogni campo si sceglie quante pedine schierare (fino a 8 / 4 / 2, oppure *niente*); le pedine sono nel colore dell'animale del campo, oppure *al naturale* (scelta fatta nell'editor); gli slot non schierati restano vuoti e potenziano la magia del campo (cap. 5).
+5. **Schieramento**: le creature occupano gli esagoni delle 2 colonne posteriori del proprio lato.
+6. **Battaglia** (cap. 6).
+7. **Esito**: vittoria, sconfitta o pareggio; statistiche; rigioca / cambia stemma.
+
+---
+
+## 3. Sistema araldico
+
+### 3.1 Tinte, magie e incantesimi
+
+L'interfaccia usa i **nomi araldici francesi** delle tinte (Or, Argent, Gueules, Azur, Sable, Sinople); le spiegazioni e i testi di regola usano l'**italiano** (oro, argento, rosso, azzurro, nero, verde). Le tinte sono metà **metalli** (Oro, Argento) e metà **smalti** (Gueules, Azur, Sable, Sinople).
+
+| Tinta (FR) | Italiano | Tipo | Colore (HEX) | Sigla | Magia | Incantesimo | Tipo di magia | Tema |
+|---|---|---|---|---|---|---|---|---|
+| **Or** | oro | Metallo | `#E0A81E` | OR | Splendore | Egida dell'Aurora | difensiva (barriera) | luce, sole, protezione |
+| **Argent** | argento | Metallo | `#C9D0D8` | AR | Luna | Rugiada Lunare | difensiva (cura) | luna, cura |
+| **Gueules** | rosso | Smalto | `#C62828` | GU | Fiamma | Vampa | offensiva (danno) | fuoco |
+| **Azur** | azzurro | Smalto | `#1E5AA8` | AZ | Marea | Onda d'Urto | offensiva (danno, area) | acqua, tempesta |
+| **Sable** | nero | Smalto | `#1B1B1F` | SA | Ombra | Mano dell'Abisso | offensiva (danno + rallentato) | tenebre, abisso |
+| **Sinople** | verde | Smalto | `#1B7F4B` | SI | Radice | Groviglio | offensiva (danno + bloccato) | natura, radici |
+
+- **Tipo di magia = tipo di tinta dello sfondo**: uno **smalto** dà sempre una magia **offensiva** (danno, che usa il contrasto); un **metallo** dà sempre una magia **difensiva** (cura o barriera, che non usa il contrasto).
+- Le pelli araldiche (armellino, vaio) e la porpora sono previste come espansione futura, non nel MVP.
+
+### 3.2 La ruota dei contrasti
+
+Ogni tinta **contrasta bene** con una sola altra (la domina) ed è **debole** contro una terza (quella che la domina). Con le altre tre è neutra.
+
+```
+   ORO ───────▶ VERDE
+    ▲              │
+    │              ▼
+ ARGENTO         NERO
+    ▲              │
+    │              ▼
+  ROSSO ◀────── AZZURRO
+```
+
+La freccia `A ─▶ B` significa: **A contrasta bene B** (A batte B; B è debole contro A).
+
+| Tinta | Contrasta bene (batte) | È debole contro | Motivazione |
+|---|---|---|---|
+| Or | Sinople | Argent | lo Splendore inaridisce la Radice |
+| Sinople | Sable | Or | le Radici spaccano la Terra |
+| Sable | Azur | Sinople | l'Abisso inghiotte la Marea |
+| Azur | Gueules | Sable | la Marea spegne la Fiamma |
+| Gueules | Argent | Azur | la Fiamma fonde l'Argento |
+| Argent | Or | Gueules | la Luna eclissa il Sole |
+
+**Moltiplicatore di contrasto `M`** (attacco di una creatura o incantesimo offensivo di tinta A contro una creatura di tinta B):
+
+| Caso | M |
+|---|---|
+| A contrasta bene B | **×1,5** |
+| B contrasta bene A (A è debole contro B) | **×0,75** |
+| Altrimenti, oppure A o B sono *al naturale* | **×1,0** |
+
+**Dove si applica il contrasto:**
+
+- **Attacchi in mischia** (attacco e ritorsione): la tinta è il **colore dell'animale** della creatura.
+- **Incantesimi offensivi** (Vampa, Onda d'Urto, Mano dell'Abisso, Groviglio): la tinta è lo **sfondo** del campo che dà l'incantesimo; il contrasto si valuta contro il colore dell'animale del bersaglio (per l'Onda d'Urto, contro ogni bersaglio colpito).
+- **Incantesimi difensivi** (Egida dell'Aurora, Rugiada Lunare): **non usano il contrasto** (né moltiplicatori né penalità).
+
+### 3.3 Al naturale
+
+Una creatura *al naturale* non ha smalto: **non dà né subisce vantaggi o svantaggi di contrasto** (M = 1 in ogni caso), sia in attacco sia in difesa (dagli attacchi e dalle magie offensive). È un'opzione **per campo**: le pedine di quel campo sono tutte *al naturale* — occupano gli slot (che quindi non danno il +1 livello) ma non prendono la tinta. Il campo conserva comunque il suo sfondo a contrasto, che resta la sua magia. È la scelta "sicura": non teme nessuno smalto, ma non sfrutta nessun contrasto.
+
+### 3.4 Lo stemma del giocatore
+
+Lo stemma è composto da **campi** (1, 2 o 4). Ogni campo sceglie:
+
+1. un **animale** (una delle 6 creature, oppure *niente*);
+2. il **colore dell'animale**: una delle 6 tinte, **ripetibile** in più campi (es. due campi con animali rossi), oppure *al naturale*;
+3. uno **sfondo a contrasto**, che è la **magia** del campo: deve essere di **tipo opposto** al colore dell'animale (metallo su smalto, smalto su metallo) e **diverso** da quello scelto negli altri campi. Sfondo smalto → incantesimo offensivo; sfondo metallo → incantesimo difensivo.
+
+La forma dello stemma decide quanti **slot di colore**, quante **pedine per campo** e quale **livello base** ha la magia di ogni campo:
+
+| Forma | Campi | Slot di colore | Pedine per campo | Livello base della magia |
+|---|---|---|---|---|
+| **Semplice** | 1 | 8 | 8 | **3** |
+| **Bipartito** (partito) | 2 | 4 + 4 | 4 | **2** |
+| **Quadripartito** (inquartato) | 4 | 2 + 2 + 2 + 2 | 2 | **1** |
+
+Conseguenze del vincolo «sfondo a contrasto e distinto»:
+
+- gli **sfondi** (cioè le magie dello stemma) sono sempre tinte diverse tra loro; gli **animali** possono ripetere lo stesso colore;
+- siccome i metalli sono solo due (Or, Argent), in uno stemma **al massimo 2 campi** possono avere uno sfondo metallo (quindi al massimo 2 magie difensive), mentre gli altri hanno per forza sfondo smalto (magie offensive);
+- un campo con sfondo smalto deve avere un animale di **metallo** (oro o argento); un campo con sfondo metallo deve avere un animale di **smalto**. In un quadripartito servono quindi almeno 2 campi con animale di metallo; in un semplice le possibilità sono: animale smalto + sfondo metallo (es. Grifone rosso su fondo Or), animale metallo + sfondo smalto (es. Leone d'oro su fondo Gueules), animale al naturale + sfondo libero.
+
+Lo stemma produce quattro effetti concreti:
+
+1. **Slot e creature.** Ogni campo dà un certo numero di slot (8 / 4 / 2) e una creatura: le pedine schierate del campo sono tutte di quel tipo, nel **colore dell'animale** (o *al naturale*). Ogni pedina non schierata lascia **vuoto** il suo slot: **+1 livello** alla magia del campo (quella dello sfondo), fino a 5. Un campo senza animale (*niente*) non schiera pedine e ha tutti gli slot vuoti.
+2. **Disegno sullo scudo.** Lo scudo raffigura **una volta** l'animale di ogni campo, nel suo colore (oro sugli smalti, rosso scuro sull'oro, azzurro sull'argento, argento sul nero) oppure in tonalità naturali se *al naturale*, sopra lo **sfondo** del campo (pieno, più il tratteggio della tinta). Un campo senza animale resta del solo sfondo.
+3. **Incantesimi.** Ogni campo dà l'incantesimo dello **sfondo**, al **livello** = livello base (3 / 2 / 1) + slot vuoti di quel campo, fino a un massimo di **5**. Esempi: stemma semplice con sfondo Gueules e 8 Leoni d'oro → Vampa di livello 3; togliendone 2 (2 slot vuoti) → Vampa di livello 5. Bipartito con sfondo Or (4 Grifoni rossi) e sfondo Azur (niente): Egida dell'Aurora L2 e Onda d'Urto L2 + 4 = L5 (oltre il tetto).
+4. **Carica.** Ogni magia dello stemma ha una **Carica** da 0 a 5. All'inizio di ogni tuo round ogni Carica sale di 1 (fino a 5); è comune a tutte le magie (non dipende dal livello). Lanciare un incantesimo costa tanti punti Carica quanti è il suo livello: livello 1 = pronto ogni round, livello 3 = ogni 3 round, livello 5 = ogni 5 round. All'inizio della battaglia le Cariche sono a 0 (prima ricarica all'inizio del round 1). Massimo **1 incantesimo per round** per lato.
+
+> **La scelta chiave: pedine o magia?** Ogni pedina non schierata toglie una creatura dal campo e aggiunge +1 livello (e +1 round di attesa per un lancio) alla magia di quel campo. La creatura di un campo è una sola (es. tutti Leoni), ma se ne possono schierare meno del massimo.
+> - **Semplice** (8 slot, 1 campo, sfondo Gueules, animale Or): 8 × Leone d'oro → Vampa L3; 7 × Leone d'oro (1 slot vuoto) → Vampa L4; 6 × Leone d'oro (2 vuoti) → Vampa L5. Oltre non serve: il livello massimo è 5.
+> - **Bipartito** (4 + 4): sfondo Or con 4 × Grifone rosso + sfondo Gueules con 4 × Leone d'oro → Egida dell'Aurora L2 e Vampa L2; 4 × Grifone rosso + 2 × Leone d'oro → Egida L2 e Vampa L4; sfondo Or con 4 × Grifone rosso + sfondo Azur *niente* → Egida L2 e Onda d'Urto L5.
+> - **Quadripartito** (2 + 2 + 2 + 2): sfondi Or, Gueules, Azur, Argent con animali di tipo opposto e 2 + 2 + 2 + 2 pedine → quattro magie L1; *niente* in un campo → la sua magia sale a L3 (1 + 2), le altre restano L1.
+
+### 3.5 Editor dello stemma (UI/UX)
+
+- **Anteprima scudo** in SVG (forma *heater*), aggiornata in tempo reale: sfondo di ogni campo con il suo tratteggio, **animale disegnato sullo scudo** (una volta per campo, con la sagoma della creatura come maschera ricolorabile), ombreggiatura e cornice metallica. Il pannello laterale mostra la ruota dei contrasti.
+- **Forma**: 3 pulsanti illustrati (Semplice / Bipartito / Quadripartito) con campi, pedine, animali e livello descritti.
+- **Campi**: per ogni campo, in quest'ordine:
+  1. **Colore dell'animale**: 6 pastiglie colore con sigla, nome francese e italiano, tipo, contrasti (▲ contrasta bene X, ▼ debole contro Y). Una tinta è disabilitata se non esiste per essa uno sfondo a contrasto libero (metalli o smalti già usati come sfondo dagli altri campi). Sotto: casella *Al naturale* per togliere la tinta al campo.
+  2. **Sfondo a contrasto = magia**: solo le tinte di tipo opposto all'animale (metallo su smalto, smalto su metallo); quelle già usate come sfondo da un altro campo sono disabilitate con spiegazione. Sotto: incantesimo risultante, tipo (offensiva/difensiva), bersaglio, raggio e nota di contrasto.
+  3. **Animale**: menu con le 6 creature (statistiche e costo) oppure *Niente*; stepper *Pedine* 1..N; etichetta PA spese. *Niente* = 0 pedine, N slot vuoti.
+  4. **Riga di riepilogo** del campo: pedine schierate (es. «4 × Grifone rosso · V6 F6 R11»), tratto dell'animale, slot vuoti → livello risultante, avviso se il livello supera il tetto 5.
+- **Nome della casata** (max 24 caratteri, facoltativo) e **Punti Arma** spesi (x/240).
+- **Riepilogo live** per ogni magia: sfondo, incantesimo, livello, Carica necessaria, effetto ai vari livelli, indicatori degli slot (pieni/vuoti).
+- **Validazione**: ogni campo ha uno sfondo valido (a contrasto con il colore dell'animale e distinto dagli altri); Punti Arma ≤ 240; conferma obbligatoria per proseguire.
+- **Lingua**: etichette delle tinte in francese (Or, Argent, Gueules, Azur, Sable, Sinople) con spiegazioni in italiano.
+- **Persistenza**: salvataggio automatico in `localStorage`; fino a 5 stemmi recenti; esportazione/importazione JSON.
+- Regola estetica consigliata ma non vincolante: alternare metalli e smalti tra campi adiacenti. Nessun effetto meccanico nel MVP oltre al vincolo di contrasto sfondo/animale.
+- **Implementazione attuale**: `mock/creazione-scudo.html` (v0.5), pagina autonoma con le sagome delle 6 creature incorporate come maschere.
+
+### 3.6 Incantesimi di stemma
+
+Tutti si lanciano **al massimo una volta per round per lato**, durante l'attivazione di una propria creatura. L'**origine** è una creatura alleata entro il **raggio** dell'incantesimo dal bersaglio (basta che esista un alleato a portata; nel mock si usa il più vicino); **non serve linea di vista**. Il **costo in Carica è pari al livello** (1–5). Il moltiplicatore di contrasto `M` (della tinta dello **sfondo**) si applica ai danni degli incantesimi **offensivi**; non si applica a cure e barriere.
+
+| Tinta (sfondo) | Incantesimo | Tipo | Bersaglio | Raggio | L1 | L2 | L3 | L4 | L5 |
+|---|---|---|---|---|---|---|---|---|---|
+| Or | Egida dell'Aurora | difensiva | 1 alleato | 5 | barriera 3 | barriera 5 | barriera 8 | barriera 11 | barriera 15 |
+| Argent | Rugiada Lunare | difensiva | 1 alleato | 5 | cura 4 | cura 7 | cura 10 | cura 14 | cura 18 |
+| Gueules | Vampa | offensiva | 1 nemico | 3 | 4 | 7 | 11 | 15 | 20 |
+| Azur | Onda d'Urto | offensiva | 1 nemico + nemici a esso adiacenti | 5 | 2 | 4 | 6 | 9 | 12 |
+| Sable | Mano dell'Abisso | offensiva | 1 nemico | 4 | 2 + rall. | 3 + rall. | 5 + rall. | 7 + rall. | 10 + rall. |
+| Sinople | Groviglio | offensiva | 1 nemico | 4 | 1 + blocc. | 2 + blocc. | 4 + blocc. | 6 + blocc. | 8 + blocc. |
+
+- **Barriera** (Egida dell'Aurora): assorbe i prossimi X danni subiti dalla creatura (attacchi in mischia, ritorsioni e incantesimi), prima della Resistenza; si somma a una barriera già presente e nel mock non decade nel tempo. Non usa il contrasto.
+- **Cura** (Rugiada Lunare): recupera Resistenza fino al massimo della creatura; non usa il contrasto. Curare un alleato a Resistenza piena è consentito (sprecato); l'IA lo evita.
+- **Rallentato** (Mano dell'Abisso): Velocità −2 (minimo 1) fino al termine della prossima attivazione del bersaglio (influisce anche sull'iniziativa del round successivo se il bersaglio non ha ancora agito).
+- **Bloccato** (Groviglio): non può muoversi durante la sua prossima attivazione (può attaccare se già adiacente, o attendere).
+- **Onda d'Urto** colpisce il bersaglio e **tutti i nemici adiacenti a esso** (non colpisce gli alleati del lanciatore); il contrasto si valuta separatamente contro ogni creatura colpita.
+- Un incantesimo offensivo può bersagliare qualunque nemico entro il raggio da almeno un alleato (anche se non è adiacente a nessuno); un incantesimo difensivo può bersagliare qualunque alleato entro il raggio.
+
+---
+
+## 4. Creature
+
+### 4.1 Come funzionano le statistiche
+
+| Statistica | Significato |
+|---|---|
+| **Velocità** | Esagoni percorribili in un'attivazione (movimento) e ordine di iniziativa (decrescente). |
+| **Forza** | Danno base di un attacco in mischia. |
+| **Resistenza** | Punti vita: a 0 la creatura è sconfitta. |
+
+Ogni creatura occupa **1 esagono**. Non ci sono creature a 2 esagoni nel MVP.
+
+### 4.2 Le 6 creature iniziali
+
+Statistiche base valide in ogni versione (*al naturale* o con tinta). Il costo è in Punti Arma (per il budget della compagnia).
+
+| Creatura | Postura araldica | Ruolo | Vel. | Forza | Res. | Costo | Abilità |
+|---|---|---|---|---|---|---|---|
+| **Leone** | passante | Fante d'assalto | 4 | 7 | 14 | 30 | **Assalto**: +2 Forza all'attacco se prima ha percorso almeno 2 esagoni in questo turno. |
+| **Aquila** | spiegata | Esploratrice | 8 | 4 | 8 | 26 | **Volo**: può attraversare esagoni occupati e ostacoli; può fermarsi solo su esagono libero. |
+| **Grifone** | passante | Cavaliere volante | 6 | 6 | 11 | 30 | **Volo**. |
+| **Cinghiale** | rampante | Guardiano | 3 | 5 | 18 | 28 | **Caparbietà**: una volta per battaglia, se il danno lo porterebbe a 0 Resistenza, resta a 1. |
+| **Lupo** | passante | Predatore agile | 6 | 5 | 9 | 26 | **Branco**: +2 Forza all'attacco se un'altra creatura alleata è adiacente al bersaglio. |
+| **Viverna** | rampante | Predatore alato | 5 | 8 | 11 | 34 | **Volo**. |
+
+Le abilità si applicano **solo all'attacco attivo** della creatura, non alla ritorsione. Caparbietà vale una sola volta per battaglia (anche contro un incantesimo) e scatta solo se il danno porterebbe la Resistenza a 0 o meno.
+
+### 4.3 Colore, al naturale, forza
+
+- **Il colore di una creatura è il colore dell'animale del campo in cui è schierata.** Le pedine di un campo con animale Or sono creature d'oro: il loro tipo è Or e i loro attacchi (e quelli contro di loro) seguono la ruota dei contrasti. Non esistono bonus di caratteristica legati al colore: la forza rispetto alle altre tinte è tutta nei moltiplicatori ×1,5 / ×0,75.
+- **Al naturale**: statistiche base, nessun contrasto; le pedine del campo restano senza tinta e occupano comunque gli slot (che non danno il +1 livello).
+- Il colore della creatura **non** dipende dallo sfondo del campo (che invece dà la magia).
+
+Formula del danno in mischia: `Danno = round(Forza effettiva × M)`, minimo 1, dove `Forza effettiva = Forza base + bonus di abilità` (Assalto, Branco).
+
+Esempio: Leone d'oro (Forza 7; 9 con Assalto) contro:
+
+| Bersaglio | Contrasto | Danno (senza / con Assalto) |
+|---|---|---|
+| creatura di Sinople (verde) | Or contrasta bene ×1,5 | 7 × 1,5 = 10,5 → **11** / 9 × 1,5 = 13,5 → **14** |
+| creatura d'Argento | Or è debole ×0,75 | 7 × 0,75 = 5,25 → **5** / 9 × 0,75 = 6,75 → **7** |
+| creatura Gueules, Azur, Sable o *al naturale* | neutro ×1,0 | **7** / **9** |
+
+> Il contrasto vale in entrambe le direzioni: se la creatura di Sinople attacca il Leone d'oro, il suo attacco è potenziato (×1,5) e quello del Leone è ridotto (×0,75).
+
+### 4.4 Fonti Wikimedia Commons (verificate il 17/12/2026)
+
+Tutte le immagini del MVP sono **di pubblico dominio** (illustrazioni di inizio Novecento), così da poter essere ricolorate e adattate liberamente senza obblighi di condivisione allo stesso modo.
+
+| Creatura | File Commons | Autore | Licenza | Dimensioni |
+|---|---|---|---|---|
+| Leone | [Coa Illustration Elements Animal Lion Passant.svg](https://commons.wikimedia.org/wiki/File:Coa_Illustration_Elements_Animal_Lion_Passant.svg) | Arthur Charles Fox-Davies | Public domain | 292×244 |
+| Aquila | [Coa Illustration Elements Animal Eagle Displayed with Wings Inverted.svg](https://commons.wikimedia.org/wiki/File:Coa_Illustration_Elements_Animal_Eagle_Displayed_with_Wings_Inverted.svg) | Arthur Charles Fox-Davies | Public domain | 1905×2048 |
+| Grifone | [Coa Illustration Elements Animal Griffin Passant.svg](https://commons.wikimedia.org/wiki/File:Coa_Illustration_Elements_Animal_Griffin_Passant.svg) | Arthur Charles Fox-Davies, ill. Graham Johnston | Public domain | 400×400 |
+| Cinghiale | [Coa Illustration Elements Animal Boar Rampant.svg](https://commons.wikimedia.org/wiki/File:Coa_Illustration_Elements_Animal_Boar_Rampant.svg) | Arthur Charles Fox-Davies | Public domain | 400×492 |
+| Lupo | [Coa Illustration Elements Animal Wolf Passant.svg](https://commons.wikimedia.org/wiki/File:Coa_Illustration_Elements_Animal_Wolf_Passant.svg) | Arthur Charles Fox-Davies | Public domain | 292×271 |
+| Viverna | [Coa Illustration Elements Animal Wyvern Rampant.svg](https://commons.wikimedia.org/wiki/File:Coa_Illustration_Elements_Animal_Wyvern_Rampant.svg) | Arthur Charles Fox-Davies | Public domain | 400×479 |
+
+Le opere provengono da *A Complete Guide to Heraldry* di A. C. Fox-Davies (ill. Graham Johnston), edizione dei primi del Novecento, digitalizzate su Wikimedia Commons.
+
+**Alternative già verificate** (per sostituzioni o varianti; richiedono attribuzione e, per alcune, condivisione allo stesso modo):
+[Lion rampant - Heraldry.svg](https://commons.wikimedia.org/wiki/File:Lion_rampant_-_Heraldry.svg) (CC BY-SA 2.5) · [Heraldic figures - Griffin.svg](https://commons.wikimedia.org/wiki/File:Heraldic_figures_-_Griffin.svg) (CC BY-SA 2.5) · [Heraldic Eagle 01.svg](https://commons.wikimedia.org/wiki/File:Heraldic_Eagle_01.svg) / [06.svg](https://commons.wikimedia.org/wiki/File:Heraldic_Eagle_06.svg) di David Liuzzo (attribuzione) · [Unicorn Supporter (Heraldry).svg](https://commons.wikimedia.org/wiki/File:Unicorn_Supporter_(Heraldry).svg) di Sodacan (CC BY-SA 3.0).
+
+**Catalogo futuro** (file PD già individuati nella stessa serie, o di Vinycomb): Cervo (Stag Trippant), Unicorno, Drago segreante, Aquila bicipite, Coccatrice, Basilisco, Idra, Pegaso, Cane talbot, Cinghiale passante.
+
+### 4.5 Pipeline degli asset
+
+- `scripts/fetch-assets.mjs` scarica i file sorgente da Commons **fissando la revisione** (URL con `oldid`) e li salva in `assets/source/`; genera automaticamente `CREDITS.md` con titolo, autore, licenza e link.
+- `scripts/build-sprites.mjs` normalizza ogni SVG (rimozione sfondo, unione dei tracciati in silhouette) e produce **7 varianti per creatura** (42 sprite totali):
+  - *al naturale*: palette naturalistica (leone ocra, aquila bruna, cinghiale grigio…);
+  - 6 tinte: tinta piatta con leggera ombreggiatura; Or e Argent con gradiente metallico.
+- Output: SVG ottimizzati (SVGO) per l'editor stemma e atlanti PNG @2x (o SVG inline) per il campo di battaglia.
+- Se un SVG non è normalizzabile in modo pulito, il fallback è la silhouette ricavata dal canale alpha.
+- Nel **mock v0.5** (editor e plancia) le sagome delle 6 creature sono già ricavate dai file PD (silhouette bianche 128×128 usate come maschera: `mask` SVG nella plancia, `mask-image` CSS nei ritratti) e ricolorate con i colori di tinta o in tonalità naturali.
+
+---
+
+## 5. Compagnia e mobilitazione
+
+- **Slot e creature**: ogni campo dello stemma dà una creatura e N slot di quel colore — 8 (semplice), 4 + 4 (bipartito), 2 + 2 + 2 + 2 (quadripartito). La creatura di un campo è una sola: tutte le sue pedine sono dello stesso tipo (es. 8 Leoni, oppure 4 Leoni e 4 Grifoni).
+- **Pedine schierate**: per ogni campo si sceglie quante delle N pedine schierare (da 1 a N, oppure *niente* = 0 pedine).
+  - le pedine sono nel **colore dell'animale** del campo — è il loro tipo — oppure *al naturale* (nessuna tinta, nessun contrasto), se il campo è segnato così nell'editor;
+  - ogni **slot vuoto** (pedina non schierata) dà +1 livello alla magia del campo (lo sfondo), max 5.
+- **Budget**: 240 Punti Arma (somma dei costi delle pedine schierate). Non c'è un limite di copie: 8 Leoni costano 240 PA ed entrano esatti; 8 Viverne costano 272 PA e non entrano (al massimo 7 Viverne, 238 PA, con 1 slot vuoto → magia L4).
+- **Anteprima scheda** con statistiche base, colore (e indicatore ▲/▼ di contrasto), abilità, sfondo/magia del campo.
+
+Esempi di compagnie valide (v0.5):
+
+| Stemma (sfondo / animale) | Pedine | Magie | Note |
+|---|---|---|---|
+| Semplice: sfondo Gueules / animale Or | 8 × Leone d'oro (240 PA) | Vampa **L3** | 8 pedine d'oro |
+| Semplice: sfondo Gueules / animale Or | 7 × Viverna d'oro (238 PA) | Vampa **L4** | 7 pedine, 1 slot vuoto |
+| Semplice: sfondo Gueules / animale Or | 6 × Leone d'oro (180 PA) | Vampa **L5** | 6 pedine, 2 slot vuoti: il massimo (20 danni, Carica 5) |
+| Semplice: sfondo Or / animale Gueules | niente (0 PA) | Egida dell'Aurora **L5** | nessuna pedina, 8 slot vuoti (3 + 8 → max 5) |
+| Bipartito: sfondo Or / animale Gueules + sfondo Gueules / animale Or | 4 × Grifone rosso + 4 × Leone d'oro (240 PA) | Egida dell'Aurora **L2**, Vampa **L2** | 8 pedine, due colori, una magia difensiva e una offensiva |
+| Bipartito: sfondo Or / animale Gueules + sfondo Gueules / animale Or | 4 × Grifone rosso + 2 × Leone d'oro (180 PA) | Egida dell'Aurora **L2**, Vampa **L4** | 6 pedine, 2 slot vuoti nel campo Gueules |
+| Bipartito: sfondo Or / animale Gueules + sfondo Azur / animale Argent | 4 × Grifone rosso + niente (120 PA) | Egida dell'Aurora **L2**, Onda d'Urto **L5** | 4 pedine, 4 slot vuoti nel campo Azur (2 + 4 → max 5) |
+| Quadripartito: sfondi Or, Gueules, Azur, Argent (animali di tipo opposto) | 2 × Grifone rosso, 2 × Leone d'oro, 2 × Aquila d'argento, 2 × Lupo azzurro (224 PA) | quattro magie **L1** | 8 pedine, massima varietà |
+| Quadripartito: sfondi Or, Gueules, Azur, Argent | 2 × Grifone rosso + 2 × Leone d'oro + niente + niente (120 PA) | Egida **L1**, Vampa **L1**, Onda d'Urto **L3**, Rugiada Lunare **L3** | 4 pedine, 2 slot vuoti per Azur e Argent |
+
+---
+
+## 6. Battaglia
+
+### 6.1 La griglia esagonale isometrica
+
+- **Mappa**: 11 colonne × 9 righe di esagoni *pointy-top* (vertice in alto), coordinate assiali `(q, r)` (odd-r, con `q` 0–10 e `r` 0–8) e coordinate cubiche per i calcoli; forma rettangolare in coordinate *odd-r*.
+- **Vista**: isometrica, esagoni resi come prismi (faccia superiore + due facce laterali) con schiacciamento verticale (~0,64) per simulare la profondità.
+- **Profondità (z-order)**: ordinamento per `r` crescente, poi per `q` crescente; le creature sono ordinate con l'esagono che occupano.
+- **Distanza**: distanza esagonale `( |dq| + |dr| + |dq+dr| ) / 2`; 6 direzioni: `(+1,0) (+1,−1) (0,−1) (−1,0) (−1,+1) (0,+1)`.
+- **Movimento**: un esagono costa 1; non si può attraversare un esagono occupato da un'altra creatura né un ostacolo. Con **Volo** si sorvola ogni esagono (costo 1) ma ci si può fermare solo su un esagono libero.
+- **Ostacoli**: blocchi scenici (roccia, albero) che bloccano movimento e schieramento; le mappe sono simmetriche per rotazione di 180°.
+- **Mappe MVP** (3): *Pianura degli Stendardi* (nessun ostacolo), *Passo delle Rocche* (4 rocce: usata nel mock della plancia), *Bosco dei Sussurri* (6 alberi).
+- **Schieramento**: le 2 colonne posteriori di ciascun lato (18 esagoni meno gli ostacoli); una creatura per esagono. Ogni lato schiera fino a 8 creature (al massimo 16 sul campo).
+
+### 6.2 Round, iniziativa e attivazione
+
+1. All'inizio di ogni **round** le creature viventi vengono ordinate per **Velocità decrescente** (tenendo conto di *rallentato*). A parità di Velocità si **alternano le fazioni** (iniziando dalla fazione che ha l'iniziativa del round); l'iniziativa di round alterna chi parte (round 1: il giocatore; round 2: l'avversario; e così via).
+2. Ogni creatura vivente si attiva **una volta per round**. Durante la sua attivazione può:
+   - **Muoversi** fino a Velocità esagoni (anche 0, anche in più tratti o dopo l'attacco, purché entro il budget), evitando esagoni occupati e ostacoli salvo *Volo*;
+   - compiere **una** azione: **Attaccare** (bersaglio adiacente) o **Attendere**;
+   - lanciare un **incantesimo di stemma** è un'azione gratuita del giocatore: al massimo **un incantesimo per round per lato**, durante l'attivazione di una qualsiasi propria creatura, se la Carica della tinta è sufficiente (vedi 6.4).
+3. All'inizio di ogni proprio round ogni **Carica** delle magie dello stemma sale di 1 (massimo 5). Le Cariche partono da 0; quindi un incantesimo di livello 1 è lanciabile dal round 1, uno di livello 3 dal round 3, uno di livello 5 dal round 5.
+4. I segnalini **ritorsione** si azzerano all'inizio di ogni round. Gli stati *rallentato* e *bloccato* si consumano al termine della prossima attivazione del bersaglio.
+
+### 6.3 Attacco e ritorsione
+
+**Attacco in mischia** (bersaglio adiacente, distanza 1):
+
+1. `Forza effettiva = Forza base + bonus di abilità` (Assalto: Leone che ha percorso almeno 2 esagoni in questo turno; Branco: Lupo con un altro alleato adiacente al bersaglio).
+2. `Danno = round(Forza effettiva × M)`, minimo 1, dove `M` è il moltiplicatore di contrasto (1,5 / 1 / 0,75) tra il **colore dell'animale** dell'attaccante e quello del difensore.
+3. **Barriera**: se il difensore ha una barriera, questa assorbe il danno prima della Resistenza (la barriera si riduce; il danno in eccesso intacca la Resistenza).
+4. **Ritorsione**: se il difensore sopravvive (Resistenza > 0, compresa Caparbietà) e non ha ancora ritorsione in questo round, colpisce l'attaccante con `round(Forza base × M)` (senza bonus di abilità, stessa barriera e stesso contrasto tra i due colori, valutato in senso inverso). La ritorsione non innesca altre ritorsioni. Il difensore consuma il segnalino anche se l'attaccante muore. Se il difensore muore, non c'è ritorsione.
+
+Non esistono attacchi a distanza fisici né attacchi di opportunità nel MVP.
+
+### 6.4 Magia in battaglia
+
+- **Requisiti**: l'incantesimo appartiene a una magia dello stemma del lato attivo; la Carica è ≥ livello; non è già stato lanciato un incantesimo in questo round da quel lato; esiste almeno un bersaglio valido entro il **raggio** da una creatura alleata viva (origine). Il costo in Carica è pari al livello.
+- **Bersagli**: offensivi → un nemico (Onda d'Urto: il nemico bersaglio e tutti i nemici a lui adiacenti); difensivi → un alleato (anche a Resistenza piena, ma la cura sprecata non aggiunge nulla).
+- **Danno magico**: `Danno = max(1, round(valore_livello × M))`, con `M` tra la tinta dello **sfondo** (la magia) e il colore dell'animale del bersaglio; per l'Onda d'Urto si calcola separatamente su ogni bersaglio. Se il bersaglio ha barriera, assorbe prima della Resistenza. Caparbietà vale anche contro il danno magico.
+- **Stati**: *Rallentato* (Mano dell'Abisso) e *Bloccato* (Groviglio) si applicano al bersaglio che sopravvive al colpo.
+- **Difensive**: Egida dell'Aurora aggiunge X di barriera all'alleato; Rugiada Lunare cura fino a X Resistenza (senza superare il massimo). Nessun contrasto.
+- **Registro**: ogni lancio è annotato con magia, livello, valore, Carica spesa, origine e bersaglio, più le righe dei singoli effetti.
+
+### 6.5 Risoluzione, vittoria e sconfitta
+
+- Una creatura a **0 Resistenza** (o meno) è **sconfitta** e rimossa dal campo.
+- **Vittoria**: quando tutte le creature nemiche sono sconfitte.
+- **Sconfitta**: quando tutte le proprie creature sono sconfitte.
+- **Pareggio**: se in seguito a una ritorsione (o a un effetto simultaneo) entrambe le fazioni restano senza creature.
+- Il gioco termina immediatamente al verificarsi di una condizione; non ci sono limiti di round nel MVP.
+
+### 6.6 Esempio di round
+
+> **Round 3.**
+> Compagnia A — stemma **bipartito**. Campo 1: sfondo **Or** (Egida dell'Aurora) con animale **Gueules** e 3 × Grifone rosso (Forza 6, Res. 11): 1 slot vuoto → Egida dell'Aurora **livello 3** (barriera 8). Campo 2: sfondo **Azur** (Onda d'Urto) con animale **Argent** e 4 × Aquila d'argento (Forza 4, Res. 8): Onda d'Urto **livello 2** (4 danni). Costo totale 3×30 + 4×26 = 194 PA. Nessun incantesimo nei round precedenti: all'inizio del round 3 la Carica è Or 3, Azur 3.
+> Compagnia B — stemma **quadripartito**, tutte le pedine schierate: sfondo **Or** con animale **Sable** (2 × Lupo nero), sfondo **Gueules** con animale **Or** (2 × Leone d'oro), sfondo **Azur** con animale **Argent** (2 × Aquila d'argento), sfondo **Argent** con animale **Sinople** (2 × Cinghiale verde): Egida dell'Aurora, Vampa, Onda d'Urto e Rugiada Lunare di **livello 1**. B ha lanciato Vampa nel round 2: all'inizio del round 3 la Carica è Or 3, Gueules 2, Azur 3, Argent 3.
+>
+> Iniziativa: l'Aquila d'argento di A (Vel. 8) agisce prima del Leone d'oro di B (Vel. 4).
+>
+> 1. L'Aquila d'argento di A vola e attacca il Leone d'oro di B: Argento contrasta bene Or → 4 × 1,5 = 6 danni (Res. 14 → 8). Il Leone ritorce: Or è debole contro Argento → 7 × 0,75 = 5,25 → 5 danni (Aquila Res. 8 → 3). Segnalino ritorsione del Leone consumato.
+> 2. A lancia **Egida dell'Aurora livello 3** (barriera 8; Carica Or 3 → 0) sull'Aquila d'argento (3/8): barriera 8. La magia difensiva non usa il contrasto. A non può lanciare altro in questo round.
+> 3. B risponde con **Vampa livello 1** (4 danni; Carica Gueules 2 → 1) sul Grifone rosso di A: Gueules contro Gueules = ×1,0 → 4 danni (Res. 11 → 7). B non può lanciare altro in questo round.
+>
+> Fine del round 3. Cariche di A: Or 0, Azur 3. Cariche di B: Or 3, Gueules 1, Azur 3, Argent 3.
+> Nota: la barriera dell'Aquila assorbirà i prossimi 8 danni (attacchi, ritorsioni o incantesimi) prima della sua Resistenza.
+
+---
+
+## 7. Modalità e progressione
+
+### MVP
+- **Schermaglia contro IA** su 3 mappe e 3 difficoltà (Facile / Normale / Difficile), con IA che gioca in modo leale (usa le stesse azioni del giocatore).
+- **Sfida in due (hotseat)** sullo stesso browser, con schermata "passa il dispositivo" per la scelta segreta di stemma e compagnia.
+- Nessuna progressione meta: statistiche locali (vittorie/sconfitte) e stemmi salvati.
+
+### Post-MVP
+- **Sfida a distanza asincrona senza server**: seed + stemma + compagnia codificati in un link; il secondo giocatore rigioca e restituisce il log delle azioni.
+- **PvP online in tempo reale** (server autorevole WebSocket) con stanza privata.
+- **Campagna** "Le Armi d'Europa": serie di scenari con stemmi storici e nuove creature dal catalogo Commons.
+- **Nuove creature, pelli araldiche, forme di stemma** (troncato, in banda, croce di Sant'Andrea).
+
+---
+
+## 8. Interfaccia e UX
+
+### Schermata Compagnia
+- Per ogni **campo dello stemma** (con il suo animale, il suo colore e il suo sfondo-magia, come disegnati sullo scudo): stepper delle pedine schierate (1..N, oppure 0 con *Niente*); gli **slot** del campo sono mostrati come cerchi (pieni = pedine schierate, vuoti = slot che potenziano la magia).
+- Per ogni magia (sfondo): incantesimo, tipo (offensiva/difensiva), livello corrente, Carica necessaria, slot vuoti/pieni.
+- Totali sempre visibili: pedine schierate (x/8), Punti Arma spesi (x/240) con avviso se si supera il budget.
+
+### Schermata di battaglia — mock v0.5 (`mock/plancia.html`)
+Il mock giocabile attuale è una schermaglia dimostrativa a compagnie fisse:
+- **Casa del Grifone** (giocatore): stemma bipartito; campo 1 sfondo Gueules (Vampa L2) con 4 × Grifone rosso (Or→Gueules), campo 2 sfondo Or (Egida dell'Aurora L2) con 4 × Leone d'oro (Gueules→Or).
+- **Casa del Cinghiale** (IA): stemma bipartito; campo 1 sfondo Azur (Onda d'Urto L2) con 4 × Grifone d'argento (Argent→Azur), campo 2 sfondo Or (Egida dell'Aurora) con 4 × Cinghiale nero (Sable→Or).
+- **Mappa**: *Passo delle Rocche* (4 rocce disposte a 180°).
+
+Disposizione (desktop, 1440×900):
+- **Alto**: stemma in miniatura e nome delle due casate (con composizione della compagnia), round, turno corrente, pulsante *Nuova battaglia*.
+- **Sinistra**: ordine di iniziativa verticale con ritratti, Resistenza, stato (scudo, rallentato, bloccato, ✓ se ha già agito).
+- **Centro**: plancia esagonale isometrica 11×9 con evidenziazione dell'esagono attivo (oro tratteggiato), esagoni raggiungibili (blu), bersagli attaccabili (rosso), bersagli delle magie (arancione per offensiva, verde per difensiva, tratteggio per l'area dell'Onda d'Urto); legenda in alto; barra dei suggerimenti sotto la plancia (anteprima di danno, moltiplicatore, ritorsione, costo in esagoni). Sopra ogni creatura: sagoma nel colore dell'animale (o naturale), badge della sigla della tinta, cerchietto della barriera, barra della Resistenza, lettere R/B per *rallentato/bloccato*.
+- **Destra**: registro compatto degli eventi con righe rientrate per i sotto-risultati (danno, scudo, ritorsione, morte) e separatori di round; scroll automatico in fondo.
+- **Basso**: scheda della creatura attiva (ritratto, nome, tipo con nota di contrasto, Vel./Forza/Res., abilità, stati), pulsante *Attendi* (`Spazio`), magie del lato attivo con tipo, livello, **pip di Carica**, effetto, nota di contrasto, pulsante *Lancia* e motivo per cui non è lanciabile (Carica insufficiente, già lanciato nel round, nessun bersaglio, non è il tuo turno).
+- **Interazione**: clic su un esagono blu per muoversi (anche in più tratti entro il budget); clic su un nemico adiacente per attaccarlo (l'attivazione termina); *Lancia* (o tasti `1`/`2`) arma l'incantesimo, clic sul bersaglio per lanciarlo, `Esc` annulla; `Spazio` attende. L'IA avversaria gioca da sola con pause brevi e rende visibili le proprie mosse nel registro.
+- **Fine partita**: overlay con *Vittoria!*, *Sconfitta* o *Pareggio* e pulsante *Nuova battaglia*; la barra dei suggerimenti e la scheda attiva lo confermano.
+- **Semplificazioni del mock** (da rivedere in produzione): compagnie e mappa fisse; IA greedy a 1 passo; origine degli incantesimi = alleato più vicino entro il raggio; nessuna animazione di movimento (solo numeri fluttuanti); schermata unica senza schermate Home/Compagnia/Schieramento.
+
+Schermata di battaglia completa (MVP): come il mock, con in più scelta del percorso passo-passo con anteprima, animazione di attacco (mezzo secondo), lampo di colore della tinta e audio.
+
+### Accessibilità
+- Ogni tinta è sempre accompagnata da **pattern araldico di tratteggio** (Or = punti, Gueules = righe verticali, Azur = righe orizzontali, Sable = reticolo, Sinople = diagonali, Argent = pieno metallico), sigla (OR, AR, GU, AZ, SA, SI) e nome: mai il solo colore.
+- Contrasto testo/sfondo WCAG AA, font minimo 16 px, scala UI regolabile.
+- Comandi: mouse + scorciatoie tastiera (`1`–`2` incantesimi, `Spazio` attendi, `Esc` annulla; in produzione `1`–`8` creatura, `M` prossimo incantesimo); *reduced motion* rispettato.
+- i18n IT/EN con file stringhe JSON separati.
+
+### Audio (MVP)
+- Effetti sintetizzati o liberi (CC0): impatto, tiro magico, cura, vittoria/sconfitta; volume regolabile, muto di default finché l'utente non interagisce.
+
+---
+
+## 9. Architettura tecnica (browser)
+
+### Stack
+- **TypeScript** strict, **Vite** per build e dev server.
+- **Svelte 5** (o Preact) per UI DOM: home, editor stemma (SVG inline), compagnia, HUD, esito.
+- **PixiJS 8** (WebGL, fallback Canvas) per il campo di battaglia: tile esagonali, sprite, animazioni, ordinamento in profondità.
+- **Nessun backend per il MVP**: build statica su GitHub Pages / Cloudflare Pages / Netlify; PWA opzionale per gioco offline.
+- **Vitest** per i test unitari, **Playwright** per il flusso end-to-end.
+
+### Struttura del progetto
+
+```
+/index.html
+/src/main.ts
+/mock/creazione-scudo.html   # mock interattivo standalone dell'editor stemma (v0.5)
+/mock/plancia.html           # mock interattivo standalone della plancia di gioco (v0.5)
+/src/core/                   # regole pure, deterministiche, senza DOM
+  hex.ts                     # coordinate assiali/cubiche, distanza, vicini, raggiungibilità
+  battle.ts                  # stato, round, iniziativa, azioni, condizioni di fine
+  combat.ts                  # formule danno, ritorsione, abilità
+  tinctures.ts               # ruota dei contrasti, moltiplicatori, nomi FR/IT
+  stemma.ts                  # forme, campi (animale + colore + sfondo), slot, livelli, validazione
+  spells.ts                  # incantesimi per livello, Carica, effetti di stato (barriera, rallentato, bloccato)
+  army.ts                    # pedine per campo, slot vuoti, budget
+  ai.ts                      # euristica e scelta azioni
+  rng.ts                     # PRNG con seed (mulberry32)
+/src/render/                 # PixiJS: scena, esagoni, sprite, animazioni, depth sort
+/src/ui/                     # Svelte: schermate, editor stemma SVG, HUD
+/src/data/                   # creatures.json, tinctures.json, spells.json, maps.json, strings/
+/scripts/                    # fetch-assets.mjs, build-sprites.mjs, make-credits.mjs
+/tests/                      # unit + replay golden + e2e
+```
+
+### Principi
+- **Core puro e deterministico**: lo stato di battaglia è un oggetto serializzabile; ogni azione è un evento `BattleAction`; il core emette `BattleEvent[]` che il renderer riproduce. Abilita test, replay (seed + log azioni), IA e futuro netplay.
+- **Dati guidati da JSON**: tutti i numeri (creature, tinte/incantesimi, mappe, costi) in file JSON validati con Zod; bilanciamento senza toccare il codice.
+- **RNG con seed**: unica fonte di casualità, iniettabile.
+- I due mock sono pagine HTML autonome (CSS + JS + sagome in linea, nessuna dipendenza) e servono da riferimento visivo e di regole per il port TS.
+
+### Modello dati (estratto, v0.5)
+
+```json
+{
+  "id": "leone",
+  "nome": "Leone",
+  "postura": "passante",
+  "stat": { "velocita": 4, "forza": 7, "resistenza": 14 },
+  "costo": 30,
+  "abilita": ["assalto"],
+  "sorgente": {
+    "file": "Coa Illustration Elements Animal Lion Passant.svg",
+    "pagina": "https://commons.wikimedia.org/wiki/File:Coa_Illustration_Elements_Animal_Lion_Passant.svg",
+    "autore": "Arthur Charles Fox-Davies",
+    "licenza": "Public domain"
+  }
+}
+```
+
+```json
+{
+  "id": "rosso",
+  "fr": "Gueules",
+  "it": "rosso",
+  "tipo": "smalto",
+  "sigla": "GU",
+  "hex": "#C62828",
+  "pattern": "righe-verticali",
+  "beats": "argento",
+  "weak": "azzurro",
+  "magia": "Fiamma",
+  "incantesimo": { "id": "vampa", "nome": "Vampa", "kind": "offensiva", "effect": "danno", "vals": [4, 7, 11, 15, 20], "target": "1 nemico", "range": 3 }
+}
+```
+
+```json
+{
+  "oro": { "id": "egida", "nome": "Egida dell'Aurora", "kind": "difensiva", "effect": "scudo", "vals": [3, 5, 8, 11, 15], "target": "1 alleato", "range": 5 }
+}
+```
+
+```json
+{
+  "versione": "0.5",
+  "forma": "bipartito",
+  "nomeCasata": "Casa del Grifone",
+  "campi": [
+    { "indice": 0, "animale": "grifone", "coloreAnimale": "rosso", "alNaturale": false, "sfondo": "oro", "pedine": 4, "slotTotali": 4, "slotVuoti": 0 },
+    { "indice": 1, "animale": "leone", "coloreAnimale": "oro", "alNaturale": false, "sfondo": "rosso", "pedine": 4, "slotTotali": 4, "slotVuoti": 0 }
+  ],
+  "magie": {
+    "oro": { "incantesimo": "egida", "livello": 2 },
+    "rosso": { "incantesimo": "vampa", "livello": 2 }
+  },
+  "pedineTotali": 8,
+  "puntiArma": 240,
+  "budget": 240
+}
+```
+
+- `coloreAnimale` è `null` quando `alNaturale` è `true`; `sfondo` è sempre una tinta di tipo opposto a `coloreAnimale` e diversa dagli sfondi degli altri campi; `livello` = livello base della forma + `slotVuoti` del campo, max 5. La **Carica** è stato di battaglia (0–5 per magia), non fa parte dello stemma salvato.
+- Vedi anche lo stato di battaglia del mock: `{ round, ptr, active, units[], magic: { A: [{ tid, level, charge, used }], B: [...] }, order[] }`.
+
+### IA
+- Genera tutte le azioni legali: per ogni creatura, esagoni raggiungibili + attacchi possibili, incantesimi lanciabili (Carica sufficiente) su bersagli validi, attesa.
+- Valuta ogni azione con una funzione di utilità: danno inflitto, bonus per uccisioni, qualità del contrasto, danno subito in ritorsione, minaccia residua, posizione (adiacenza, controllo del centro, protezione dei feriti), valore delle cure/barriere/blocchi, valore di conservare la Carica per un livello superiore.
+- Difficoltà: **Facile** = scelta casuale tra le azioni nel 60% del punteggio migliore (o euristica greedy come nel mock); **Normale** = 1-ply greedy; **Difficile** = 2-ply con beam search (valuta la miglior risposta dell'avversario).
+- L'IA non bara: vede solo ciò che il giocatore vedrebbe nella stessa situazione.
+- IA del mock (`mock/plancia.html`): prima tenta un incantesimo (danno massimo con bonus uccisione, cura se mancano ≥ 3 Res., scudo se ferita), poi si muove verso il nemico più vicino solo se si avvicina e attacca il bersaglio col punteggio migliore (danno efficace + bonus uccisione − ritorsione).
+
+### Persistenza, performance, qualità
+- `localStorage`: stemmi, impostazioni, statistiche (`hornm.*.v1`); esportazione/importazione JSON dello stemma.
+- Budget: primo caricamento < 1,5 MB gzip, 60 fps su hardware medio, 1280×720 minimo; mobile non supportato nel MVP (tablet in landscape best-effort).
+- Test: unit su hex/contrasti/danno/stemma/slot/incantesimi/Carica/barriera/stati/vittoria; test di replay deterministici; e2e Playwright sul flusso completo (home → stemma → compagnia → schieramento → battaglia → esito).
+- Deploy: build statica, cache immutabile degli asset con hash; tagging versione in `CREDITS.md`.
+
+---
+
+## 10. Bilanciamento: numeri di partenza
+
+- **Pedine**: fino a 8 per lato (max 16 unità sul campo); 8 / 4+4 / 2+2+2+2 secondo lo stemma, una creatura per campo (nessun limite di copie).
+- **TTK**: una creatura media cade in 2–3 colpi (Resistenza ≈ 2 × Forza).
+- **Durata target**: 6–10 round; 15–25 minuti.
+- **Contrasto**: ×1,5 = un colpo di vantaggio vale quasi un attacco e mezzo; ×0,75 = attacchi poco efficaci. Vale per gli attacchi delle creature (colore dell'animale) e per gli incantesimi offensivi (sfondo); non per cura e barriera.
+- **Magie**: 6 incantesimi (4 offensivi dagli smalti, 2 difensivi dai metalli); livello 1–5 (base 3 / 2 / 1 + slot vuoti del campo, max 5); costo in Carica = livello; 1 incantesimo per round per lato; Carica massima 5. Valori a L1: Egida 3, Rugiada 4, Vampa 4, Onda d'Urto 2 (ad area), Mano dell'Abisso 2 + rallentato, Groviglio 1 + bloccato.
+- **Slot vuoti**: ogni pedina non schierata vale +1 livello (e +1 round di attesa per un lancio) alla magia del suo campo; è il prezzo per rinunciare a una pedina. Con *Niente* in un campo: semplice → L5, bipartito → L5, quadripartito → L3.
+- **Sfondi e animali**: gli sfondi sono sempre distinti; al massimo 2 magie difensive (i metalli sono 2) e almeno 1–2 magie offensive. Gli animali dei campi con sfondo smalto sono di metallo (Or/Argent) e quelli con sfondo metallo sono smalti; i colori degli animali possono ripetersi. In un quadripartito servono almeno 2 animali di metallo.
+- **Budget compagnia**: 240 PA. 8 Leoni, 8 Grifoni o 8 Cinghiali entrano; 8 Viverne (272 PA) no → 7 Viverne + 1 slot vuoto (L4).
+- **Punti di attenzione da playtest**: il Volo su mappe con ostacoli; il Cinghiale con Caparbietà + cure + barriera; lo scudo semplice con 6 pedine e magia L5 (o niente pedine e magia L5) contro compagnie complete; la Carica iniziale (le magie L3+ non esistono prima del round 3–5); il tetto al livello 5; l'*al naturale* (rischio che sia troppo forte o troppo debole); la scelta di una sola creatura per campo (varietà vs. potenza); l'equilibrio tra magie difensive (barriera/cura senza contrasto) e offensive; la ripetizione del colore dell'animale in più campi.
+
+---
+
+## 11. Rischi e domande aperte
+
+| Tema | Nota |
+|---|---|
+| **Nome** | "Herald of Might and Magic" evoca il marchio *Heroes of Might and Magic* (Ubisoft): usarlo solo come titolo di lavoro; per la pubblicazione scegliere un titolo originale. |
+| **Licenze** | Per il MVP usare solo file PD/CC0 e tenere `CREDITS.md` aggiornato; le alternative CC BY-SA richiedono attribuzione e condivisione allo stesso modo delle immagini derivate. |
+| **Recolor SVG** | I file Commons possono avere struttura complessa: la normalizzazione a silhouette va verificata su tutti e 6 i file prima del via libera. |
+| **Al naturale** | Capire in playtest se la neutralità basta o se serve un piccolo incentivo (es. +1 Resistenza). |
+| **Magie difensive** | Egida dell'Aurora (barriera) e Rugiada Lunare (cura) non usano il contrasto e la barriera si somma: verificare che non rendano i metalli troppo forti, che la barriera non vada limitata (tetto o scadenza a fine round) e che l'assenza di contrasto non le renda troppo deboli contro i danni alti. |
+| **Sfondi distinti e contrasto** | Il vincolo «sfondo a contrasto, diverso per campo» limita i quadripartiti: al massimo 2 sfondi metallo (difensivi) e almeno 2 animali di metallo. Verificare se è una restrizione desiderabile o se conviene allentarla (es. sfondi ripetuti ma con incantesimi diversi). |
+| **Tetto livello 5** | Regge con 8 slot? Alternative: livello massimo 4, oppure +1 livello per ogni 2 slot vuoti oltre il primo. Con *Niente* un campo del bipartito arriva subito a L5 (base 2 + 4 slot vuoti). |
+| **Carica** | Le Cariche partono da 0: verificare se il primo round senza magie di livello alto è accettabile o se partire con 1 Carica per magia. |
+| **Una creatura per campo** | Il campo schiera solo un tipo di creatura (8 / 4 / 2 copie): verificare se la varietà basta, se il budget 240 PA regge (8 Viverne no) e se conviene permettere 2 creature diverse nello stesso campo del bipartito (2 + 2). |
+| **Colore dell'animale ripetuto** | Due campi possono avere lo stesso colore d'animale (con animali e sfondi diversi): verificare che non renda troppo prevedibile o troppo forte un solo contrasto. |
+| **16 unità sul campo** | 8 pedine per lato allungano i round: verificare durata e leggibilità su 11×9. |
+| **Mobilizzazione** | In schermaglia il giocatore vede l'avversario prima di scegliere; per il PvP (hotseat/online) serve una scelta simultanea e nascosta. |
+| **Forma bipartita** | Nel MVP solo partito verticale; valutare troncato/in banda e la scelta del verso. |
+
+---
+
+## 12. Roadmap
+
+| Milestone | Contenuto | Uscita |
+|---|---|---|
+| **M0 — Prototipo core** | `core/` completo (hex, round, danni, contrasti, stemma/slot, incantesimi, Carica), test unitari, loop di battaglia su griglia testuale | Settimane 1–2 |
+| **M1 — Vertical slice** | 6 creature + 6 incantesimi (5 livelli), editor stemma SVG con gli animali disegnati sullo scudo, 1 mappa, IA Facile, asset PD con licenze, resa PixiJS della griglia isometrica | Settimane 3–5 |
+| **M2 — MVP** | 3 mappe, 3 difficoltà, hotseat, audio, accessibilità, crediti, bilanciamento su playtest, deploy statico | Settimane 6–8 |
+| **M3 — Dopo il MVP** | Sfida asincrona via link, PvP online, campagna, nuove creature e pelli araldiche | — |
+
+**Criteri di successo dell'MVP**: partita completa in meno di 25 minuti, nessun crash in 30 partite consecutive, 60 fps, almeno 10 playtest con feedback sul bilanciamento di stemma/compagnia/Carica.
+
+---
+
+## 13. Glossario
+
+- **Campo / quartiere**: ciascuna partizione dello stemma (1, 2 o 4).
+- **Smalto**: colore araldico (Gueules, Azur, Sable, Sinople).
+- **Metallo**: Or, Argent.
+- **Al naturale**: animale raffigurato nei colori naturali, senza tinta: nessun contrasto.
+- **Animale del campo**: la creatura scelta per un campo dello stemma (una sola per campo, oppure *niente*); tutte le pedine del campo sono di quel tipo e lo scudo la raffigura una volta sola.
+- **Colore dell'animale**: la tinta (o *al naturale*) scelta per l'animale di un campo; è il **tipo** delle pedine del campo e decide il contrasto dei loro attacchi. Può ripetersi in più campi.
+- **Sfondo**: la tinta dello sfondo del campo, a contrasto con il colore dell'animale (metallo su smalto o smalto su metallo) e distinta dagli altri campi; è la **magia** del campo (offensiva se smalto, difensiva se metallo).
+- **Slot di colore**: posto nella compagnia fornito da un campo dello stemma (8 / 4 / 2); può essere pieno (pedina nel colore dell'animale o al naturale) o vuoto (pedina non schierata).
+- **Livello della magia**: potenza dell'incantesimo di un campo = livello base (3 semplice, 2 bipartito, 1 quadripartito) + slot vuoti di quel campo, max 5.
+- **Carica**: mana per magia (0–5); +1 all'inizio di ogni proprio round; lanciare un incantesimo costa tanti punti quanti è il suo livello.
+- **Barriera**: scudo dell'Egida dell'Aurora; assorbe i prossimi X danni prima della Resistenza, si somma e non usa il contrasto.
+- **Rallentato**: Velocità −2 (minimo 1) fino al termine della prossima attivazione (Mano dell'Abisso).
+- **Bloccato**: non può muoversi durante la prossima attivazione (Groviglio).
+- **Contrasto**: relazione di vantaggio/svantaggio tra tinte (ruota); vale per gli attacchi delle creature e per gli incantesimi offensivi.
+- **Ritorsione**: contrattacco gratuito del difensore, una volta per round.
+- **Postura**: posizione araldica della figura (passante, rampante, spiegata…).
