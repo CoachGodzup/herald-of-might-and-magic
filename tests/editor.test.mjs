@@ -91,11 +91,31 @@ test('il capo si sceglie in cima allo scudo, cambia i numeri, si toglie e arriva
   await p.key('Escape'); assert.equal(await p.eval(() => document.activeElement.dataset.i), 'capo');
   await p.click(field(0)); assert.ok(await health() < full);
   assert.match(await p.eval(() => document.querySelector('.sheet').textContent), /Capo di Malta.*−\d+% salute/);
-  let load = p.nextLoad(); await p.click('#btnPlay'); await load;
+  let load = p.nextLoad(); await p.click('#btnPlay'); await p.click('#goCpu'); await load;
   assert.match(await p.eval(() => document.querySelector('#capoA svg').getAttribute('aria-label')), /Capo di Malta/);
   await p.click('[popovertarget="menu"]'); load = p.nextLoad(); await p.click('#btnEdit'); await load;
   assert.equal((await p.stemma()).capo, 'croce');
   await p.click('.chief'); await p.click(opt('k:no')); assert.equal((await p.stemma()).capo, null);
+  await done(p);
+});
+
+test('in due: la squadra 2 disegna il suo scudo, si può tornare indietro, e in battaglia arrivano entrambi', async () => {
+  const p = await editor(); await p.key('Escape');
+  const second = () => p.eval(() => JSON.parse(localStorage.getItem('hornm.stemma2')));
+  await p.click('[data-form="semplice"]'); const one = await p.stemma();
+  await p.click('#btnPlay'); assert.ok(await p.eval(() => document.getElementById('modes').open));
+  await p.key('Escape'); assert.ok(!(await p.eval(() => document.getElementById('modes').open)));
+  await p.click('#btnPlay'); await p.click('#goDuo');
+  assert.match(await p.eval(() => document.getElementById('turno').textContent), /Squadra 2/);
+  await p.click('[data-form="quadripartito"]'); await p.click(field(0)); await p.click(opt('c:gigante')); await p.key('Escape');
+  const two = await second();
+  assert.equal(two.campi[0].cre, 'gigante'); assert.deepEqual(await p.stemma(), one, 'lo scudo 1 non cambia');
+  await p.click('#btnBack'); assert.equal(await p.eval(() => document.getElementById('turno').hidden), true);
+  assert.equal(await p.eval(() => document.querySelectorAll('#shield .field').length), 1); assert.deepEqual(await p.stemma(), one);
+  await p.click('#btnPlay'); await p.click('#goDuo'); assert.deepEqual(await second(), two);
+  const load = p.nextLoad(); await p.click('#btnPlay'); await load;
+  const names = await p.eval(() => ['houseA', 'houseB'].map(i => [document.getElementById(i).textContent, document.getElementById(i).title]));
+  assert.deepEqual(names.map(n => n[0]), ['Squadra 1', 'Squadra 2']); assert.match(names[1][1], /Gigante/);
   await done(p);
 });
 
@@ -122,7 +142,7 @@ test('ogni scudo a caso ha un seme: riscritto ridà lo stesso scudo, anche dopo 
   await p.click('.chief'); await p.click(opt(first.capo === 'api' ? 'k:no' : 'k:api'));
   assert.equal(await seed(), s); await p.key('Escape'); assert.equal(await undo(), true);
   await p.click('#btnSeed'); assert.deepEqual(await p.stemma(), first); assert.equal(await undo(), false);
-  let load = p.nextLoad(); await p.click('#btnPlay'); await load;
+  let load = p.nextLoad(); await p.click('#btnPlay'); await p.click('#goCpu'); await load;
   assert.match(await p.eval(() => document.getElementById('seedLine').textContent), new RegExp(s));
   await p.click('[popovertarget="menu"]'); load = p.nextLoad(); await p.click('#btnEdit'); await load;
   assert.equal(await seed(), s);
@@ -151,7 +171,7 @@ test('lo stemma arriva alla plancia e torna uguale', async () => {
   /* al naturale la tinta non conta e la plancia non la conserva */
   const fields = async () => (await p.stemma()).campi.map(f => f.nat ? { ...f, animale: null } : f);
   const sent = await fields();
-  let load = p.nextLoad(); await p.click('#btnPlay'); await load;
+  let load = p.nextLoad(); await p.click('#btnPlay'); await p.click('#goCpu'); await load;
   assert.ok(await p.eval(() => location.pathname.endsWith('plancia.html')));
   assert.equal(await p.eval(() => document.querySelectorAll('#spells [data-spell]').length), 4);
   await p.click('[popovertarget="menu"]');

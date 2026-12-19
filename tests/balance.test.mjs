@@ -119,12 +119,13 @@ test('il tiro rispetta gittata e rocce, e da vicino fa metà danni', () => {
   assert.ok(!g.canHit(u, e), 'la roccia in 2,3 ferma il tiro');
 });
 
-test('abilità: assalto del leone, sfondatore del gigante, benedizione dell\'angelo', () => {
+test('abilità: assalto del leone, lentezza del gigante, benedizione dell\'angelo', () => {
   let { u, e } = duel('leone', [3, 4], 'leone', [4, 4]);
   const still = g.attackPreview(u, e).dmg; u.movedThisTurn = 2;
   assert.equal(g.attackPreview(u, e).dmg, still + g.count(u));
   const t = duel('gigante', [7, 4], 'leone', [4, 4]), base = g.count(t.u) * g.CREATURES.gigante.forza;
-  assert.equal(g.attackPreview(t.u, t.tower).dmg, 2 * base);
+  assert.equal(g.attackPreview(t.u, t.tower).dmg, base);
+  for (const c of [null, ...Object.keys(g.T)]) for (const k of [null, ...Object.keys(g.CAPI)]) assert.equal(g.statsOf('gigante', c, k).vel, 1, `${c} ${k}`);
   assert.equal(g.attackPreview(t.u, t.tower).ret, 0, 'la torre non risponde');
   const q = duel('aquila', [7, 4], 'leone', [4, 4]);
   assert.equal(g.attackPreview(q.u, q.tower).dmg, Math.round(g.count(q.u) * g.CREATURES.aquila.forza / 2));
@@ -262,6 +263,7 @@ test('nessuno scudo veloce tutto uguale vince di corsa alla torre', () => {
 test('bilanciamento: ogni capo vale il suo prezzo, e nessuno rende imbattibile uno scudo veloce', () => {
   for (const [k, r] of Object.entries(MODES.capi(g, 160).table)) assert.ok(r.media >= 38 && r.media <= 62, `capo ${k}: ${r.media}%`);
   for (const r of MODES.assalti(g, 160, ['aquila', 'cavallo', 'grifone', 'angelo'], ['azzurro', 'argento'], ['aquila', 'spada'])) assert.ok(r.pct <= 80, `${r.cre} ${r.colore} con ${r.capo}: ${r.pct}%`);
+  for (const r of MODES.assalti(g, 100, ['gigante'])) assert.ok(r.pct <= 78, `tre giganti ${r.colore} con ${r.capo}: ${r.pct}%`);
 });
 
 test('bilanciamento: creature, forme, stili e magie restano vicini alla parità, e le partite finiscono', () => {
@@ -270,7 +272,7 @@ test('bilanciamento: creature, forme, stili e magie restano vicini alla parità,
   inside(c.table, 38, 62, 'creatura');
   assert.ok(parseFloat(c.stats.torre) > 35, `la torre decide solo il ${c.stats.torre}`);
   assert.ok(parseFloat(c.stats.tempo) < 2, `tempo scaduto ${c.stats.tempo}`);
-  inside(MODES.colori(g, 100).table, 36, 64, 'colore');
+  inside(MODES.colori(g, 300).table, 36, 64, 'colore');
   inside(MODES.forme(g, 400).table, 38, 62, 'forma');
   inside(MODES.stili(g, 400).table, 36, 64, 'stile');
   for (const [l, r] of Object.entries(MODES.magie(g, 120))) inside(r.table, 38, 62, 'magia di livello ' + l);

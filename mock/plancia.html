@@ -27,6 +27,9 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px;b
 .house{font-size:1.2rem;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
 .rival{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 10px;font-size:.84rem}
 .rival span{white-space:nowrap}
+.team-num.now{box-shadow:0 0 0 4px #fff,0 0 16px 6px rgba(255,225,130,.75)}
+.side.a .rival{justify-content:flex-start}
+.turno{display:inline-block;margin-right:10px;padding:1px 10px;color:#fff4e2;font-weight:700;background:var(--t1)}.turno.t2{background:var(--t2)}
 .insegna:empty{display:none}.insegna svg{width:38px;height:38px;display:block}
 .team-num{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:var(--t1);color:#fff4e2;font-weight:700;font-size:1.45rem;line-height:1;border:3px solid var(--gold);box-shadow:0 3px 6px rgba(15,4,20,.5);text-shadow:none}
 .team-num.team-2{background:var(--t2)}
@@ -185,7 +188,7 @@ svg.can-move .hex:hover .lit{opacity:.18}
 <main class="scene">
   <h1 class="sr">Schermaglia</h1>
   <header class="top">
-    <div class="side a"><span class="team-num" role="img" aria-label="Squadra 1">1</span><div class="side-txt"><div class="house" id="houseA"></div></div><span class="insegna" id="capoA"></span></div>
+    <div class="side a"><span class="team-num" role="img" aria-label="Squadra 1">1</span><div class="side-txt"><div class="house" id="houseA"></div><div class="rival" id="ownMagic"></div></div><span class="insegna" id="capoA"></span></div>
     <div class="mid">
       <div class="turns"><span class="round" id="roundLabel"></span><ol class="queue" id="initiative" aria-label="Ordine dei turni"></ol></div>
       <div class="balance" id="balanceBar"></div>
@@ -322,7 +325,7 @@ svg.can-move .hex:hover .lit{opacity:.18}
     leone:     { name:'Leone',     ruolo:'terra', fem:false, n:6,  forza:3, res:10,  vel:4, fly:false, abil:'Assalto: +1 Attacco a testa se prima ha percorso almeno 2 esagoni.' },
     cinghiale: { name:'Cinghiale', ruolo:'terra', fem:false, n:8,  forza:2, res:11,  vel:3, fly:false, abil:'Testardo: risponde a ogni attacco ravvicinato, non solo al primo del round.' },
     cavallo:   { name:'Cavallo',   ruolo:'terra', fem:false, n:7,  forza:3, res:9,  vel:5, fly:false, abil:'Galoppo: la creatura di terra più veloce.' },
-    gigante:   { name:'Gigante',   ruolo:'terra', fem:false, n:3,  forza:6, res:28, vel:2, fly:false, abil:'Sfondatore: danni doppi alle torri.' },
+    gigante:   { name:'Gigante',   ruolo:'terra', fem:false, n:3,  forza:7, res:28, vel:1, fly:false, lento:true, abil:'Colosso: lento e potente, tiene il campo. Niente lo rende più veloce, né colore né capo.' },
     aquila:    { name:'Aquila',    ruolo:'volo',  fem:true,  n:11,  forza:2, res:4,  vel:6, fly:true,  abil:'Picchiata: chi viene attaccato non risponde. Contro le torri fa metà danni. In volo supera rocce e truppe.' },
     grifone:   { name:'Grifone',   ruolo:'volo',  fem:false, n:6,  forza:3, res:11,  vel:5, fly:true,  abil:'Colpisci e fuggi: dopo l\'attacco può usare il movimento rimasto. In volo supera rocce e truppe.' },
     angelo:    { name:'Angelo',    ruolo:'volo',  fem:false, n:5,  forza:4, res:11, vel:5, fly:true,  abil:'Benedizione: a fine turno cura la truppa vicina più ferita. In volo supera rocce e truppe.' },
@@ -339,7 +342,7 @@ svg.can-move .hex:hover .lit{opacity:.18}
     nero:    { forza:5, vel:-1 },
     oro:     { res:5, vel:-1 },
     verde:   { res:10, forza:-5 },
-    azzurro: { vel:1, forza:-15 },
+    azzurro: { vel:1, forza:-12 },
     argento: { vel:1, res:-15 }
   };
   /* Capo dello scudo: la fascia in cima. Uno per casata, vale per tutte le truppe (non per la torre) e costa sempre il 20% della salute. */
@@ -354,17 +357,20 @@ svg.can-move .hex:hover .lit{opacity:.18}
     corona:  { name:'Capo di corona',   img:'corona',  bg:'#5A2D6E', veterani:100, text:'le reclute escono veterane: attacco e salute doppi' }
   };
   const SWAY_NAME = { forza:'attacco', res:'salute', vel:'velocità' };
+  /* Chi è lento va sempre a 1: i colori che scambiano velocità con altro su di lui non fanno nulla, se no sarebbero solo un regalo o solo un danno */
+  const tintFx = (cre, tid) => CREATURES[cre].lento && TINT_FX[tid]?.vel ? {} : TINT_FX[tid] || {};
   function statsOf(cre, tid, capo) {
     const { forza, res, vel } = CREATURES[cre], s = { forza, res, vel }, K = cre !== 'torre' && CAPI[capo];
-    for (const [k, d] of Object.entries(TINT_FX[tid] || {})) s[k] = k === 'vel' ? Math.max(1, vel + d) : s[k] * (100 + d) / 100;
+    for (const [k, d] of Object.entries(tintFx(cre, tid))) s[k] = k === 'vel' ? Math.max(1, vel + d) : s[k] * (100 + d) / 100;
     if (K) {
       if (!CREATURES[cre].range && cre !== 'aquila') s.forza = (s.forza + (K.forza || 0)) * (1 + (K.impeto || 0) / 100);   // tiratori e aquile colpiscono senza risposta: sarebbe troppo
       if (K.vel) s.vel = Math.max(s.vel, Math.min(6, s.vel + K.vel));   // oltre 6 si vincerebbe di corsa alla torre
       s.res *= (100 - CAPO_COSTO) / 100;
     }
+    if (CREATURES[cre].lento) s.vel = vel;
     return s;
   }
-  const swayText = tid => Object.entries(TINT_FX[tid]).map(([k, d]) => `${d > 0 ? '+' : '−'}${Math.abs(d)}${k === 'vel' ? '' : '%'} ${SWAY_NAME[k]}`);
+  const swayText = (tid, cre) => cre && TINT_FX[tid].vel && CREATURES[cre].lento ? ['nessun effetto su chi è lento'] : Object.entries(TINT_FX[tid]).map(([k, d]) => `${d > 0 ? '+' : '−'}${Math.abs(d)}${k === 'vel' ? '' : '%'} ${SWAY_NAME[k]}`);
 
   /* figures = figure (truppe) per campo; bulk = quanto sono più numerosi i gruppi, per pareggiare le tre forme */
   const FORMS = { semplice:{ fields:1, figures:3, bulk:1.18 }, bipartito:{ fields:2, figures:2, bulk:1 }, quadripartito:{ fields:4, figures:1, bulk:1.08 } };
@@ -579,6 +585,7 @@ svg.can-move .hex:hover .lit{opacity:.18}
 
   /* ---------- Stemma del giocatore (collegamento con l'editor) ---------- */
   const STEM_KEY = 'hornm.stemma.v05';
+  const STEM2_KEY = 'hornm.stemma2';       // scudo della seconda squadra, quando si gioca in due
   let editHref = 'creazione-scudo.html';   // link all'editor con lo stemma corrente
 
   function b64urlEncode(str) {
@@ -594,17 +601,17 @@ svg.can-move .hex:hover .lit{opacity:.18}
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     return new TextDecoder().decode(bytes);
   }
-  function stemmaFromHash() {
-    const m = (location.hash || '').match(/[#&]stemma=([A-Za-z0-9_-]+)/);
+  function stemmaFromHash(name = 'stemma') {
+    const m = (location.hash || '').match(new RegExp(`[#&]${name}=([A-Za-z0-9_-]+)`));
     if (!m) return null;
     try { return { o: JSON.parse(b64urlDecode(m[1])), b64: m[1] }; } catch (e) { return null; }
   }
-  function stemmaFromStore() {
-    try { const str = localStorage.getItem(STEM_KEY); return str ? JSON.parse(str) : null; } catch (e) { return null; }
+  function stemmaFromStore(key = STEM_KEY) {
+    try { const str = localStorage.getItem(key); return str ? JSON.parse(str) : null; } catch (e) { return null; }
   }
 
   /* Costruisce la squadra del giocatore (COMP.A) dallo scudo disegnato nell'editor. */
-  function applyStemma(o) {
+  function applyStemma(o, side = 'A') {
     const forma = o && o.forma;
     if (!Object.hasOwn(FORMS, forma) || !Array.isArray(o.campi)) return false;
     const fields = [];
@@ -615,19 +622,21 @@ svg.can-move .hex:hover .lit{opacity:.18}
       fields.push({ bg: c.sfondo, animal: nat ? null : c.animale, cre, nat });
     }
     const raw = String(o.nome || '').trim().replace(/\s+/g, ' ').slice(0, 24);
-    COMP.A = company(!raw ? 'Casa senza nome' : (/^casa(\s|$)/i.test(raw) ? raw : 'Casa ' + raw), forma, fields, Object.hasOwn(CAPI, o.capo) ? o.capo : null);
-    COMP.A.seme = String(o.seme || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12) || null;
+    const c = COMP[side] = company(!raw ? (duo ? `Squadra ${side === 'A' ? 1 : 2}` : 'Casa senza nome') : (/^casa(\s|$)/i.test(raw) ? raw : 'Casa ' + raw), forma, fields, Object.hasOwn(CAPI, o.capo) ? o.capo : null);
+    c.anon = !raw;
+    c.seme = String(o.seme || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12) || null;
     return true;
   }
 
   /* Stato compatto dello stemma corrente (stesso formato dell'editor). */
-  function stemmaCompact() {
+  function stemmaCompact(side = 'A') {
+    const c = COMP[side];
     return {
-      forma: COMP.A.forma,
-      capo: COMP.A.capo,
-      seme: COMP.A.seme,
-      nome: COMP.A.name === 'Casa senza nome' ? '' : COMP.A.name,
-      campi: COMP.A.fields.map(f => ({ cre: f.cre, animale: f.animal || (f.bg === 'oro' ? 'rosso' : 'oro'), nat: !!f.nat, sfondo: f.bg }))
+      forma: c.forma,
+      capo: c.capo,
+      seme: c.seme,
+      nome: c.anon ? '' : c.name,
+      campi: c.fields.map(f => ({ cre: f.cre, animale: f.animal || (f.bg === 'oro' ? 'rosso' : 'oro'), nat: !!f.nat, sfondo: f.bg }))
     };
   }
 
@@ -652,6 +661,10 @@ svg.can-move .hex:hover .lit{opacity:.18}
   const count = (u, hp = u.hp) => Math.min(u.n, Math.ceil(hp / u.res - 1e-9));                         // creature ancora in piedi
   const sideOf = side => side === 'A' ? 'B' : 'A';
   const activeUnit = () => S.active != null ? unitById(S.active) : null;
+  /* duo: due persone sullo stesso schermo. seat: la squadra ai comandi adesso (contro il computer è sempre la 1) */
+  let duo = false, lockUntil = 0;
+  const seat = () => duo ? activeUnit()?.side || 'A' : 'A';
+  const atHelm = u => !!u && u.side === seat() && !S.over && now() >= lockUntil;
   const effSpeed = u => u.vel;
   /* Tiro: entro la gittata e con la linea libera da rocce (le creature non la fermano). Da adiacenti si colpisce sempre. */
   function canHit(u, e, q = u.q, r = u.r) {
@@ -669,7 +682,7 @@ svg.can-move .hex:hover .lit{opacity:.18}
     clearTimeout(aiTimer);
     ui.mode = 'idle'; ui.spell = null; ui.hover = null;
     currentSeed = seed ? (String(seed).trim().toLowerCase().slice(0, 32) || randomSeed()) : randomSeed();
-    COMP.B = opponentFromSeed(currentSeed);    // avversario riproducibile dal seed (o nuovo casuale)
+    if (!duo) COMP.B = opponentFromSeed(currentSeed);    // avversario riproducibile dal seed (o nuovo casuale)
     S = { map: makeMap(currentSeed), first: hashSeed('primo:' + currentSeed) % 2 ? 'A' : 'B', round: 0, ptr: 0, order: [], active: null, units: [], magic: { A: COMP.A.magic, B: COMP.B.magic }, mana: { A: 0, B: 0 }, cast: { A: false, B: false }, floats: [], fx: [], log: [], over: null };
     const add = (side, at, f) => muster(side, f, f.cre === 'torre' ? 1 : sizeOf(f.cre, COMP[side].forma), place(side, at));
     ['A', 'B'].forEach(side => {
@@ -680,7 +693,7 @@ svg.can-move .hex:hover .lit{opacity:.18}
     addLog('sys', `<b>${S.map.name}</b>: <b>${esc(COMP.A.name)}</b> contro <b>${esc(COMP.B.name)}</b>. Obiettivo: abbattere la torre nemica, o eliminare tutte le truppe.`);
     startRound(1);
     renderAll();
-    try { history.replaceState(null, '', location.pathname + location.search + '#seed=' + encodeURIComponent(currentSeed)); } catch (e) {}
+    try { history.replaceState(null, '', location.pathname + location.search + '#seed=' + encodeURIComponent(currentSeed) + (duo ? '&due=1' : '')); } catch (e) {}
     nextTurn();
   }
 
@@ -747,7 +760,7 @@ svg.can-move .hex:hover .lit{opacity:.18}
     const sum = side => alive(side).reduce((n, u) => n + u.hp, 0);
     const d = towerOf('A').hp - towerOf('B').hp || sum('A') - sum('B');
     S.late = true;
-    finish(d > 0 ? 'win' : d < 0 ? 'lose' : 'draw', `Dopo ${MAX_ROUNDS} round ${!d ? 'le due casate sono pari' : d > 0 ? 'la tua torre ha resistito meglio' : 'la torre nemica ha resistito meglio'}.`);
+    finish(d > 0 ? 'win' : d < 0 ? 'lose' : 'draw', `Dopo ${MAX_ROUNDS} round ${!d ? 'le due casate sono pari' : `${ownName('la tua torre', 'la torre nemica', 'la torre di', d > 0 ? 'A' : 'B')} ha resistito meglio`}.`);
   }
 
   /* Ordine di iniziativa: Velocità decrescente;
@@ -801,9 +814,10 @@ svg.can-move .hex:hover .lit{opacity:.18}
 
   function beginTurn(u) {
     u.movedThisTurn = 0; u.attacked = false;
+    if (duo && activeUnit() && activeUnit().side !== u.side) lockUntil = now() + 350;   // cambio di mano: un doppio clic non muove la truppa dell'altro
     S.active = u.id; ui.mode = 'idle'; ui.spell = null; ui.hover = null;
     render();
-    if (u.side === 'B' && !S.over) aiTimer = setTimeout(() => aiTurn(u.id), 750);
+    if (u.side === 'B' && !duo && !S.over) aiTimer = setTimeout(() => aiTurn(u.id), 750);
   }
 
   /* Benedizione (Angelo): a fine turno cura la truppa adiacente più ferita. Le cure riportano in campo i caduti, mai oltre il numero di partenza. */
@@ -895,6 +909,8 @@ svg.can-move .hex:hover .lit{opacity:.18}
     return parts.join(' · ');
   }
 
+  /* In due nessuno è "il nemico": si usa il nome della casata */
+  const ownName = (mine, theirs, of, side) => duo ? `${of} ${esc(COMP[side].name)}` : side === 'A' ? mine : theirs;
   /* why: il motivo, detto al giocatore */
   function finish(over, why) {
     S.over = over; S.why = why;
@@ -908,7 +924,7 @@ svg.can-move .hex:hover .lit{opacity:.18}
     const down = side => !towerOf(side).hp || !alive(side).length;
     if (!down('A') && !down('B')) return false;
     const loser = down('A') && down('B') ? null : down('A') ? 'A' : 'B';
-    finish(!loser ? 'draw' : loser === 'A' ? 'lose' : 'win', !loser ? 'Le ultime truppe sono cadute insieme.' : towerOf(loser).hp ? `Le ${loser === 'A' ? 'tue truppe' : 'truppe nemiche'} sono state eliminate.` : `La ${loser === 'A' ? 'tua torre' : 'torre nemica'} è caduta.`);
+    finish(!loser ? 'draw' : loser === 'A' ? 'lose' : 'win', !loser ? 'Le ultime truppe sono cadute insieme.' : towerOf(loser).hp ? `${ownName('Le tue truppe', 'Le truppe nemiche', 'Le truppe di', loser)} sono state eliminate.` : `${ownName('La tua torre', 'La torre nemica', 'La torre di', loser)} è caduta.`);
     return true;
   }
 
@@ -921,11 +937,11 @@ svg.can-move .hex:hover .lit{opacity:.18}
     if (C.range && dist === 1) { f /= 2; notes.push('da vicino, metà'); }
     return { f, notes };
   }
-  const RAM = { gigante: 2, aquila: .5 };        // danni alle torri: il gigante le sfonda, gli artigli dell'aquila le graffiano
+  const RAM = { aquila: .5 };                    // danni alle torri: gli artigli dell'aquila le graffiano appena
   function attackPreview(att, def) {
     const dist = hexDist(att.q, att.r, def.q, def.r), far = dist > 1, n = count(att);
     const { f, notes } = headForza(att, dist, true), ram = def.tower && RAM[att.cre] || 1;
-    if (ram > 1) notes.push('sfonda la torre'); else if (ram < 1) notes.push('sulla torre, metà');
+    if (ram < 1) notes.push('sulla torre, metà');
     const dmg = Math.max(1, Math.round(n * f * ram));
     const after = Math.max(0, def.hp - Math.max(0, dmg - def.barrier)), kills = !after;
     const answers = !kills && !far && !def.tower && att.cre !== 'aquila' && (!def.retaliated || def.cre === 'cinghiale');
@@ -1049,7 +1065,10 @@ svg.can-move .hex:hover .lit{opacity:.18}
       $('house' + side).title = compLine(side);
     });
     $('btnEdit').href = editHref;
-    $('seedLine').innerHTML = `${COMP.A.seme ? `Seme del tuo scudo: <code>${COMP.A.seme}</code><br>` : ''}Avversario: <code>#seed=${esc(currentSeed)}</code>`;
+    $('btnRematch').lastChild.textContent = duo ? 'Stessa mappa' : 'Stesso avversario';
+    $('btnEdit').lastChild.textContent = duo ? 'Modifica scudi' : 'Modifica scudo';
+    const seme = (side, text) => COMP[side].seme ? `${text}: <code>${COMP[side].seme}</code><br>` : '';
+    $('seedLine').innerHTML = `${duo ? seme('A', 'Seme dello scudo 1') + seme('B', 'Seme dello scudo 2') : seme('A', 'Seme del tuo scudo')}${duo ? 'Mappa' : 'Avversario'}: <code>#seed=${esc(currentSeed)}</code>`;
     document.title = `Herald of Might and Magic: ${COMP.A.name} contro ${COMP.B.name}`;
     anims.clear(); lastPos.clear();
     buildBoard();
@@ -1074,14 +1093,17 @@ svg.can-move .hex:hover .lit{opacity:.18}
     $('roundLabel').textContent = `Round ${S.round}`;
     const a = towerOf('A'), b = towerOf('B'), share = a.hp + b.hp ? a.hp / (a.hp + b.hp) * 100 : 50;
     $('balanceBar').innerHTML = `<span>${icona('torre')}${a.hp}</span><span class="track"><i style="width:${share.toFixed(1)}%"></i></span><span>${b.hp}${icona('torre')}</span>`;
-    $('balanceBar').title = `Salute delle torri: la tua ${a.hp}, quella nemica ${b.hp}`;
-    $('rivalMagic').innerHTML = `<span title="Il nemico lancia una magia ogni ${MANA.cost} mana">Mana ${S.mana.B}/${MANA.cost}</span>` + S.magic.B.map(m => `<span>${T[m.tid].spell}</span>`).join('');
+    $('balanceBar').title = `Salute delle torri: ${esc(COMP.A.name)} ${a.hp}, ${esc(COMP.B.name)} ${b.hp}`;
+    const magicLine = side => `<span title="Una magia ogni ${MANA.cost} mana">Mana ${S.mana[side]}/${MANA.cost}</span>` + S.magic[side].map(m => `<span>${T[m.tid].spell}</span>`).join('');
+    $('rivalMagic').innerHTML = magicLine('B');
+    $('ownMagic').innerHTML = duo ? magicLine('A') : '';       // contro il computer le tue magie sono già in basso
+    document.querySelectorAll('.team-num').forEach((el, i) => el.classList.toggle('now', duo && !S.over && seat() === 'AB'[i]));
     const ov = $('overlay');
     if (!S.over) { ov.innerHTML = ''; return; }
-    const title = { win: 'Vittoria!', lose: 'Sconfitta', draw: 'Pareggio' }[S.over];
+    const lost = S.over === 'lose' && !duo, title = S.over === 'draw' ? 'Pareggio' : lost ? 'Sconfitta' : 'Vittoria!';
     const text = S.over === 'draw' ? S.why : `${esc(COMP[S.over === 'win' ? 'A' : 'B'].name)} vince in ${S.round} round. ${S.why}`;
     const side = S.over === 'lose' ? 'B' : 'A';
-    ov.innerHTML = `<div class="overlay"><div class="cornice ov-card">${S.over === 'draw' ? '' : achievementSvg(side)}<div class="ov-txt">${S.over === 'draw' ? '' : `<div class="ov-segno">${icona(S.over === 'win' ? 'vittoria' : 'sconfitta')}</div>`}<h2 class="titolo">${title}</h2><p>${text}</p><div class="ov-btns"><button type="button" class="chunk gold" id="btnAgain">${icona('attacco')}Nuova battaglia</button><a class="chunk" href="${editHref}">${icona('scudo')}Modifica scudo</a></div></div></div></div>`;
+    ov.innerHTML = `<div class="overlay"><div class="cornice ov-card">${S.over === 'draw' ? '' : achievementSvg(side)}<div class="ov-txt">${S.over === 'draw' ? '' : `<div class="ov-segno">${icona(lost ? 'sconfitta' : 'vittoria')}</div>`}<h2 class="titolo">${title}</h2><p>${text}</p><div class="ov-btns"><button type="button" class="chunk gold" id="btnAgain">${icona('attacco')}Nuova battaglia</button><a class="chunk" href="${editHref}">${icona('scudo')}${duo ? 'Modifica scudi' : 'Modifica scudo'}</a></div></div></div></div>`;
   }
 
   /* Stemma del vincitore dentro l'achievement di Robin S. Taylor (PNG 522×659, disegnato qui in coordinate 960×1212):
@@ -1204,12 +1226,12 @@ svg.can-move .hex:hover .lit{opacity:.18}
 
   function boardCtx() {
     const act = activeUnit();
-    const own = act && act.side === 'A' && !S.over;
+    const own = act && act.side === seat() && !S.over;
     const ctx = { act, reach: new Map(), atk: new Set(), primary: new Set(), splash: new Set(), spellKind: null };
     if (!own) return ctx;
     if (ui.mode === 'spell' && ui.spell != null) {
-      ctx.spellKind = T[S.magic.A[ui.spell].tid].kind;
-      for (const [id, info] of spellTargets('A', ui.spell)) {
+      ctx.spellKind = T[S.magic[seat()][ui.spell].tid].kind;
+      for (const [id, info] of spellTargets(seat(), ui.spell)) {
         const u = unitById(id);
         ctx.primary.add(key(u.q, u.r));
         info.splash.forEach(sid => { const s = unitById(sid); ctx.splash.add(key(s.q, s.r)); });
@@ -1326,10 +1348,10 @@ svg.can-move .hex:hover .lit{opacity:.18}
   /* ---------- Suggerimento: una frase, quella che serve adesso ---------- */
   function hintText(act) {
     if (S.over) return '';
-    if (act.side === 'B') return `Tocca al nemico: ${unitName(act)}`;
+    if (act.side !== seat()) return `Tocca al nemico: ${unitName(act)}`;
     const hov = ui.hover && unitAt(...ui.hover);
     if (ui.mode === 'spell' && ui.spell != null) {
-      const m = S.magic.A[ui.spell], sp = T[m.tid], val = spellVal(m), info = hov && spellTargets('A', ui.spell).get(hov.id);
+      const m = S.magic[seat()][ui.spell], sp = T[m.tid], val = spellVal(m), info = hov && spellTargets(seat(), ui.spell).get(hov.id);
       if (!info) return `<b>${sp.spell}</b>: scegli ${sp.effect === 'danno' ? 'un nemico' : sp.effect === 'cura' ? 'un alleato ferito' : 'un alleato'} (Esc annulla)`;
       if (sp.effect === 'cura') return [hov, ...info.splash.map(unitById)].map(a => `${unitName(a)} <b class="good">+${Math.min(val, lost(a))}</b>`).join(', ');
       if (sp.effect === 'scudo') return `${unitName(hov)} riceve una barriera da <b class="good">${val}</b>`;
@@ -1350,8 +1372,9 @@ svg.can-move .hex:hover .lit{opacity:.18}
   }
   function renderHint() {
     const h = $('hintbar'), act = activeUnit();
-    h.className = 'hint' + (S.over ? '' : act && act.side === 'B' ? ' ai' : ui.mode === 'spell' ? ' spellmode' : '');
-    h.innerHTML = act ? hintText(act) : '';
+    h.className = 'hint' + (S.over ? '' : act && act.side !== seat() ? ' ai' : ui.mode === 'spell' ? ' spellmode' : '');
+    const tip = act ? hintText(act) : '';
+    h.innerHTML = tip && duo ? `<span class="turno t${act.side === 'A' ? 1 : 2}">Squadra ${act.side === 'A' ? 1 : 2}</span>${tip}` : tip;
     h.style.visibility = h.innerHTML ? '' : 'hidden';
     renderUnitCard();
   }
@@ -1369,18 +1392,18 @@ svg.can-move .hex:hover .lit{opacity:.18}
     el.style.setProperty('--c', SIDE_COL[u.side]);
     el.innerHTML = `<span class="pic">${tokenImg(u.cre, u.tid, u.side)}</span><div><h2>${u.tower ? 'Torre' : `${count(u)} × ${unitName(u)}`}</h2>
       <div class="stats">${stat('res', u.tower ? 'Salute' : 'Salute della truppa', `${u.hp}/${u.maxHp}`)}${stat('forza', u.tower ? 'Danni del tiro' : 'Danni della truppa', Math.round(count(u) * u.forza))}${u.tower ? '' : stat('vel', 'Velocità', effSpeed(u))}${C.range ? stat('tiro', 'Gittata del tiro', C.range) : ''}</div>
-      ${u.tid ? `<div class="versus">${tintDot(u.tid)}: ${swayText(u.tid).join(', ')}</div>` : u.tower ? `<div class="versus">${u.side === 'A' ? 'Cura le truppe accanto' : 'Abbattila per vincere'}. ${recruitText(u.side)}</div>` : ''}${states ? `<div class="state">${states}</div>` : ''}</div>`;
+      ${u.tid ? `<div class="versus">${tintDot(u.tid)}: ${swayText(u.tid, u.cre).join(', ')}</div>` : u.tower ? `<div class="versus">${u.side === seat() ? 'Cura le truppe accanto' : 'Abbattila per vincere'}. ${recruitText(u.side)}</div>` : ''}${states ? `<div class="state">${states}</div>` : ''}</div>`;
   }
 
   /* ---------- Magie della squadra 1 ---------- */
   const EXTRA = { argento: 'ad area', rosso: 'ad area', azzurro: 'in linea', nero: 'salta un turno', verde: 'blocca' };
   function spellHtml(m, idx, ownTurn) {
-    const sp = T[m.tid], val = spellVal(m), cost = MANA.cost, mana = S.mana.A, armed = ui.mode === 'spell' && ui.spell === idx;
+    const sp = T[m.tid], val = spellVal(m), cost = MANA.cost, side = seat(), mana = S.mana[side], armed = ui.mode === 'spell' && ui.spell === idx;
     const why = S.over ? 'La partita è finita'
-      : S.cast.A ? 'Una sola magia a round'
-      : mana < cost ? `Pronta tra ${Math.ceil((cost - mana) / manaRate('A'))} round`
+      : S.cast[side] ? 'Una sola magia a round'
+      : mana < cost ? `Pronta tra ${Math.ceil((cost - mana) / manaRate(side))} round`
       : !ownTurn ? 'Aspetta il tuo turno'
-      : !spellTargets('A', idx).size ? (sp.effect === 'cura' ? 'Nessun alleato ferito' : 'Nessun bersaglio a portata') : '';
+      : !spellTargets(side, idx).size ? (sp.effect === 'cura' ? 'Nessun alleato ferito' : 'Nessun bersaglio a portata') : '';
     const eff = sp.effect === 'danno' ? `${val} ${val === 1 ? 'danno' : 'danni'} ${EXTRA[m.tid]}` : sp.effect === 'cura' ? `Cura ${val} ${EXTRA[m.tid]}` : `Barriera ${val}`;
     const fx = FX[sp.effect === 'danno' ? m.tid : sp.effect], ready = armed || !why;
     const desc = `Colpisce ${sp.target}, raggio ${sp.range}.`.replace('Colpisce 1 alleato', 'Su un alleato').replace('Colpisce 1 nemico', 'Colpisce un nemico');
@@ -1388,14 +1411,14 @@ svg.can-move .hex:hover .lit{opacity:.18}
       <svg class="crest" viewBox="30 12 240 342" aria-hidden="true"><path d="${SHIELD_PATH}" fill="${sp.hex}" stroke="#8d6414" stroke-width="16" stroke-linejoin="round"/><image href="${FX_SPR[fx.key]}" x="50" y="50" width="200" height="200"${m.tid === 'argento' || m.tid === 'oro' ? ' style="filter:brightness(0) opacity(.6)"' : ''}/></svg>
       <span class="spell-txt"><b>${sp.spell}</b><span class="eff">${eff}</span>
       <span class="pips" role="img" aria-label="Mana ${Math.min(mana, cost)} su ${cost}">${Array.from({ length: cost }, (_, i) => `<i${i < mana ? ' class="on"' : ''}></i>`).join('')}</span></span>
-      <span class="tip">${why ? `<em>${why}</em>` : ''}${S.magic.A.length > 2 ? `${eff}. ` : ''}${desc}</span></button>`;
+      <span class="tip">${why ? `<em>${why}</em>` : ''}${S.magic[side].length > 2 ? `${eff}. ` : ''}${desc}</span></button>`;
   }
   function renderAction() {
-    const act = activeUnit(), ownTurn = !!act && act.side === 'A' && !S.over, box = $('spells');
+    const act = activeUnit(), ownTurn = !!act && act.side === seat() && !S.over, magic = S.magic[seat()], box = $('spells');
     const focused = box.contains(document.activeElement) ? document.activeElement.dataset.spell : null;
     $('btnWait').disabled = !ownTurn;
-    box.classList.toggle('many', S.magic.A.length > 2);
-    box.innerHTML = S.magic.A.map((m, i) => spellHtml(m, i, ownTurn)).join('');
+    box.classList.toggle('many', magic.length > 2);
+    box.innerHTML = magic.map((m, i) => spellHtml(m, i, ownTurn)).join('');
     if (focused !== null) box.querySelector(`[data-spell="${focused}"]`)?.focus({ preventScroll: true });
   }
 
@@ -1416,21 +1439,21 @@ svg.can-move .hex:hover .lit{opacity:.18}
   function boardClick(q, r) {
     if (!S || S.over) return;
     const act = activeUnit();
-    if (!act || act.side !== 'A' || ui.mode === 'busy') return;
+    if (!atHelm(act) || ui.mode === 'busy') return;
 
     if (ui.mode === 'spell' && ui.spell != null) {
       const tgt = unitAt(q, r);
-      const map = spellTargets('A', ui.spell);
+      const map = spellTargets(act.side, ui.spell);
       if (tgt && map.has(tgt.id)) {
         const idx = ui.spell;
         ui.mode = 'idle'; ui.spell = null; ui.hover = null;
-        castSpell('A', idx, tgt);       // fa checkOver + render
+        castSpell(act.side, idx, tgt);       // fa checkOver + render
       }
       return;
     }
 
     const tgt = unitAt(q, r);
-    if (tgt && tgt.side === 'B' && canHit(act, tgt)) {
+    if (tgt && tgt.side !== act.side && canHit(act, tgt)) {
       if (act.attacked) return;              // un solo attacco per attivazione
       doAttack(act, tgt);
       if (S.over) { render(); return; }
@@ -1454,16 +1477,16 @@ svg.can-move .hex:hover .lit{opacity:.18}
 
   function playerWait() {
     const act = activeUnit();
-    if (act && act.side === 'A' && !S.over && ui.mode === 'idle') endTurn(act);
+    if (atHelm(act) && ui.mode === 'idle') endTurn(act);
   }
 
   function armSpell(idx) {
     if (!S || S.over) return;
     const act = activeUnit();
-    if (!act || act.side !== 'A') return;
+    if (!atHelm(act)) return;
     if (ui.mode === 'spell' && ui.spell === idx) { ui.mode = 'idle'; ui.spell = null; render(); return; }
-    const m = S.magic.A[idx];
-    if (!m || !canPay('A') || !spellTargets('A', idx).size) return;
+    const m = S.magic[act.side][idx];
+    if (!m || !canPay(act.side) || !spellTargets(act.side, idx).size) return;
     ui.mode = 'spell'; ui.spell = idx; ui.hover = null;
     render();
   }
@@ -1673,13 +1696,16 @@ svg.can-move .hex:hover .lit{opacity:.18}
 
     /* Stemma del giocatore: hash (dall'editor) → localStorage → compagnia dimostrativa Casa del Grifone */
     let custom = false;
+    const guest = stemmaFromHash('stemma2')?.o || (/[#&]due=1/.test(location.hash) && stemmaFromStore(STEM2_KEY));
+    duo = !!guest;
+    if (duo && applyStemma(guest, 'B')) { try { localStorage.setItem(STEM2_KEY, JSON.stringify(stemmaCompact('B'))); } catch (e) {} } else duo = false;
     const fromHash = stemmaFromHash();
     const fromSeed = seedFromHash();
     if (fromHash && applyStemma(fromHash.o)) custom = true;
     else { const saved = stemmaFromStore(); if (saved && applyStemma(saved)) custom = true; }
     if (custom) { try { localStorage.setItem(STEM_KEY, JSON.stringify(stemmaCompact())); } catch (e) {} }
     editHref = 'creazione-scudo.html#stemma=' + b64urlEncode(JSON.stringify(stemmaCompact()));
-    newGame(fromSeed || 'classico');
+    newGame(fromSeed || (duo ? null : 'classico'));
   }
 
   init();

@@ -32,15 +32,15 @@ Prima di aggiungere una regola: si riesce a leggerla sullo scudo? Se no, non ent
 
 | Colore | Vantaggio | Svantaggio | Vittorie misurate |
 |---|---|---|---|
-| Rosso | +10% attacco | −10% salute | 51% |
-| Nero | +5% attacco | −1 velocità | 55% |
-| Oro | +5% salute | −1 velocità | 56% |
-| Verde | +10% salute | −5% attacco | 52% |
-| Azzurro | +1 velocità | −15% attacco | 44% |
-| Argento | +1 velocità | −15% salute | 46% |
-| Al naturale | – | – | 46% |
+| Rosso | +10% attacco | −10% salute | 49% |
+| Nero | +5% attacco | −1 velocità | 59% |
+| Oro | +5% salute | −1 velocità | 63% |
+| Verde | +10% salute | −5% attacco | 53% |
+| Azzurro | +1 velocità | −12% attacco | 42% |
+| Argento | +1 velocità | −15% salute | 41% |
+| Al naturale | – | – | 44% |
 
-Rosso e nero colpiscono più forte, oro e verde resistono di più, azzurro e argento sono più veloci. Il vantaggio non dipende dal nemico: non ci sono confronti tra colori, né per gli attacchi né per le magie. La ruota dei contrasti delle bozze precedenti è stata tolta perché complicava senza dare nulla.
+Rosso e nero colpiscono più forte, oro e verde resistono di più, azzurro e argento sono più veloci. Sul gigante, che è sempre lento, i quattro colori che toccano la velocità non hanno effetto. Il vantaggio non dipende dal nemico: non ci sono confronti tra colori, né per gli attacchi né per le magie. La ruota dei contrasti delle bozze precedenti è stata tolta perché complicava senza dare nulla.
 
 ### Il capo
 
@@ -70,15 +70,15 @@ Una truppa è una pedina con un numero. Attacco e salute sono **a testa**: la tr
 
 | Creatura | Ruolo | Truppa | Attacco | Salute | Velocità | Raggio | Abilità | Vittorie misurate |
 |---|---|---|---|---|---|---|---|---|
-| **Leone** | Terra | 6 | 3 | 10 | 4 | 1 | Assalto: +1 Attacco a testa se prima ha percorso almeno 2 esagoni. | 53% |
-| **Cinghiale** | Terra | 8 | 2 | 11 | 3 | 1 | Testardo: risponde a ogni attacco ravvicinato, non solo al primo del round. | 48% |
+| **Leone** | Terra | 6 | 3 | 10 | 4 | 1 | Assalto: +1 Attacco a testa se prima ha percorso almeno 2 esagoni. | 54% |
+| **Cinghiale** | Terra | 8 | 2 | 11 | 3 | 1 | Testardo: risponde a ogni attacco ravvicinato, non solo al primo del round. | 51% |
 | **Cavallo** | Terra | 7 | 3 | 9 | 5 | 1 | Galoppo: la creatura di terra più veloce. | 50% |
-| **Gigante** | Terra | 3 | 6 | 28 | 2 | 1 | Sfondatore: danni doppi alle torri. | 53% |
-| **Aquila** | Volo | 11 | 2 | 4 | 6 | 1 | Picchiata: chi viene attaccato non risponde. Contro le torri fa metà danni. In volo supera rocce e truppe. | 44% |
-| **Grifone** | Volo | 6 | 3 | 11 | 5 | 1 | Colpisci e fuggi: dopo l'attacco può usare il movimento rimasto. In volo supera rocce e truppe. | 51% |
-| **Angelo** | Volo | 5 | 4 | 11 | 5 | 1 | Benedizione: a fine turno cura la truppa vicina più ferita. In volo supera rocce e truppe. | 51% |
-| **Arciere** | Tiro | 8 | 2 | 6 | 2 | 4 | Tiro lungo: colpisce fino a 4 esagoni senza risposta. Da vicino fa metà danni; le rocce fermano il tiro. | 51% |
-| **Centauro** | Tiro | 5 | 2 | 19 | 4 | 3 | Tiro in corsa: colpisce fino a 3 esagoni senza risposta. Da vicino fa metà danni; le rocce fermano il tiro. | 49% |
+| **Gigante** | Terra | 3 | 7 | 28 | 1 | 1 | Colosso: lento e potente, tiene il campo. Niente lo rende più veloce, né colore né capo. | 46% |
+| **Aquila** | Volo | 11 | 2 | 4 | 6 | 1 | Picchiata: chi viene attaccato non risponde. Contro le torri fa metà danni. In volo supera rocce e truppe. | 41% |
+| **Grifone** | Volo | 6 | 3 | 11 | 5 | 1 | Colpisci e fuggi: dopo l'attacco può usare il movimento rimasto. In volo supera rocce e truppe. | 50% |
+| **Angelo** | Volo | 5 | 4 | 11 | 5 | 1 | Benedizione: a fine turno cura la truppa vicina più ferita. In volo supera rocce e truppe. | 50% |
+| **Arciere** | Tiro | 8 | 2 | 6 | 2 | 4 | Tiro lungo: colpisce fino a 4 esagoni senza risposta. Da vicino fa metà danni; le rocce fermano il tiro. | 55% |
+| **Centauro** | Tiro | 5 | 2 | 19 | 4 | 3 | Tiro in corsa: colpisce fino a 3 esagoni senza risposta. Da vicino fa metà danni; le rocce fermano il tiro. | 54% |
 
 - **Terra**: cinghiale e gigante reggono bene chi vola; il cavallo raggiunge chi tira. **Volo**: scavalca rocce e truppe e piomba su chi tira. **Tiro**: logora i lenti e soffre chi arriva in fretta. Non ci sono bonus tra ruoli: viene da velocità, gittata e risposte.
 - **Disegni fuori dal gioco**: viverna, fuciliere, fante e cavaliere sono pronti per diventare aspetti alternativi di grifone, arciere, cinghiale e cavallo. Lupo, serpente e albero sono da parte. Gli scudi salvati con le creature di prima si aprono lo stesso.
@@ -127,11 +127,11 @@ Una riserva di mana per casata: +1 a round, massimo 4. Ogni magia costa 2 e se n
 
 `node tools/balance.mjs` fa giocare l'IA contro sé stessa con le regole vere: `creature`, `colori`, `capi`, `assalti`, `magie`, `forme`, `stili`, `mappe`, `scudi`. Obiettivo 45–55%, tollerato 40–60%. Vale per l'IA, non per le persone: i valori vanno confermati giocando.
 
-- La torre decide il 49,8% delle partite nella prova tra creature. Una partita dura 6-8 round: torre più robusta e reclute l'hanno allungata di un paio di round.
-- Un esagono di velocità vale molto più di un 10% di attacco o di salute: con malus uguali per tutti, azzurro e argento vincevano il 73%.
-- **Stili**: puntare sulla torre vince il 42%, giocare misto il 48%, eliminare prima le truppe il 59%.
+- La torre decide il 47,7% delle partite nella prova tra creature. Una partita dura 6-8 round: torre più robusta e reclute l'hanno allungata di un paio di round.
+- Un esagono di velocità vale molto più di un 10% di attacco o di salute: con malus uguali per tutti, azzurro e argento vincevano il 73%. Oggi è il contrario: con partite più lunghe oro (63%) e nero (59%) rendono più di argento (41%) e azzurro (42%). È il prossimo equilibrio da rivedere.
+- **Stili**: puntare sulla torre vince il 40%, giocare misto il 49%, eliminare prima le truppe il 60%.
 - **Squadre di un solo ruolo**, su qualunque mappa: terra 51-59%, volo 62-66%, tiro 28-35%. Chi tira ha bisogno di qualcuno davanti.
-- **Assalto alla torre**: con velocità 7 tre aquile blu o argento abbattevano la torre in due round e vincevano il 92-100%. Le squadre miste non lo mostravano. Da qui la regola dell'aquila (metà danni alle torri), il cavallo a velocità 5 e la prova `scudi`, che misura gli scudi tutti uguali. Da tenere d'occhio: tre giganti argento vincono circa l'88%, e tre giganti con il capo d'aquila il 92-96%. Togliere il danno doppio alle torri non basta (restano al 70-87%): il vantaggio viene dalla salute, non dallo sfondamento.
+- **Assalto alla torre**: con velocità 7 tre aquile blu o argento abbattevano la torre in due round e vincevano il 92-100%. Le squadre miste non lo mostravano. Da qui la regola dell'aquila (metà danni alle torri), il cavallo a velocità 5 e la prova `scudi`, che misura gli scudi tutti uguali. Anche i giganti erano un assalto alla torre: a velocità 2 tre giganti uguali vincevano fino al 96%. Ora vanno a 1, nulla li accelera e contro le torri fanno danni normali: nelle squadre miste uno di loro colpisce la torre nel 4% delle partite (prima 23%), con tre giganti nel 14% (prima 36%), e lo scudo più forte di soli giganti vince il 71%.
 - A squadre identiche chi muove per primo vince il 43%: un piccolo svantaggio, ma lo decide il seed e tocca a entrambi. Alternare chi inizia a ogni round dava due mosse di fila e decideva le partite: non reintrodurlo.
 - **Errore storico**: fino alla bozza 0.5 le creature di terra si muovevano di un solo esagono per volta, qualunque fosse la velocità, e l'IA non proseguiva. Le misure di allora non sono confrontabili con queste.
 
@@ -140,6 +140,7 @@ Una riserva di mana per casata: +1 a round, massimo 4. Ogni magia costa 2 e se n
 - **Aspetto**: tutto è un oggetto sul tavolo. Finestre in cornice di legno con angoli dorati, pulsanti intagliati (dorato solo quello principale), schede di pergamena, sigillo di ceralacca per chiudere, icone piene da gioco da tavolo. Niente angoli tondi, ombre da sito o interruttori barrati. Lo stile sta in `mock/ui.css`.
 - **Editor**: uno scudo gigante da cliccare. Ogni campo apre un popup con figure divise per ruolo, scheda, colore, sfondo. Tutorial in 4 schede, riaperto dal pulsante *?*.
 - **Battaglia**: la plancia è la scena e riempie lo spazio, senza cornice attorno. In alto squadre, ordine dei turni e salute delle due torri; in basso la truppa puntata, le magie e *Attendi*. Su ogni truppa il numero di creature. Una sola frase di suggerimento, con danni e caduti previsti.
+- **Due modi di giocare**: *Gioca* chiede se sfidare il computer o giocare in due sullo stesso schermo. In due la squadra 2 disegna il suo scudo dopo la prima; in battaglia magie, suggerimenti e comandi sono di chi ha il turno, con un terzo di secondo di pausa al cambio di mano. *Nuova battaglia* tiene gli scudi e cambia mappa.
 - **Avversario**: generato da un seed (`#seed=...`); `classico` è sempre Casa del Cinghiale.
 - **IA**: prova ogni esagono raggiungibile e ogni bersaglio e sceglie lo scambio migliore; nei primi round evita di esporsi. `FOCUS` regola quanto le interessa la torre.
 - **Accessibilità**: tratteggi araldici per ogni tinta nell'editor, tastiera (`1`–`4` magie, `Spazio` attendi, `Esc` annulla, `+` `-` `0` zoom), *riduci movimento* rispettato.
@@ -190,4 +191,4 @@ Gli asset del bestiario sono SVG in **stile Sodacan** da Wikimedia Commons, scel
 
 - **Aspetti alternativi** delle figure, con le stesse regole.
 - Cliccare un nemico lontano per avvicinarsi e attaccare in un gesto solo.
-- Difficoltà, due giocatori sullo stesso computer.
+- Difficoltà.

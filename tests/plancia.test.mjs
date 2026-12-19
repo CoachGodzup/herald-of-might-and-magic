@@ -55,6 +55,50 @@ test('passando su una creatura se ne vede la scheda', async () => {
   await done(p);
 });
 
+test('in due: comandano entrambe le squadre, ognuna con le sue magie, e il computer non gioca', async () => {
+  const pack = o => Buffer.from(JSON.stringify(o)).toString('base64url'), shield = (nome, cre, sfondo) => ({ forma: 'semplice', nome, campi: [{ cre, animale: 'nero', nat: false, sfondo }] });
+  const p = await browser.newPage();
+  await p.goto(mockUrl('plancia.html', `#stemma=${pack(shield('Uno', 'leone', 'rosso'))}&stemma2=${pack(shield('Due', 'cavallo', 'azzurro'))}&seed=classico`));
+  const look = () => p.eval(() => ({ team: document.querySelector('.hint .turno').textContent, wait: !document.getElementById('btnWait').disabled, spell: document.querySelector('#spells b').textContent, n: document.querySelectorAll('#logList .log-line').length, over: !!document.getElementById('btnAgain') }));
+  const seen = {};
+  for (let i = 0; i < 6; i++) {
+    const a = await look(); assert.ok(a.wait, 'si comanda sempre'); (seen[a.team] ??= new Set()).add(a.spell);
+    await new Promise(r => setTimeout(r, 900));                     // più del tempo di riflessione del computer
+    assert.deepEqual(await look(), a, 'nessuno gioca da solo'); await p.click('#btnWait');
+  }
+  assert.deepEqual(Object.fromEntries(Object.entries(seen).map(([k, v]) => [k, [...v]])), { 'Squadra 1': ['Vampa'], 'Squadra 2': ["Onda d'Urto"] });
+  await p.waitFor(() => document.querySelector('.hint .turno')?.textContent === 'Squadra 2' || (document.getElementById('btnWait').click(), false));
+  await new Promise(r => setTimeout(r, 400));
+  const hexes = await p.eval(() => [...document.querySelectorAll('.hex')].map(h => [h.dataset.q, h.dataset.r])), before = (await look()).n;
+  for (const [q, r] of hexes) { if ((await look()).n > before) break; await p.eval((q, r) => document.querySelector(`.hex[data-q="${q}"][data-r="${r}"]`).dispatchEvent(new MouseEvent('click', { bubbles: true })), q, r); }
+  assert.match(await p.eval(() => document.querySelector('#logList').textContent), /Cavallo nero si sposta/);
+  assert.match(await p.eval(() => location.hash), /due=1/);
+  const load = p.nextLoad(); await p.eval(() => location.reload()); await load;
+  assert.equal(await p.eval(() => document.getElementById('houseB').textContent), 'Casa Due', 'ricaricando si resta in due');
+  await done(p);
+});
+
+test('in due: il doppio clic non tocca la truppa dell\'altro, e a fine partita si nomina la casata', async () => {
+  const pack = o => Buffer.from(JSON.stringify(o)).toString('base64url'), shield = (nome, cre) => ({ forma: 'semplice', nome, campi: [{ cre, animale: 'nero', nat: false, sfondo: 'oro' }] });
+  const p = await browser.newPage();
+  await p.goto(mockUrl('plancia.html', `#stemma=${pack(shield('Uno', 'cavallo'))}&stemma2=${pack(shield('Due', 'cavallo'))}&seed=classico`));
+  const team = () => p.eval(() => document.querySelector('.hint .turno').textContent), a = await team();
+  await p.eval(() => { const b = document.getElementById('btnWait'); b.click(); b.click(); });
+  assert.notEqual(await team(), a, 'il secondo clic è ignorato');
+  const end = await p.eval(async () => {
+    const clock = performance.now.bind(performance); performance.now = () => clock() * 40;      // niente attese al cambio di mano
+    const t = Date.now(), hexes = () => [...document.querySelectorAll('.hex')];
+    while (!document.getElementById('btnAgain') && Date.now() - t < 45000) {
+      const two = document.querySelector('.hint .turno')?.textContent === 'Squadra 2';
+      if (two) for (const h of hexes()) { if (document.querySelector('.hint .turno')?.textContent !== 'Squadra 2') break; const q = +h.dataset.q; if (q <= 1) h.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+      document.getElementById('btnWait').click(); await new Promise(r => setTimeout(r, 30));
+    }
+    return { title: document.querySelector('#overlay h2')?.textContent, text: document.querySelector('#overlay p')?.textContent };
+  });
+  assert.ok(['Vittoria!', 'Pareggio'].includes(end.title), JSON.stringify(end)); assert.doesNotMatch(end.text, /nemic|tua|tue/);
+  await done(p);
+});
+
 test('Attendi passa il turno al nemico, che poi lo restituisce', async () => {
   const p = await board({ speed: 5 });
   await p.myTurn();
@@ -169,7 +213,7 @@ test('la torre porta lo scudo della casata e la sua salute, e si può attaccare'
   const p = await board({ speed: 20, stemma: QUARTERED });
   const arms = await p.eval(() => ['A', 'B'].map(s => document.getElementById('arms' + s).nextElementSibling.querySelectorAll('rect').length));
   assert.deepEqual(arms, [4, 2]);
-  assert.match(await p.eval(() => document.getElementById('balanceBar').title), /la tua (\d+), quella nemica \1/);
+  assert.match(await p.eval(() => document.getElementById('balanceBar').title), /: Casa .+ (\d+), Casa .+ \1$/);
   await done(p);
 });
 

@@ -57,6 +57,15 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #fff;
 #btnRandom .ico{width:42px;height:42px}
 .toggles{position:fixed;left:14px;bottom:14px;display:flex;gap:10px}
 .toggles .chunk{height:36px;padding:0 12px}
+.turno{flex:none;display:flex;align-items:center;gap:10px;color:#fff4e2;font-size:1.1rem}
+.turno[hidden]{display:none}
+.turno .num{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#27588f;border:3px solid var(--gold);font-weight:700}
+.turno .chunk{flex:none;white-space:nowrap;height:34px;padding:0 12px;font-size:.92rem}
+#modes{width:min(400px,94vw);color:var(--ink);overflow:visible;padding:2px 6px 10px}
+#modes::backdrop{background:rgba(20,8,26,.62)}
+#modes>.chunk{width:100%;height:74px;margin-top:14px;justify-content:flex-start;gap:16px;padding:0 20px;font-size:1.2rem;text-align:left}
+#modes>.chunk .ico{width:40px;height:40px}
+#modes small{display:block;font-size:.88rem;font-weight:400}
 .seed{position:fixed;right:14px;bottom:38px;display:flex;align-items:center;gap:7px;color:#f0e2c4;font-weight:700}
 .seed input{width:118px;height:34px;border:0;border-block:2px solid var(--gold);background:var(--parchment);color:var(--ink);padding:0 8px;font-size:1.02rem;font-weight:700;text-align:center}
 .seed input::placeholder{color:var(--ink-soft);opacity:1;font-weight:400;font-size:.9rem}
@@ -177,7 +186,8 @@ h3{font-size:1rem;margin:12px 0 6px}
   #pop,#pop.left,#pop.right{left:0;right:0;top:auto;bottom:0;margin:auto;width:min(100%,480px);height:58dvh;max-height:none;transform:none}
   @keyframes pop{from{transform:translateY(40%)}}
   .credits,.toggles,.seed{position:static}
-  .editing .toggles{display:none}
+  .editing .toggles,.editing .turno{display:none}
+  .turno{font-size:.95rem;gap:7px}
   .bar{gap:8px}
   .chunk{height:50px;padding:0 8px}
   .chunk svg{height:30px}
@@ -192,6 +202,7 @@ h3{font-size:1rem;margin:12px 0 6px}
 <div class="valance"></div>
 <main class="scene">
   <h1 class="sr">Crea il tuo scudo</h1>
+  <div class="turno" id="turno" hidden><span class="num">2</span><b>Squadra 2, disegna il tuo scudo</b><button type="button" class="chunk" id="btnBack">Torna alla 1</button></div>
   <div class="stage"><svg id="shield" viewBox="32 14 236 338" role="group" aria-label="Il tuo scudo"></svg></div>
   <div class="name"><input id="houseInput" type="text" maxlength="24" placeholder="Dai un nome alla casata" aria-label="Nome della casata" autocomplete="off" spellcheck="false"></div>
   <div class="bar">
@@ -205,6 +216,11 @@ h3{font-size:1rem;margin:12px 0 6px}
   <a class="credits" href="../CREDITS.md">Crediti</a>
   <section id="tut" class="cornice" role="dialog" aria-labelledby="tutTitle" hidden></section>
 </main>
+<dialog id="modes" class="cornice" aria-labelledby="modesTitle">
+  <div class="pop-h"><h2 id="modesTitle" class="titolo">Chi sfidi?</h2><button type="button" class="sigillo" id="modesClose" aria-label="Chiudi">×</button></div>
+  <button type="button" class="chunk gold" id="goCpu" data-ico="torre"><span>Contro il computer<small>Una casata a sorpresa</small></span></button>
+  <button type="button" class="chunk" id="goDuo" data-ico="truppa"><span>In due<small>A turno, su questo schermo</small></span></button>
+</dialog>
 <section id="pop" class="cornice" role="dialog" aria-labelledby="popTitle" hidden></section>
 <script src="icone.js"></script>
 <script src="capo.js"></script>
@@ -251,7 +267,7 @@ h3{font-size:1rem;margin:12px 0 6px}
     leone:     { name:'Leone',     ruolo:'terra', fem:false, n:6,  forza:3, res:10,  vel:4, fly:false, abil:'Assalto: +1 Attacco a testa se prima ha percorso almeno 2 esagoni.' },
     cinghiale: { name:'Cinghiale', ruolo:'terra', fem:false, n:8,  forza:2, res:11,  vel:3, fly:false, abil:'Testardo: risponde a ogni attacco ravvicinato, non solo al primo del round.' },
     cavallo:   { name:'Cavallo',   ruolo:'terra', fem:false, n:7,  forza:3, res:9,  vel:5, fly:false, abil:'Galoppo: la creatura di terra più veloce.' },
-    gigante:   { name:'Gigante',   ruolo:'terra', fem:false, n:3,  forza:6, res:28, vel:2, fly:false, abil:'Sfondatore: danni doppi alle torri.' },
+    gigante:   { name:'Gigante',   ruolo:'terra', fem:false, n:3,  forza:7, res:28, vel:1, fly:false, lento:true, abil:'Colosso: lento e potente, tiene il campo. Niente lo rende più veloce, né colore né capo.' },
     aquila:    { name:'Aquila',    ruolo:'volo',  fem:true,  n:11,  forza:2, res:4,  vel:6, fly:true,  abil:'Picchiata: chi viene attaccato non risponde. Contro le torri fa metà danni. In volo supera rocce e truppe.' },
     grifone:   { name:'Grifone',   ruolo:'volo',  fem:false, n:6,  forza:3, res:11,  vel:5, fly:true,  abil:'Colpisci e fuggi: dopo l\'attacco può usare il movimento rimasto. In volo supera rocce e truppe.' },
     angelo:    { name:'Angelo',    ruolo:'volo',  fem:false, n:5,  forza:4, res:11, vel:5, fly:true,  abil:'Benedizione: a fine turno cura la truppa vicina più ferita. In volo supera rocce e truppe.' },
@@ -269,7 +285,7 @@ h3{font-size:1rem;margin:12px 0 6px}
     nero:    { forza:5, vel:-1 },
     oro:     { res:5, vel:-1 },
     verde:   { res:10, forza:-5 },
-    azzurro: { vel:1, forza:-15 },
+    azzurro: { vel:1, forza:-12 },
     argento: { vel:1, res:-15 }
   };
   /* Capo dello scudo: la fascia in cima. Uno per casata, vale per tutte le truppe (non per la torre) e costa sempre il 20% della salute. */
@@ -284,17 +300,20 @@ h3{font-size:1rem;margin:12px 0 6px}
     corona:  { name:'Capo di corona',   img:'corona',  bg:'#5A2D6E', veterani:100, text:'le reclute escono veterane: attacco e salute doppi' }
   };
   const SWAY_NAME = { forza:'attacco', res:'salute', vel:'velocità' };
+  /* Chi è lento va sempre a 1: i colori che scambiano velocità con altro su di lui non fanno nulla, se no sarebbero solo un regalo o solo un danno */
+  const tintFx = (cre, tid) => CREATURES[cre].lento && TINT_FX[tid]?.vel ? {} : TINT_FX[tid] || {};
   function statsOf(cre, tid, capo) {
     const { forza, res, vel } = CREATURES[cre], s = { forza, res, vel }, K = cre !== 'torre' && CAPI[capo];
-    for (const [k, d] of Object.entries(TINT_FX[tid] || {})) s[k] = k === 'vel' ? Math.max(1, vel + d) : s[k] * (100 + d) / 100;
+    for (const [k, d] of Object.entries(tintFx(cre, tid))) s[k] = k === 'vel' ? Math.max(1, vel + d) : s[k] * (100 + d) / 100;
     if (K) {
       if (!CREATURES[cre].range && cre !== 'aquila') s.forza = (s.forza + (K.forza || 0)) * (1 + (K.impeto || 0) / 100);   // tiratori e aquile colpiscono senza risposta: sarebbe troppo
       if (K.vel) s.vel = Math.max(s.vel, Math.min(6, s.vel + K.vel));   // oltre 6 si vincerebbe di corsa alla torre
       s.res *= (100 - CAPO_COSTO) / 100;
     }
+    if (CREATURES[cre].lento) s.vel = vel;
     return s;
   }
-  const swayText = tid => Object.entries(TINT_FX[tid]).map(([k, d]) => `${d > 0 ? '+' : '−'}${Math.abs(d)}${k === 'vel' ? '' : '%'} ${SWAY_NAME[k]}`);
+  const swayText = (tid, cre) => cre && TINT_FX[tid].vel && CREATURES[cre].lento ? ['nessun effetto su chi è lento'] : Object.entries(TINT_FX[tid]).map(([k, d]) => `${d > 0 ? '+' : '−'}${Math.abs(d)}${k === 'vel' ? '' : '%'} ${SWAY_NAME[k]}`);
 
   const FORMS = {
     semplice:      { label:'Un campo, 3 truppe uguali e una magia forte',   fields:1, figures:3, bulk:1.18, cut:'' },
@@ -477,11 +496,11 @@ h3{font-size:1rem;margin:12px 0 6px}
     const stats = [['Truppa', n, '', 'truppa'], ['Attacco', Math.round(n * st.forza), 'forza', 'attacco'], ['Salute', Math.round(n * st.res), 'res', 'salute'], ['Velocità', st.vel, 'vel', 'velocita'], ['Raggio', c.range || 1, '', 'tiro']];
     const sheet = `<div class="sheet"><dl>${stats.map(([k, v, id, ico]) => `<div${id && st[id] !== nat[id] ? ` class="${st[id] > nat[id] ? 'up' : 'down'}"` : ''}>${icona(ico)}<dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
       <p>${c.abil}</p><p>${ROLE_HINT[c.ruolo]}</p>
-      <p><strong>Colore:</strong> ${f.nat ? 'al naturale, nessun cambio' : `${dot(f.tint)}, ${swayText(f.tint).join(', ')}`}</p>${K ? `<p><strong>${K.name}:</strong> ${K.text}, −${CAPO_COSTO}% salute</p>` : ''}</div>`;
+      <p><strong>Colore:</strong> ${f.nat ? 'al naturale, nessun cambio' : `${dot(f.tint)}, ${swayText(f.tint, f.creature).join(', ')}`}</p>${K ? `<p><strong>${K.name}:</strong> ${K.text}, −${CAPO_COSTO}% salute</p>` : ''}</div>`;
 
     const tints = `<h3>Colore</h3><div class="grid tints">` + [...ORDER, 'nat'].map(t =>
-      tile('t:' + t, tokenOf(f) === t, t === 'nat' ? 'Natura' : cap(T[t].it), `<span class="pic">${img(f.creature, t)}</span><span class="sway">${t === 'nat' ? '–' : Object.entries(TINT_FX[t]).map(swayIcon).join('')}</span>`,
-        `title="${t === 'nat' ? 'Al naturale: nessun cambio' : `${cap(T[t].it)}: ${swayText(t).join(', ')}`}"`)).join('') + '</div>';
+      tile('t:' + t, tokenOf(f) === t, t === 'nat' ? 'Natura' : cap(T[t].it), `<span class="pic">${img(f.creature, t)}</span><span class="sway">${t === 'nat' ? '–' : Object.entries(tintFx(f.creature, t)).map(swayIcon).join('')}</span>`,
+        `title="${t === 'nat' ? 'Al naturale: nessun cambio' : `${cap(T[t].it)}: ${swayText(t, f.creature).join(', ')}`}"`)).join('') + '</div>';
 
     const grounds = ORDER.map(t => {
       const same = !f.nat && t === f.tint;
@@ -610,7 +629,9 @@ h3{font-size:1rem;margin:12px 0 6px}
   }
 
   /* ---------- Collegamento con la plancia di gioco (mock/plancia.html) ---------- */
-  const STEM_KEY = 'hornm.stemma.v05';
+  const STEM_KEY = 'hornm.stemma.v05', STEM2_KEY = 'hornm.stemma2';
+  let team = 1;          // 2 mentre la seconda persona disegna il suo scudo
+  const readStore = key => { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } };
   function b64urlEncode(str) {
     let bin = '';
     new TextEncoder().encode(str).forEach(b => { bin += String.fromCharCode(b); });
@@ -648,11 +669,33 @@ h3{font-size:1rem;margin:12px 0 6px}
   }
   function save() {
     renderSeed();
-    try { localStorage.setItem(STEM_KEY, JSON.stringify(compactState())); } catch (e) {}
+    try { localStorage.setItem(team === 2 ? STEM2_KEY : STEM_KEY, JSON.stringify(compactState())); } catch (e) {}
   }
+  const pack = o => b64urlEncode(JSON.stringify(o));
   function play() {
     save();
-    location.href = 'plancia.html#stemma=' + b64urlEncode(JSON.stringify(compactState()));
+    if (team === 1) { closePop(false); closeTut(); return $('modes').showModal(); }
+    location.href = `plancia.html#stemma=${pack(readStore(STEM_KEY) || first)}&stemma2=${pack(compactState())}`;
+  }
+  /* Passa la mano: ogni squadra ritrova il suo ultimo scudo; la seconda, la prima volta, ne riceve uno a caso */
+  let first = null;
+  function setTeam(n) {
+    closePop(false);
+    if (n === 2) first = compactState();
+    save();
+    team = n;
+    const own = n === 1 ? first : readStore(STEM2_KEY), seed = newSeed();
+    state.house = '';
+    Object.assign(state, shieldFromSeed(seed), { seed });
+    applyCompact(own);
+    normalize();
+    $('houseInput').value = state.house;
+    $('turno').hidden = n === 1;
+    renderForms();
+    renderShield('all');
+    placePop();
+    sway();
+    save();
   }
 
   /* ---------- Eventi ---------- */
@@ -683,6 +726,10 @@ h3{font-size:1rem;margin:12px 0 6px}
   $('seedInput').addEventListener('change', e => { const v = cleanSeed(e.target.value); if (v) growFrom(v); e.target.value = state.seed || ''; });
   $('seedInput').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
   $('btnPlay').addEventListener('click', play);
+  $('modesClose').addEventListener('click', () => $('modes').close());
+  $('goCpu').addEventListener('click', () => { location.href = 'plancia.html#stemma=' + pack(compactState()); });
+  $('goDuo').addEventListener('click', () => { $('modes').close(); setTeam(2); });
+  $('btnBack').addEventListener('click', () => setTeam(1));
   $('houseInput').addEventListener('input', e => { state.house = e.target.value; save(); });
 
   /* Ripristino: stemma passato dalla plancia (#stemma=...) oppure ultimo stemma salvato. */

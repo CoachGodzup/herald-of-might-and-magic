@@ -21,8 +21,8 @@ export function loadGame() {
     if (js.split(from).length - 1 !== count) throw new Error(`plancia.html è cambiata: "${from}" atteso ${count} volte`);
     js = js.replaceAll(from, to);
   };
-  swap("if (u.side === 'B' && !S.over)", 'if (!S.over)', 1);                       // l'IA gioca per entrambi
-  swap('COMP.B = opponentFromSeed(currentSeed);', '', 1);
+  swap("if (u.side === 'B' && !duo && !S.over)", 'if (!S.over)', 1);                       // l'IA gioca per entrambi
+  swap('if (!duo) COMP.B = opponentFromSeed(currentSeed);', '', 1);
   const end = js.lastIndexOf('})();');
   js = js.slice(0, end).replace(/\n {2}init\(\);\s*$/, '\n').replace(/\n {2}function render\(\) \{/, '\n  function render() { return;')
     .replace(/\n {2}function (renderAll|renderLog|addLog|animateClash|pushFx|pushFloat)\(([^)]*)\) \{/g, '\n  function $1($2) { return;')
