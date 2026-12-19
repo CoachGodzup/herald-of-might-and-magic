@@ -19,6 +19,9 @@ Comandi:
   sodacan.py creature CHIAVE OUT.svg --tincture azure|naturale
       ricolora una creatura con i ruoli espliciti (chiaro, medio, scuro, bordo) delle
       sue "parts" in assets/sodacan/manifest.json: da preferire quando esistono.
+      Scoping per parte: "gruppo" (<g id>), "elemento" ( qualsiasi elemento: path, gradiente),
+      "zona" (gruppo ritagliato da un poligono); "tinta" fissa la tinta di una parte
+      (es. pelle Carnation) in tutte le tinte araldiche.
   sodacan.py render IN.svg OUT.png [-w 128] [--bg white|transparent]
       rasterizza con Inkscape (utile per anteprime o per le sagome di gioco).
   sodacan.py palette [--uncommon]
@@ -240,16 +243,30 @@ def build_map(src_cols, tincture, uncommon=False, outline_override=None, flatten
 ROLES = ('chiaro', 'medio', 'scuro', 'bordo')
 
 
-def group_span(text, gid):
-    """Inizio e fine del gruppo <g id="gid"> nel testo SVG."""
-    at = text.index(f'id="{gid}"')
-    start = text.rindex('<g', 0, at)
+def element_span(text, eid):
+    """Inizio e fine dell'elemento con id `eid` (un <g>, un path, un gradiente...)."""
+    at = text.index(f'id="{eid}"')
+    start = text.rindex('<', 0, at)
+    head = re.compile(r'<([\w:-]+)\b[^>]*?(/?)>').match(text, start)
+    if head is None:
+        raise SystemExit(f'Elemento {eid} non riconosciuto')
+    if head.group(2):        # tag auto-chiuso (<path .../>)
+        return start, head.end()
+    name = re.escape(head.group(1))
     depth = 0
-    for m in re.finditer(r'<g\b[^>]*?(/?)>|</g>', text[start:]):
-        depth += -1 if m.group(0) == '</g>' else 0 if m.group(1) else 1
+    for m in re.finditer(rf'<{name}\b[^>]*?(/?)>|</{name}\s*>', text[start:]):
+        if m.group(0).startswith('</'):
+            depth -= 1
+        elif not m.group(1):
+            depth += 1
         if depth == 0:
             return start, start + m.end()
-    raise SystemExit(f'Gruppo {gid} non chiuso')
+    raise SystemExit(f'Elemento {eid} non chiuso')
+
+
+def group_span(text, gid):
+    """Inizio e fine del gruppo <g id="gid"> nel testo SVG."""
+    return element_span(text, gid)
 
 
 def document_matrix(text, pos):
@@ -280,6 +297,8 @@ def recolour_parts(text, parts, tints):
 
     parts: nome -> {chiaro, medio, scuro, bordo: [hex sorgente]}, oppure {come: altra parte} per riusarne i ruoli.
       gruppo: id (o lista di id) dei <g> a cui limitarsi; ha la precedenza sulle parti senza gruppo.
+      elemento: id (o lista di id) di altri elementi a cui limitarsi (un path, un gradiente): serve per i
+            pezzi che condividono gli stessi colori, es. capelli e arco con gli stessi stop #FF0/#F60.
       zona: {gruppo, poligono} ricolora solo dentro il poligono (pixel del documento), per i pezzi che
             nel disegno sono un tracciato unico col corpo: una copia ritagliata sopra l'originale.
     tints: nome -> (tinta, non_comune).
@@ -299,9 +318,13 @@ def recolour_parts(text, parts, tints):
         if 'zona' in part:
             zones.append((name, part['zona'], cmap))
             continue
-        groups = part.get('gruppo')
-        for gid in [groups] if groups is None or isinstance(groups, str) else groups:
-            rules.append((group_span(text, gid) if gid else None, cmap))
+        ids = []
+        for key in ('gruppo', 'elemento'):
+            value = part.get(key)
+            if value:
+                ids += [value] if isinstance(value, str) else value
+        for eid in ids or [None]:
+            rules.append((element_span(text, eid) if eid else None, cmap))
     rules.sort(key=lambda rule: rule[0] is None)
 
     def repl(m):
@@ -332,12 +355,21 @@ def recolour_parts(text, parts, tints):
 
 
 def creature_svg(creature, src_dir, tincture):
-    """SVG di una creatura del manifest in una tinta, oppure 'naturale'."""
+    """SVG di una creatura del manifest in una tinta, oppure 'naturale'.
+
+    Una parte può fissare la propria tinta con "tinta": {"tincture": ..., "uncommon": true}
+    (pelle, capelli, arco: restano uguali in tutte le tinte araldiche).
+    """
     text = open(os.path.join(src_dir, creature['file']), encoding='utf-8').read()
     if tincture == 'naturale':
         tints = {n: (t['tincture'], t.get('uncommon', False)) for n, t in creature['natural']['tints'].items()}
     else:       # le parti solo_naturale (zone, artigli...) non si distinguono nelle tinte araldiche
-        tints = {n: (tincture, False) for n, p in creature['parts'].items() if not p.get('solo_naturale')}
+        tints = {}
+        for n, p in creature['parts'].items():
+            if p.get('solo_naturale'):
+                continue
+            fixed = p.get('tinta')
+            tints[n] = (fixed['tincture'], fixed.get('uncommon', False)) if fixed else (tincture, False)
     return recolour_parts(text, creature['parts'], tints)
 
 
@@ -418,7 +450,7 @@ def cmd_render(args):
         cmd += ['--export-background=white', '--export-background-opacity=1']
     else:
         cmd += ['--export-background-opacity=0']
-    cmd.append(args.file)
+    cmd.append(args.input)
     subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     print(f"Scritto {args.output}")
 

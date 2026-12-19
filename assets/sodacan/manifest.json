@@ -465,15 +465,35 @@
       "author": "autore non indicato su Commons (estratto da Coat of Arms of Halszany, Belarus)",
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
-      "note": "Geometria invariata; il manto prende la tinta, busto, capelli e arco restano naturali.",
+      "note": "Geometria invariata; manto e coda serpente prendono la tinta. Pelle Carnation, capelli Or, arco Brunatre e punta di freccia Or sono fissi in tutte le tinte.",
       "natural": {
         "tints": {
           "corpo": {
             "tincture": "brunatre",
             "uncommon": true
+          },
+          "pelle": {
+            "tincture": "carnation",
+            "uncommon": true
+          },
+          "mano": {
+            "tincture": "carnation",
+            "uncommon": true
+          },
+          "capelli": {
+            "tincture": "buff",
+            "uncommon": true
+          },
+          "arco": {
+            "tincture": "brunatre",
+            "uncommon": true
+          },
+          "freccia": {
+            "tincture": "eisenfarbe",
+            "uncommon": true
           }
         },
-        "note": "Al naturale: manto baio Brunatre."
+        "note": "Al naturale: manto baio Brunatre, pelle e mani Carnation, capelli Buff, arco di legno Brunatre, punta di freccia Eisenfarbe."
       },
       "parts": {
         "corpo": {
@@ -490,6 +510,75 @@
           "bordo": [
             "#000000"
           ]
+        },
+        "pelle": {
+          "tinta": {
+            "tincture": "carnation",
+            "uncommon": true
+          },
+          "medio": [
+            "#fad398"
+          ],
+          "scuro": [
+            "#ffcc99"
+          ],
+          "bordo": []
+        },
+        "mano": {
+          "elemento": "linearGradient3109",
+          "tinta": {
+            "tincture": "carnation",
+            "uncommon": true
+          },
+          "chiaro": [
+            "#ffffff"
+          ],
+          "medio": [
+            "#cccccc"
+          ],
+          "bordo": []
+        },
+        "capelli": {
+          "elemento": [
+            "radialGradient3100",
+            "linearGradient3097"
+          ],
+          "tinta": {
+            "tincture": "or"
+          },
+          "chiaro": [
+            "#ffff00"
+          ],
+          "scuro": [
+            "#ff6600"
+          ],
+          "bordo": []
+        },
+        "arco": {
+          "elemento": [
+            "linearGradient3114",
+            "linearGradient3105"
+          ],
+          "tinta": {
+            "tincture": "brunatre",
+            "uncommon": true
+          },
+          "chiaro": [
+            "#ffff00"
+          ],
+          "medio": [
+            "#ff6600"
+          ],
+          "bordo": []
+        },
+        "freccia": {
+          "tinta": {
+            "tincture": "or"
+          },
+          "medio": [
+            "#ffff00"
+          ],
+          "bordo": []
         }
       }
     },
