@@ -322,19 +322,21 @@ svg.can-move .hex:hover .lit{opacity:.18}
 
   /* Ogni figura disegnata sullo scudo è una truppa: n creature, ognuna con la sua forza e la sua resistenza (res). */
   const CREATURES = {
-    leone:     { name:'Leone',     ruolo:'terra', fem:false, n:6,  forza:3, res:10,  vel:4, fly:false, abil:'Assalto: +1 Attacco a testa se prima ha percorso almeno 2 esagoni.' },
-    cinghiale: { name:'Cinghiale', ruolo:'terra', fem:false, n:8,  forza:2, res:11,  vel:3, fly:false, abil:'Testardo: risponde a ogni attacco ravvicinato, non solo al primo del round.' },
-    cavallo:   { name:'Cavallo',   ruolo:'terra', fem:false, n:7,  forza:3, res:9,  vel:5, fly:false, abil:'Galoppo: la creatura di terra più veloce.' },
-    gigante:   { name:'Gigante',   ruolo:'terra', fem:false, n:3,  forza:7, res:28, vel:1, fly:false, lento:true, abil:'Colosso: lento e potente, tiene il campo. Niente lo rende più veloce, né colore né capo.' },
-    aquila:    { name:'Aquila',    ruolo:'volo',  fem:true,  n:11,  forza:2, res:4,  vel:6, fly:true,  abil:'Picchiata: chi viene attaccato non risponde. Contro le torri fa metà danni. In volo supera rocce e truppe.' },
-    grifone:   { name:'Grifone',   ruolo:'volo',  fem:false, n:6,  forza:3, res:11,  vel:5, fly:true,  abil:'Colpisci e fuggi: dopo l\'attacco può usare il movimento rimasto. In volo supera rocce e truppe.' },
-    angelo:    { name:'Angelo',    ruolo:'volo',  fem:false, n:5,  forza:4, res:11, vel:5, fly:true,  abil:'Benedizione: a fine turno cura la truppa vicina più ferita. In volo supera rocce e truppe.' },
-    arciere:   { name:'Arciere',   ruolo:'tiro',  fem:false, n:8, forza:2, res:6,  vel:2, range:4, fly:false, abil:'Tiro lungo: colpisce fino a 4 esagoni senza risposta. Da vicino fa metà danni; le rocce fermano il tiro.' },
-    centauro:  { name:'Centauro',  ruolo:'tiro',  fem:false, n:5,  forza:2, res:19,  vel:4, range:3, fly:false, abil:'Tiro in corsa: colpisce fino a 3 esagoni senza risposta. Da vicino fa metà danni; le rocce fermano il tiro.' },
+    leone:     { name:'Leone', ruolo:'terra', fem:false, n:6, forza:3, res:9, vel:4, fly:false, abil:'Assalto: +1 Attacco a testa se prima ha percorso almeno 2 esagoni.' },
+    cinghiale: { name:'Cinghiale', ruolo:'terra', fem:false, n:6, forza:2, res:15, vel:5, fly:false, abil:'Testardo: corre, incassa e risponde a ogni attacco ravvicinato, non solo al primo del round.' },
+    cavallo:   { name:'Cavallo', ruolo:'terra', fem:false, n:7, forza:4, res:6, vel:5, fly:false, abil:'Galoppo: veloce e colpisce forte, ma cade in fretta.' },
+    gigante:   { name:'Gigante', ruolo:'terra', fem:false, n:3, forza:8, res:28, vel:1, fly:false, lento:true, abil:'Colosso: lentissimo e potente, tiene il campo. Niente lo rende più veloce, né colore né capo.' },
+    aquila:    { name:'Aquila', ruolo:'volo', fem:true, n:11, forza:1, res:5, vel:7, fly:true, fugge:true, abil:'Mordi e fuggi: chi viene attaccato non risponde, e dopo il colpo può usare il movimento rimasto. Contro le torri fa metà danni. In volo supera rocce e truppe.' },
+    grifone:   { name:'Grifone', ruolo:'volo', fem:false, n:6, forza:3, res:11, vel:5, fly:true, abil:'Equilibrato: attacco, salute e velocità senza punti deboli. In volo supera rocce e truppe.' },
+    angelo:    { name:'Angelo', ruolo:'volo', fem:false, n:5, forza:2, res:19, vel:4, fly:true, abil:'Benedizione: a fine turno cura la truppa vicina più ferita. In volo supera rocce e truppe.' },
+    viverna:   { name:'Viverna', ruolo:'volo', fem:true, n:6, forza:2, res:12, vel:6, fly:true, stordisce:true, abil:'Veleno: chi viene colpito e sopravvive perde il prossimo turno, ma mai due di fila. In volo supera rocce e truppe.' },
+    arciere:   { name:'Arciere', ruolo:'tiro', fem:false, n:8, forza:2, res:5, vel:2, range:4, fly:false, abil:'Tiro lungo: colpisce fino a 4 esagoni senza risposta. Da vicino fa metà danni; le rocce fermano il tiro.' },
+    centauro:  { name:'Centauro', ruolo:'tiro', fem:false, n:5, forza:2, res:16, vel:5, range:3, fly:false, abil:'Tiro in corsa: si sposta molto e colpisce fino a 3 esagoni senza risposta. Da vicino fa metà danni; le rocce fermano il tiro.' },
+    fuciliere: { name:'Fuciliere', ruolo:'tiro', fem:false, n:6, forza:5, res:7, vel:2, range:3, fly:false, ricarica:true, abil:'Polvere da sparo: colpo fortissimo fino a 3 esagoni senza risposta, poi salta un turno per ricaricare. Da vicino fa metà danni; le rocce fermano il tiro.' },
     torre:     { name:'Torre',     ruolo:'torre', fem:true,  n:1,  forza:8, res:85, vel:0, range:3, fly:false, abil:'Da abbattere per vincere. A inizio round tira alla truppa nemica più vicina, fino a 3 esagoni. Le magie non la toccano.' }
   };
   const ROSTER = Object.keys(CREATURES).filter(c => c !== 'torre');
-  const ALIAS = { viverna:'grifone', fuciliere:'arciere', fante:'cinghiale', cavaliere:'cavallo', lupo:'cavallo' };   // scudi salvati con le creature di prima
+  const ALIAS = { fante:'cinghiale', cavaliere:'cavallo', lupo:'cavallo' };   // scudi salvati con le creature di prima
 
   /* Colore della figura: un vantaggio e uno svantaggio (attacco e salute in percentuale, velocità in esagoni). Al naturale non cambia nulla. */
   const TINT_FX = {
@@ -703,7 +705,7 @@ svg.can-move .hex:hover .lit{opacity:.18}
     s.forza *= 1 + veterani / 100; s.res *= 1 + veterani / 100;
     const hp = Math.round(n * s.res);
     const u = { id: S.units.length + 1, side, cre: f.cre, tower: f.cre === 'torre', vet: veterani > 0, tid, ...s, n, q: at.q, r: at.r, hp, maxHp: hp,
-      barrier: 0, blocked: 0, stunned: 0, done: false, retaliated: false, movedThisTurn: 0, attacked: false };
+      barrier: 0, blocked: 0, stunned: 0, reload: 0, awake: false, done: false, retaliated: false, movedThisTurn: 0, attacked: false };
     S.units.push(u);
     return u;
   }
@@ -796,10 +798,10 @@ svg.can-move .hex:hover .lit{opacity:.18}
       while (S.ptr < S.order.length) {
         const u = unitById(S.order[S.ptr]);
         if (u && u.hp > 0 && !u.done) {
-          if (u.stunned > 0) {
-            u.stunned--; u.done = true;
-            u.blocked = 0;
-            addLog(u.side, `${unitName(u)} <b>perde il turno</b> (Mano dell'Abisso) e salta l'attivazione.`);
+          if (u.stunned || u.reload) {
+            addLog(u.side, `${unitName(u)} ${u.stunned ? '<b>perde il turno</b>' : '<b>ricarica</b> e salta il turno'}.`);
+            u.awake = !!u.stunned;         // chi ha appena perso un turno non può essere stordito di nuovo prima di agire
+            u.stunned = u.reload = u.blocked = 0; u.done = true;
             S.ptr++;
             continue;
           }
@@ -813,7 +815,7 @@ svg.can-move .hex:hover .lit{opacity:.18}
   }
 
   function beginTurn(u) {
-    u.movedThisTurn = 0; u.attacked = false;
+    u.movedThisTurn = 0; u.attacked = u.awake = false;
     if (duo && activeUnit() && activeUnit().side !== u.side) lockUntil = now() + 350;   // cambio di mano: un doppio clic non muove la truppa dell'altro
     S.active = u.id; ui.mode = 'idle'; ui.spell = null; ui.hover = null;
     render();
@@ -948,7 +950,8 @@ svg.can-move .hex:hover .lit{opacity:.18}
     const ret = answers ? Math.max(1, Math.round(count(def, after) * headForza(def, 1).f)) : 0;
     /* Cannone: lo scoppio ferisce le truppe nemiche accanto al bersaglio, mai le torri */
     const { scoppio } = capoOf(att.side), near = scoppio ? alive(def.side).filter(e => e !== def && hexDist(e.q, e.r, def.q, def.r) === 1) : [];
-    return { n, f, notes, dmg, kills, fallen: count(def) - count(def, after), ret, far, near, blast: near.length ? Math.max(1, Math.round(n * f * scoppio)) : 0 };
+    const stun = !!CREATURES[att.cre].stordisce && !kills && !def.tower && !def.awake && !def.stunned;
+    return { n, f, notes, stun, dmg, kills, fallen: count(def) - count(def, after), ret, far, near, blast: near.length ? Math.max(1, Math.round(n * f * scoppio)) : 0 };
   }
 
   function doAttack(att, def) {
@@ -956,7 +959,9 @@ svg.can-move .hex:hover .lit{opacity:.18}
     animateClash(att, def, p.far);
     pushFx(def, 'colpo', p.far ? 260 : 120); sound.play('colpo');
     addLog(att.side, `${unitName(att)} ${p.far ? 'tira a' : 'attacca'} ${unitName(def)}: ${p.n} × ${String(+p.f.toFixed(2)).replace('.', ',')} Attacco${p.notes.length ? ' (' + p.notes.join(', ') + ')' : ''}`);
-    addLog(att.side, '&nbsp;&nbsp;↳ ' + damageLog(def, dealDamage(def, p.dmg)));
+    addLog(att.side, '&nbsp;&nbsp;↳ ' + damageLog(def, dealDamage(def, p.dmg)) + (p.stun ? ' · <b>perde il prossimo turno</b>' : ''));
+    if (p.stun) def.stunned = 1;
+    if (CREATURES[att.cre].ricarica) att.reload = 1;
     for (const e of p.near) { pushFx(e, 'colpo', p.far ? 260 : 120); addLog(att.side, `&nbsp;&nbsp;↳ <b>Scoppio</b> su ${damageLog(e, dealDamage(e, p.blast))}`); }
     if (p.ret) {
       def.retaliated = true;
@@ -1288,7 +1293,7 @@ svg.can-move .hex:hover .lit{opacity:.18}
     const col = pct > 0.5 ? '#5cb85c' : pct > 0.25 ? '#e0a02a' : '#d64535';
     const sx = u.side === 'A' ? -25 : 25;            // quante creature, sul lato del proprio giocatore
     const badge = (x, y, r, fill, stroke, ink, text) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/><text y="${r * .38}" text-anchor="middle" font-size="${r * 1.15}" font-weight="700" fill="${ink}">${text}</text></g>`;
-    const states = [u.stunned && ['Z', '#e0c2ff', 'Perde il prossimo turno'], u.blocked && ['✕', '#ffcf7a', 'Bloccato']].filter(Boolean);
+    const states = [u.stunned && ['Z', '#e0c2ff', 'Perde il prossimo turno'], u.reload && ['R', '#e3d3b4', 'Ricarica'], u.blocked && ['✕', '#ffcf7a', 'Bloccato']].filter(Boolean);
     return `<g class="unit" ${at(u)}><g data-u="${u.id}">${u.tower ? badge(0, 24, 14, SIDE_COL[u.side], '#fff4e2', '#fff4e2', u.hp) : badge(sx, -26, 13, SIDE_COL[u.side], '#fff4e2', '#fff4e2', count(u))}
       ${u.barrier > 0 ? badge(-sx, -28, 10, '#ffe08a', '#8d6414', '#2a2118', u.barrier) : ''}${states.map(([t, f], i) => badge(-sx, -6 + i * 18, 8.5, f, '#2a2118', '#2a2118', t)).join('')}
       ${u.tower ? '' : `<rect x="-21" y="17" width="42" height="7" rx="3.5" fill="#160f08"/><rect x="-19.5" y="18.5" width="${(39 * pct).toFixed(1)}" height="4" rx="2" fill="${col}"/>`}</g></g>`;
@@ -1360,7 +1365,7 @@ svg.can-move .hex:hover .lit{opacity:.18}
     const foes = act.attacked ? [] : targetsOf(act), rch = reachable(act);
     if (hov && foes.includes(hov)) {
       const p = attackPreview(act, hov);
-      return `${p.far ? 'Tira a' : 'Attacca'} ${unitName(hov)}: <b>${p.dmg} danni</b>${hov.tower ? (p.kills ? ', <b class="good">la torre cade</b>' : ` su ${hov.hp}`) : `, ${p.kills ? '<b class="good">truppa eliminata</b>' : p.fallen ? `ne ${p.fallen === 1 ? 'cade' : 'cadono'} ${p.fallen}` : 'nessuno cade'}${p.ret ? `, ne subisci <b class="bad">${p.ret}</b>` : ''}`}${p.near.length ? `, <b>${p.blast}</b> a ${p.near.length === 1 ? 'chi gli sta accanto' : `${p.near.length} truppe accanto`}` : ''}`;
+      return `${p.far ? 'Tira a' : 'Attacca'} ${unitName(hov)}: <b>${p.dmg} danni</b>${hov.tower ? (p.kills ? ', <b class="good">la torre cade</b>' : ` su ${hov.hp}`) : `, ${p.kills ? '<b class="good">truppa eliminata</b>' : p.fallen ? `ne ${p.fallen === 1 ? 'cade' : 'cadono'} ${p.fallen}` : 'nessuno cade'}${p.ret ? `, ne subisci <b class="bad">${p.ret}</b>` : ''}${p.stun ? ', perde il prossimo turno' : ''}`}${p.near.length ? `, <b>${p.blast}</b> a ${p.near.length === 1 ? 'chi gli sta accanto' : `${p.near.length} truppe accanto`}` : ''}`;
     }
     const step = ui.hover && rch.get(key(...ui.hover));
     if (step && step.d > 0) {
@@ -1387,7 +1392,7 @@ svg.can-move .hex:hover .lit{opacity:.18}
     const u = (ui.hover && unitAt(...ui.hover)) || activeUnit(), el = $('unitCard');
     if (!u) { el.innerHTML = ''; return; }
     const C = CREATURES[u.cre];
-    const states = [u.vet && 'veterana', u.stunned > 0 && 'perde il prossimo turno', u.blocked > 0 && 'bloccata', u.barrier > 0 && `barriera ${u.barrier}`].filter(Boolean).join(', ');
+    const states = [u.vet && 'veterana', u.stunned > 0 && 'perde il prossimo turno', u.reload > 0 && 'ricarica: salta il prossimo turno', u.blocked > 0 && 'bloccata', u.barrier > 0 && `barriera ${u.barrier}`].filter(Boolean).join(', ');
     el.title = C.abil;
     el.style.setProperty('--c', SIDE_COL[u.side]);
     el.innerHTML = `<span class="pic">${tokenImg(u.cre, u.tid, u.side)}</span><div><h2>${u.tower ? 'Torre' : `${count(u)} × ${unitName(u)}`}</h2>
@@ -1457,7 +1462,7 @@ svg.can-move .hex:hover .lit{opacity:.18}
       if (act.attacked) return;              // un solo attacco per attivazione
       doAttack(act, tgt);
       if (S.over) { render(); return; }
-      if (act.cre === 'grifone' && act.hp > 0) {
+      if (CREATURES[act.cre].fugge && act.hp > 0) {
         // Colpisci e fuggi: dopo l'attacco si può ancora usare il movimento rimasto
         act.attacked = true;
         const rem = act.blocked ? 0 : effSpeed(act) - act.movedThisTurn;
@@ -1495,6 +1500,7 @@ svg.can-move .hex:hover .lit{opacity:.18}
   /* Quanto vale per l'IA un danno alla torre rispetto a uno alle truppe: alto = assalto alla torre, basso = prima le truppe */
   const FOCUS = { A: 1.2, B: 1.2 };
   /* Prova ogni esagono raggiungibile e ogni bersaglio: rende più danni di quanti ne prende. */
+  const STUN_WORTH = .6;      // quanto vale, per l'IA, togliere un turno a chi farebbe quei danni
   function aiPlan(u) {
     const rch = [...reachable(u).values()], foes = alive(sideOf(u.side)), from = { q: u.q, r: u.r, movedThisTurn: u.movedThisTurn }, w = FOCUS[u.side];
     let best = null;
@@ -1503,7 +1509,7 @@ svg.can-move .hex:hover .lit{opacity:.18}
       const near = Math.min(...foes.map(f => hexDist(i.q, i.r, f.q, f.r)));
       for (const e of targetsOf(u)) {
         const p = attackPreview(u, e);
-        const score = Math.min(p.dmg, e.hp + e.barrier) * (e.tower ? w : 1) + (p.kills ? (e.tower ? 1e4 : 15) : 0) + p.near.reduce((n, v) => n + Math.min(p.blast, v.hp + v.barrier), 0) - p.ret * .7 - i.d * .05 + (CREATURES[u.cre].range ? Math.min(near, 5) : 0);
+        const score = Math.min(p.dmg, e.hp + e.barrier) * (e.tower ? w : 1) + (p.kills ? (e.tower ? 1e4 : 15) : 0) + p.near.reduce((n, v) => n + Math.min(p.blast, v.hp + v.barrier), 0) - p.ret * .7 + (p.stun ? count(e) * e.forza * STUN_WORTH : 0) - i.d * .05 + (CREATURES[u.cre].range ? Math.min(near, 5) : 0);
         if (!best || score > best.score) best = { score, dest: i, target: e };
       }
     }
@@ -1608,7 +1614,7 @@ svg.can-move .hex:hover .lit{opacity:.18}
         if (S.over) return;
         uu.attacked = true;
         render();
-        const rem = uu.cre === 'grifone' && uu.hp > 0 && !uu.blocked ? effSpeed(uu) - uu.movedThisTurn : 0;
+        const rem = CREATURES[uu.cre].fugge && uu.hp > 0 && !uu.blocked ? effSpeed(uu) - uu.movedThisTurn : 0;
         if (rem > 0) aiTimer = setTimeout(() => aiRetreat(id), 480);
         else aiTimer = setTimeout(() => endTurn(uu), 560);
       }, moved ? 600 : 260);
@@ -1623,7 +1629,7 @@ svg.can-move .hex:hover .lit{opacity:.18}
     }
   }
 
-  /* Grifone: dopo l'attacco si allontana dal nemico con il movimento rimasto. */
+  /* Aquila: dopo l'attacco si allontana dal nemico con il movimento rimasto. */
   function aiRetreat(id) {
     if (!S || S.over) return;
     const u = unitById(id);

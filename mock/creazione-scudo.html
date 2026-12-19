@@ -264,19 +264,21 @@ h3{font-size:1rem;margin:12px 0 6px}
 
   /* Ogni figura è una truppa: n creature, ognuna con la sua forza e la sua resistenza. Stessi valori di plancia.html. */
   const CREATURES = {
-    leone:     { name:'Leone',     ruolo:'terra', fem:false, n:6,  forza:3, res:10,  vel:4, fly:false, abil:'Assalto: +1 Attacco a testa se prima ha percorso almeno 2 esagoni.' },
-    cinghiale: { name:'Cinghiale', ruolo:'terra', fem:false, n:8,  forza:2, res:11,  vel:3, fly:false, abil:'Testardo: risponde a ogni attacco ravvicinato, non solo al primo del round.' },
-    cavallo:   { name:'Cavallo',   ruolo:'terra', fem:false, n:7,  forza:3, res:9,  vel:5, fly:false, abil:'Galoppo: la creatura di terra più veloce.' },
-    gigante:   { name:'Gigante',   ruolo:'terra', fem:false, n:3,  forza:7, res:28, vel:1, fly:false, lento:true, abil:'Colosso: lento e potente, tiene il campo. Niente lo rende più veloce, né colore né capo.' },
-    aquila:    { name:'Aquila',    ruolo:'volo',  fem:true,  n:11,  forza:2, res:4,  vel:6, fly:true,  abil:'Picchiata: chi viene attaccato non risponde. Contro le torri fa metà danni. In volo supera rocce e truppe.' },
-    grifone:   { name:'Grifone',   ruolo:'volo',  fem:false, n:6,  forza:3, res:11,  vel:5, fly:true,  abil:'Colpisci e fuggi: dopo l\'attacco può usare il movimento rimasto. In volo supera rocce e truppe.' },
-    angelo:    { name:'Angelo',    ruolo:'volo',  fem:false, n:5,  forza:4, res:11, vel:5, fly:true,  abil:'Benedizione: a fine turno cura la truppa vicina più ferita. In volo supera rocce e truppe.' },
-    arciere:   { name:'Arciere',   ruolo:'tiro',  fem:false, n:8, forza:2, res:6,  vel:2, range:4, fly:false, abil:'Tiro lungo: colpisce fino a 4 esagoni senza risposta. Da vicino fa metà danni; le rocce fermano il tiro.' },
-    centauro:  { name:'Centauro',  ruolo:'tiro',  fem:false, n:5,  forza:2, res:19,  vel:4, range:3, fly:false, abil:'Tiro in corsa: colpisce fino a 3 esagoni senza risposta. Da vicino fa metà danni; le rocce fermano il tiro.' }
+    leone:     { name:'Leone', ruolo:'terra', fem:false, n:6, forza:3, res:9, vel:4, fly:false, abil:'Assalto: +1 Attacco a testa se prima ha percorso almeno 2 esagoni.' },
+    cinghiale: { name:'Cinghiale', ruolo:'terra', fem:false, n:6, forza:2, res:15, vel:5, fly:false, abil:'Testardo: corre, incassa e risponde a ogni attacco ravvicinato, non solo al primo del round.' },
+    cavallo:   { name:'Cavallo', ruolo:'terra', fem:false, n:7, forza:4, res:6, vel:5, fly:false, abil:'Galoppo: veloce e colpisce forte, ma cade in fretta.' },
+    gigante:   { name:'Gigante', ruolo:'terra', fem:false, n:3, forza:8, res:28, vel:1, fly:false, lento:true, abil:'Colosso: lentissimo e potente, tiene il campo. Niente lo rende più veloce, né colore né capo.' },
+    aquila:    { name:'Aquila', ruolo:'volo', fem:true, n:11, forza:1, res:5, vel:7, fly:true, fugge:true, abil:'Mordi e fuggi: chi viene attaccato non risponde, e dopo il colpo può usare il movimento rimasto. Contro le torri fa metà danni. In volo supera rocce e truppe.' },
+    grifone:   { name:'Grifone', ruolo:'volo', fem:false, n:6, forza:3, res:11, vel:5, fly:true, abil:'Equilibrato: attacco, salute e velocità senza punti deboli. In volo supera rocce e truppe.' },
+    angelo:    { name:'Angelo', ruolo:'volo', fem:false, n:5, forza:2, res:19, vel:4, fly:true, abil:'Benedizione: a fine turno cura la truppa vicina più ferita. In volo supera rocce e truppe.' },
+    viverna:   { name:'Viverna', ruolo:'volo', fem:true, n:6, forza:2, res:12, vel:6, fly:true, stordisce:true, abil:'Veleno: chi viene colpito e sopravvive perde il prossimo turno, ma mai due di fila. In volo supera rocce e truppe.' },
+    arciere:   { name:'Arciere', ruolo:'tiro', fem:false, n:8, forza:2, res:5, vel:2, range:4, fly:false, abil:'Tiro lungo: colpisce fino a 4 esagoni senza risposta. Da vicino fa metà danni; le rocce fermano il tiro.' },
+    centauro:  { name:'Centauro', ruolo:'tiro', fem:false, n:5, forza:2, res:16, vel:5, range:3, fly:false, abil:'Tiro in corsa: si sposta molto e colpisce fino a 3 esagoni senza risposta. Da vicino fa metà danni; le rocce fermano il tiro.' },
+    fuciliere: { name:'Fuciliere', ruolo:'tiro', fem:false, n:6, forza:5, res:7, vel:2, range:3, fly:false, ricarica:true, abil:'Polvere da sparo: colpo fortissimo fino a 3 esagoni senza risposta, poi salta un turno per ricaricare. Da vicino fa metà danni; le rocce fermano il tiro.' }
   };
   const ROLES = { terra:'Terra', volo:'Volo', tiro:'Tiro' };
-  const ROLE_HINT = { terra:'Cinghiale e gigante reggono bene chi vola; il cavallo raggiunge chi tira.', volo:'Chi vola scavalca rocce e truppe e piomba su chi tira.', tiro:'Chi tira logora i lenti, ma soffre chi arriva in fretta.' };
-  const ALIAS = { viverna:'grifone', fuciliere:'arciere', fante:'cinghiale', cavaliere:'cavallo', lupo:'cavallo' };   // scudi salvati con le creature di prima
+  const ROLE_HINT = { terra:'Cinghiale e gigante incassano, il cavallo piomba su chi tira, il leone sa fare tutto.', volo:'Chi vola scavalca rocce e truppe e piomba su chi tira.', tiro:'Chi tira logora i lenti, ma soffre chi arriva in fretta.' };
+  const ALIAS = { fante:'cinghiale', cavaliere:'cavallo', lupo:'cavallo' };   // scudi salvati con le creature di prima
   const MAX_LEVEL = 3;
 
   /* Colore della figura: un vantaggio e uno svantaggio (attacco e salute in percentuale, velocità in esagoni). Al naturale non cambia nulla. */

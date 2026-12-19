@@ -3,7 +3,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { launch, mockUrl } from './browser.mjs';
 
-const ROSTER = ['leone', 'cinghiale', 'cavallo', 'gigante', 'aquila', 'grifone', 'angelo', 'arciere', 'centauro'];
+const ROSTER = ['leone', 'cinghiale', 'cavallo', 'gigante', 'aquila', 'grifone', 'angelo', 'viverna', 'arciere', 'centauro', 'fuciliere'];
 let browser;
 before(async () => { browser = await launch(); });
 after(() => browser?.close());
@@ -54,7 +54,7 @@ test('sullo scudo c\'è una figura per ogni truppa', async () => {
 test('la scheda mostra numeri, ruolo e colore; la magia cresce con lo scudo che occupa', async () => {
   const p = await editor();
   await p.click(field(0));
-  assert.deepEqual(await p.eval(() => [...document.querySelectorAll('.role')].map(r => r.querySelector('h3').textContent + r.querySelectorAll('.tile').length)), ['Terra4', 'Volo3', 'Tiro2']);
+  assert.deepEqual(await p.eval(() => [...document.querySelectorAll('.role')].map(r => r.querySelector('h3').textContent + r.querySelectorAll('.tile').length)), ['Terra4', 'Volo4', 'Tiro3']);
   const sheet = () => p.eval(() => ({ n: [...document.querySelectorAll('.sheet dl > div')].map(d => d.textContent.replace(/\d+$/, '')), t: document.querySelector('.sheet').textContent }));
   await p.click(opt('c:centauro')); await p.click(opt('t:rosso')); await p.click(opt('b:oro'));
   const s = await sheet();
@@ -69,13 +69,13 @@ test('la scheda mostra numeri, ruolo e colore; la magia cresce con lo scudo che 
 });
 
 test('uno scudo salvato con le creature di prima si apre lo stesso', async () => {
-  const old = { forma: 'bipartito', nome: 'Vecchia', campi: [{ cre: 'viverna', animale: 'oro', nat: false, sfondo: 'rosso', pedine: 3, slot: 4, vuoti: 1 }, { cre: null, animale: 'rosso', nat: false, sfondo: 'oro', pedine: 0, slot: 4, vuoti: 4 }] };
+  const old = { forma: 'bipartito', nome: 'Vecchia', campi: [{ cre: 'fante', animale: 'oro', nat: false, sfondo: 'rosso', pedine: 3, slot: 4, vuoti: 1 }, { cre: null, animale: 'rosso', nat: false, sfondo: 'oro', pedine: 0, slot: 4, vuoti: 4 }] };
   const hash = '#stemma=' + Buffer.from(JSON.stringify(old)).toString('base64url');
   const p = await browser.newPage();
   await p.goto(mockUrl('creazione-scudo.html', hash));
-  assert.deepEqual(await p.eval(() => JSON.parse(localStorage.getItem('hornm.stemma.v05')).campi.map(f => f.cre)), ['grifone', 'leone']);
+  assert.deepEqual(await p.eval(() => JSON.parse(localStorage.getItem('hornm.stemma.v05')).campi.map(f => f.cre)), ['cinghiale', 'leone']);
   await p.goto(mockUrl('plancia.html', hash));
-  assert.match(await p.eval(() => document.getElementById('houseA').title), /Grifone d'oro.*Leone rosso/);
+  assert.match(await p.eval(() => document.getElementById('houseA').title), /Cinghiale d'oro.*Leone rosso/);
   await done(p);
 });
 

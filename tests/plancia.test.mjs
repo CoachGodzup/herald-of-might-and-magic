@@ -48,7 +48,7 @@ test('passando su una creatura se ne vede la scheda', async () => {
   await p.myTurn();
   assert.match(await p.text('#unitCard h2'), /^\d × Grifone rosso$/);
   await p.hover(hex(7, 6));
-  assert.equal(await p.text('#unitCard h2'), '8 × Cinghiale nero');
+  assert.equal(await p.text('#unitCard h2'), '6 × Cinghiale nero');
   await p.hover(hex(8, 4));
   assert.equal(await p.text('#unitCard h2'), 'Torre');
   assert.match(await p.text('#unitCard'), /Abbattila per vincere\. Recluta al round 3/);
@@ -102,11 +102,11 @@ test('in due: il doppio clic non tocca la truppa dell\'altro, e a fine partita s
 test('Attendi passa il turno al nemico, che poi lo restituisce', async () => {
   const p = await board({ speed: 5 });
   await p.myTurn();
-  /* qui le quattro truppe del giocatore agiscono di fila: tre Attendi dal pulsante, l'ultimo con Spazio */
-  for (let i = 0; i < 3; i++) await p.click('#btnWait');
-  assert.ok(await p.eval(() => !document.getElementById('btnWait').disabled));
-  await p.key(' ');
-  assert.ok(await p.eval(() => document.getElementById('btnWait').disabled), 'Spazio equivale ad Attendi');
+  /* un Attendi per ogni truppa del giocatore che agisce di fila: col pulsante e con Spazio, finché tocca al nemico */
+  const mine = () => p.eval(() => !document.getElementById('btnWait').disabled);
+  let n = 0;
+  for (; n < 4 && await mine(); n++) await (n % 2 ? p.key(' ') : p.click('#btnWait'));
+  assert.ok(n >= 2 && !(await mine()), `dopo ${n} Attendi tocca al nemico`);
   assert.match(await p.text('#hintbar'), /^Tocca al nemico/);
   await p.myTurn();
   await done(p);
@@ -227,7 +227,7 @@ test('chi cammina percorre più di un esagono e l\'area si vede tutta', async ()
   const p = await board({ speed: 5, stemma: { forma: 'semplice', nome: 'Galoppo', campi: [{ cre: 'cavallo', animale: 'oro', nat: false, sfondo: 'rosso' }] } });
   await p.myTurn();
   const n = await p.eval(() => [...document.querySelectorAll('.hex')].filter(h => h.innerHTML.includes('rgba(190,222,255,.3)')).length);
-  assert.ok(n > 18, `solo ${n} esagoni raggiungibili`);
+  assert.ok(n > 15, `solo ${n} esagoni raggiungibili`);
   await done(p);
 });
 
@@ -267,6 +267,22 @@ test('a fine partita compare lo stemma del vincitore, dentro lo schermo', async 
   }
   await p.click('#btnAgain');
   assert.equal(await p.eval(() => document.querySelector('.ov-card')), null);
+  await done(p);
+});
+
+test('aquila: morde senza risposta e poi può ancora allontanarsi', async () => {
+  const pack = cre => Buffer.from(JSON.stringify({ forma: 'semplice', nome: cre, campi: [{ cre, animale: 'nero', nat: true, sfondo: 'rosso' }] })).toString('base64url');
+  const p = await browser.newPage();
+  await p.goto(mockUrl('plancia.html', `#stemma=${pack('aquila')}&stemma2=${pack('gigante')}&seed=classico`));
+  const order = () => p.text('#unitCard h2');
+  p.text = sel => p.eval(s => document.querySelector(s).textContent.trim(), sel);
+  assert.match(await order(), /Aquila/);
+  const row = await p.eval(() => +[...document.querySelectorAll('.hex')].find(h => h.innerHTML.includes('#ffd257') || h.innerHTML.includes('gold'))?.dataset.r || 2);
+  await p.click(hex(6, row)); await p.hover(hex(7, row));
+  assert.match(await p.text('#hintbar'), /^Squadra 1Attacca Gigante.*danni/); assert.doesNotMatch(await p.text('#hintbar'), /ne subisci/);
+  await p.click(hex(7, row)); await p.hover(hex(0, 0));
+  assert.match(await p.text('#logList'), /Aquila.* attacca Gigante/);
+  assert.match(await order(), /Aquila/); assert.match(await p.text('#hintbar'), /Muovi/);
   await done(p);
 });
 

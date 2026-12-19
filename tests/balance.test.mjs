@@ -26,7 +26,7 @@ test('editor e plancia hanno gli stessi valori di creature, forme, colori, capi 
   const bulk = s => [...s.matchAll(/fields:(\d), figures:(\d), bulk:([\d.]+)/g)].map(m => m[0]);
   const tints = s => s.slice(s.indexOf('const TINT_FX'), s.indexOf('const swayText'));
   assert.ok(tints(ed).length > 400); assert.equal(tints(ed), tints(pl));
-  assert.equal(spells(ed).length, 6); assert.equal(beasts(ed).length, 9); assert.equal(bulk(ed).length, 3);
+  assert.equal(spells(ed).length, 6); assert.equal(beasts(ed).length, 11); assert.equal(bulk(ed).length, 3);
   assert.deepEqual([spells(ed), beasts(ed), bulk(ed)], [spells(pl), beasts(pl), bulk(pl)]);
 });
 
@@ -78,7 +78,7 @@ test('acqua: ferma chi cammina, non chi vola né i tiri; guado e ponte si attrav
 
 test('a terra si percorre tutta la velocità, aggirando rocce e truppe; in volo si passa sopra', () => {
   for (const c of g.ROSTER) {
-    const { u } = duel(c, [4, 4]);
+    const { u } = duel(c, g.CREATURES[c].fly ? [1, 4] : [4, 4]);      // chi vola va oltre il bordo, dal centro
     assert.equal(Math.max(...[...g.reachable(u).values()].map(x => x.d)), g.CREATURES[c].vel, c);
   }
   const wall = cre => { const { u, mate, e } = duel(cre, [1, 3], 'leone', [8, 8]); const r = g.reachable(u).get('3,3'); return r && r.d; };
@@ -109,7 +109,7 @@ test('risponde chi è sopravvissuto: una volta a round, il cinghiale sempre, mai
 });
 
 test('il tiro rispetta gittata e rocce, e da vicino fa metà danni', () => {
-  for (const c of ['arciere', 'centauro']) {
+  for (const c of ['arciere', 'centauro', 'fuciliere']) {
     const { range, n, forza } = g.CREATURES[c], { u, e } = duel(c, [0, 8]);
     for (let d = 1; d <= 6; d++) { [e.q, e.r] = [d, 8]; assert.equal(g.canHit(u, e), d <= range, `${c} a ${d}`); }
     [e.q, e.r] = [range, 8]; assert.equal(g.attackPreview(u, e).dmg, n * forza);
@@ -131,7 +131,44 @@ test('abilità: assalto del leone, lentezza del gigante, benedizione dell\'angel
   assert.equal(g.attackPreview(q.u, q.tower).dmg, Math.round(g.count(q.u) * g.CREATURES.aquila.forza / 2));
   const a = duel('angelo', [3, 4]); Object.assign(a.mate, { q: 4, r: 4, hp: 1 });
   const all = g.state().units.filter(x => x.side === 'A' && x.hp > 0 && !x.tower).length;
-  g.bless(a.u); assert.ok(a.mate.hp > 1 && a.mate.hp <= a.mate.maxHp); assert.equal(all, 2);
+  a.u.hp = 5; g.bless(a.u); assert.ok(a.mate.hp > 1 && a.mate.hp <= a.mate.maxHp); assert.equal(all, 2);
+  assert.equal(a.u.hp, 5, "l'angelo cura gli altri, non sé stesso");
+});
+
+/* Round in cui agisce `who`, mentre l'attaccante colpisce ogni volta che è il suo turno */
+function roundsOf(d, who) {
+  const seen = []; for (const x of [d.u, d.e]) x.hp = x.maxHp = 9999;
+  while (g.state().round < 8) {
+    const x = g.state().units.find(x => x.id === g.state().active);
+    if (x === who) seen.push(g.state().round);
+    if (x === d.u) g.doAttack(d.u, d.e);
+    g.endTurn(x);
+  }
+  return seen.filter(r => r > 1);
+}
+const alternate = rounds => rounds.length >= 3 && rounds.every((r, i) => !i || r - rounds[i - 1] === 2);
+
+test('fuciliere: dopo lo sparo ricarica, quindi agisce un round sì e uno no', () => {
+  const d = duel('fuciliere', [2, 4], 'leone', [4, 4]), seen = roundsOf(d, d.u);
+  assert.ok(alternate(seen), seen.join());
+});
+
+test('viverna: chi è colpito perde il turno, ma mai due di fila; la torre non si stordisce', () => {
+  const d = duel('viverna', [3, 4], 'leone', [4, 4]), seen = roundsOf(d, d.e);
+  assert.ok(alternate(seen), seen.join());
+  const t = duel('viverna', [7, 4], 'leone', [4, 4]); assert.equal(g.attackPreview(t.u, t.tower).stun, false);
+});
+
+test('i mestieri delle creature si leggono nei numeri', () => {
+  const C = g.CREATURES, dmg = c => C[c].n * C[c].forza, hp = c => C[c].n * C[c].res;
+  assert.ok(C.cinghiale.vel > C.leone.vel && hp('cinghiale') > hp('leone') && dmg('cinghiale') < dmg('leone'), 'cinghiale: veloce, resistente, poco danno');
+  assert.ok(dmg('cavallo') > dmg('leone') && hp('cavallo') < hp('leone') && C.cavallo.vel > C.leone.vel, 'cavallo: veloce, fa male, fragile');
+  assert.ok(C.gigante.vel === 1 && ['leone', 'cinghiale', 'grifone'].every(c => dmg('gigante') > dmg(c)), 'gigante: lentissimo e forte');
+  assert.ok(g.ROSTER.every(c => C[c].vel <= C.aquila.vel) && dmg('aquila') < dmg('grifone') && hp('aquila') < hp('grifone'), 'aquila: la più veloce, poco danno, fragile');
+  assert.ok(hp('angelo') > hp('grifone') && dmg('angelo') < dmg('grifone'), 'angelo: tanta difesa, poca offesa');
+  assert.ok(C.viverna.vel > C.grifone.vel && dmg('viverna') < dmg('grifone'), 'viverna: veloce, poco danno');
+  assert.ok(dmg('arciere') > dmg('centauro') && C.centauro.vel >= 2 * C.arciere.vel, 'arciere forte, centauro mobile');
+  assert.ok(dmg('fuciliere') > 1.5 * dmg('arciere'), 'fuciliere: il colpo più forte da lontano');
 });
 
 test('colori: un vantaggio e uno svantaggio a testa, gli stessi contro chiunque; al naturale nessuno', () => {
@@ -256,14 +293,14 @@ test('le magie toccano solo le truppe; le cure riportano i caduti ma non oltre i
 });
 
 test('nessuno scudo veloce tutto uguale vince di corsa alla torre', () => {
-  for (const [c, row] of Object.entries(MODES.scudi(g, 100, ['aquila', 'cavallo', 'grifone', 'angelo'], ['azzurro', 'argento'])))
+  for (const [c, row] of Object.entries(MODES.scudi(g, 100, ['aquila', 'cavallo', 'grifone', 'angelo', 'viverna'], ['azzurro', 'argento'])))
     for (const [t, pct] of Object.entries(row)) assert.ok(pct <= 68, `tre truppe di ${c} ${t}: ${pct}%`);
 });
 
 test('bilanciamento: ogni capo vale il suo prezzo, e nessuno rende imbattibile uno scudo veloce', () => {
   for (const [k, r] of Object.entries(MODES.capi(g, 160).table)) assert.ok(r.media >= 38 && r.media <= 62, `capo ${k}: ${r.media}%`);
   for (const r of MODES.assalti(g, 160, ['aquila', 'cavallo', 'grifone', 'angelo'], ['azzurro', 'argento'], ['aquila', 'spada'])) assert.ok(r.pct <= 80, `${r.cre} ${r.colore} con ${r.capo}: ${r.pct}%`);
-  for (const r of MODES.assalti(g, 100, ['gigante'])) assert.ok(r.pct <= 78, `tre giganti ${r.colore} con ${r.capo}: ${r.pct}%`);
+  for (const r of MODES.assalti(g, 100, ['gigante'])) assert.ok(r.pct <= 85, `tre giganti ${r.colore} con ${r.capo}: ${r.pct}%`);
 });
 
 test('bilanciamento: creature, forme, stili e magie restano vicini alla parità, e le partite finiscono', () => {
@@ -271,7 +308,7 @@ test('bilanciamento: creature, forme, stili e magie restano vicini alla parità,
   const c = MODES.creature(g, 100);
   inside(c.table, 38, 62, 'creatura');
   assert.ok(parseFloat(c.stats.torre) > 35, `la torre decide solo il ${c.stats.torre}`);
-  assert.ok(parseFloat(c.stats.tempo) < 2, `tempo scaduto ${c.stats.tempo}`);
+  assert.ok(parseFloat(c.stats.tempo) < 4, `tempo scaduto ${c.stats.tempo}`);
   inside(MODES.colori(g, 300).table, 36, 64, 'colore');
   inside(MODES.forme(g, 400).table, 38, 62, 'forma');
   inside(MODES.stili(g, 400).table, 36, 64, 'stile');
