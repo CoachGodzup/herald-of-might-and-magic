@@ -148,6 +148,7 @@ Una riserva di mana per casata: +1 a round, massimo 4. Ogni magia costa 2 e se n
 - **Battaglia**: la plancia è la scena e riempie lo spazio, senza cornice attorno. In alto squadre, ordine dei turni e salute delle due torri; in basso la truppa puntata, le magie e *Attendi*. Su ogni truppa il numero di creature. Una sola frase di suggerimento, con danni e caduti previsti.
 - **Due modi di giocare**: *Gioca* chiede se sfidare il computer o giocare in due sullo stesso schermo. In due la squadra 2 disegna il suo scudo dopo la prima; in battaglia magie, suggerimenti e comandi sono di chi ha il turno, con un terzo di secondo di pausa al cambio di mano. *Nuova battaglia* tiene gli scudi e cambia mappa.
 - **Avversario**: generato da un seed (`#seed=...`); `classico` è sempre Casa del Cinghiale.
+- **Vittoria**: lo stemma del vincitore compare dentro l'achievement di Molony, con i lambrecchini ritinti del colore del primo campo dello scudo; il nome della casata sta su una targa di legno Kenney. L'alloro e il teschio sono ridisegnati in palette Sodacan Or (`assets/victory/`).
 - **IA**: prova ogni esagono raggiungibile e ogni bersaglio e sceglie lo scambio migliore; nei primi round evita di esporsi. `FOCUS` regola quanto le interessa la torre.
 - **Accessibilità**: tratteggi araldici per ogni tinta nell'editor, tastiera (`1`–`4` magie, `Spazio` attendi, `Esc` annulla, `+` `-` `0` zoom), *riduci movimento* rispettato.
 

@@ -1112,9 +1112,11 @@ svg.can-move .hex:hover .lit{opacity:.18}
   }
 
   /* Stemma del vincitore dentro l'achievement di Robin S. Taylor (PNG 522×659, disegnato qui in coordinate 960×1212):
-     scudo nuovo sopra quello originale, poi di nuovo la punta dell'elmo, e il nome della casata sul cartiglio. */
+     scudo nuovo sopra quello originale, poi di nuovo la punta dell'elmo, e il nome della casata su un cartiglio Kenney.
+     I lambrecchini rossi dell'achievement sono ritinti con la maschera del PNG derivato (stesso colore del primo campo). */
   function achievementSvg(side) {
     const fs = COMP[side].fields, K = CAPI[COMP[side].capo], img = '<image href="../assets/victory/molony-achievement.png" width="960" height="1212"/>';
+    const tint = T[fs[0].bg].hex;
     const shield = 'M230 556 H734 V800 C734 965 610 1085 482 1138 C354 1085 230 965 230 800 Z';
     const spots = { 1: [[362, 695, 200], [602, 695, 200], [482, 915, 240]], 2: [[362, 695, 190], [372, 905, 170], [602, 695, 190], [592, 905, 170]], 4: [[358, 675, 165], [606, 675, 165], [376, 905, 150], [588, 905, 150]] }[fs.length];
     const area = { 1: [[230, 556, 504, 590]], 2: [[230, 556, 252, 590], [482, 556, 252, 590]], 4: [[230, 556, 252, 239], [482, 556, 252, 239], [230, 795, 252, 350], [482, 795, 252, 350]] }[fs.length];
@@ -1123,11 +1125,14 @@ svg.can-move .hex:hover .lit{opacity:.18}
     const low = y => K ? 661 + (y - 556) * .82 : y;
     return `<svg class="ov-arms" viewBox="0 0 960 1212" role="img" aria-label="Stemma di ${esc(COMP[side].name)}">
       <defs><clipPath id="ovShield"><path d="${shield}"/></clipPath><clipPath id="ovHelm"><path d="M380 520 H585 L548 560 Q530 584 480 605 Q430 584 416 560 Z"/></clipPath></defs>${img}
+      <defs><mask id="ovMantle" maskUnits="userSpaceOnUse" x="0" y="0" width="960" height="1212"><image href="../assets/victory/molony-mantling.png" width="960" height="1212"/></mask></defs>
+      <rect width="960" height="1212" fill="${tint}" mask="url(#ovMantle)"/>
+      <image href="../assets/kenney/ui/legno.svg" x="142" y="1100" width="686" height="110" preserveAspectRatio="none"/>
       <g clip-path="url(#ovShield)">${fs.map((f, i) => { const [x, y, w, h] = area[i];
         return `<rect x="${x}" y="${low(y)}" width="${w}" height="${h}" fill="${T[f.bg].hex}"/>`; }).join('')}${spots.map(([x, y, z], k) => { const cx = K ? 482 + (x - 482) * .92 : x, cy = low(y), s = K ? z * .84 : z, f = fs[Math.floor(k * fs.length / spots.length)]; return `<image href="${tokenFor(f.cre, f.animal)}" x="${cx - s / 2}" y="${cy - s / 2}" width="${s}" height="${s}"/>`; }).join('')}<path d="${cut.replace('795', low(795))}" stroke="#3a2a12" stroke-width="6"/>${K ? `<g transform="translate(138.4 505.6) scale(2.291 1.94)">${Capo.fascia(K, tokenFor('aquila', 'nero'))}</g>` : ''}</g>
       <path d="${shield}" fill="none" stroke="#3a2a12" stroke-width="18"/><path d="${shield}" fill="none" stroke="#e9b93c" stroke-width="10"/>
       <g clip-path="url(#ovHelm)">${img}</g>
-      <rect x="142" y="1146" width="686" height="54" fill="#a30606"/><text x="485" y="1187" text-anchor="middle" font-size="44" font-weight="700" fill="#f6d04d">${esc(COMP[side].name)}</text></svg>`;
+      <text x="485" y="1174" text-anchor="middle" font-size="50" font-weight="700" fill="#f6d04d" stroke="#3a2a12" stroke-width="2" paint-order="stroke">${esc(COMP[side].name)}</text></svg>`;
   }
 
   function renderInitiative() {

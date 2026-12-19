@@ -63,7 +63,14 @@ Animazioni (`assets/kenney/vfx/`, 192×192 px, tinte con `tools/build-fx.py`; pa
 
 ## Schermata della vittoria
 
-[Molony Achievement.png](https://commons.wikimedia.org/wiki/File:Molony_Achievement.png) di **Robin S. Taylor**, con elementi del cimiero di **Sodacan**, licenza [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). File `assets/victory/molony-achievement.png`, non modificato. Opera derivata, sotto la stessa licenza: nella plancia lo scudo e il motto originali sono coperti dallo stemma e dal nome della casata vincitrice.
+[Molony Achievement.png](https://commons.wikimedia.org/wiki/File:Molony_Achievement.png) di **Robin S. Taylor**, con elementi del cimiero di **Sodacan**, licenza [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). File `assets/victory/molony-achievement.png`, non modificato. Opera derivata, sotto la stessa licenza: nella plancia lo scudo e il motto originali sono coperti dallo stemma e dal nome della casata vincitrice. I lambrecchini rossi vengono ritinti con la maschera `assets/victory/molony-mantling.png`, ricavata dal PNG (luminanza e alpha dei soli pixel rossi) e applicata in SVG con il colore del primo campo dello stemma; il cartiglio del nome usa l'asset Kenney `assets/kenney/ui/legno.svg`.
+
+Icone ridisegnate per la schermata di vittoria (`assets/victory/`, incorporate in `mock/icone.js` da `tools/build-ui.py`):
+
+| Icona | Opera | Autore | Licenza | Modifiche |
+|---|---|---|---|---|
+| `alloro.svg` | [Scudovuotocomune.svg](https://commons.wikimedia.org/wiki/File:Scudovuotocomune.svg) | Sanngreal (derivato da *Blank Coat of arms of Italian City.svg* di Facquis e *Mural Crown of Italian Comune* di Ketipmaig) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Estratto il ramo di alloro, rimossi scudo, corona, nastro tricolore e ramo di quercia; specchiato a corona e ricolorato con la palette Sodacan Or; sagoma 64×64. |
+| `teschio.svg` | [Heraldic skull with many teeth.svg](https://commons.wikimedia.org/wiki/File:Heraldic_skull_with_many_teeth.svg), estratto da [Escudo de Alkiza.svg](https://commons.wikimedia.org/wiki/File:Escudo_de_Alkiza.svg) | an13sa | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Estratto il teschio, ricolorato con la palette Sodacan Or (giallo) e contorni rinforzati; sagoma 64×64. |
 
 ## Musica
 
@@ -107,7 +114,7 @@ Da quattro pacchetti di **Kenney** ([kenney.nl](https://kenney.nl)), tutti **CC0
 |---|---|---|
 | `legno*.svg`, `oro*.svg`, `pergamena.svg` | [UI Pack: RPG Extension](https://opengameart.org/content/ui-pack-rpg-extension) | Estratti dal foglio vettoriale; quelli dorati ricolorati |
 | `cornice.svg`, `fregio.svg` | [Fantasy UI Borders](https://opengameart.org/content/fantasy-ui-borders) | Angoli e fregio convertiti in SVG e dorati; assi di legno disegnate attorno |
-| `mock/icone.js` | [Board Game Icons](https://opengameart.org/content/board-game-icons) | 15 icone, colorate dalla pagina |
+| `mock/icone.js` | [Board Game Icons](https://opengameart.org/content/board-game-icons) | 13 icone, colorate dalla pagina; croce di Malta, alloro e teschio sono disegnati per il gioco (alloro e teschio: vedi *Schermata della vittoria*) |
 | `music*.png`, `audio*.png` | [Game Icons](https://opengameart.org/content/game-icons) | Nessuna |
 
 ## Rocce e terreno della plancia — Kenney Hexagon Pack

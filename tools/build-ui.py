@@ -2,6 +2,7 @@
 """Prepara cornici, pulsanti e icone dell'interfaccia da quattro pacchetti di Kenney (CC0).
 
 Scrive gli SVG in assets/kenney/ui/ (con le licenze) e le icone in mock/icone.js; li usa mock/ui.css.
+L'alloro e il teschio ridisegnati stanno in assets/victory/; la croce è in DRAWN.
 
 Uso: python3 tools/build-ui.py UI-pack-RPG Fantasy-UI-Borders Board-Game-Icons Game-icons
      (le quattro cartelle estratte; le trovi su opengameart.org:
@@ -34,13 +35,15 @@ SHAPES = {
 ICONS = {
     'attacco': 'sword', 'salute': 'suit_hearts', 'velocita': 'chess_knight', 'tiro': 'bow', 'truppa': 'pawns', 'torre': 'structure_tower',
     'attendi': 'hourglass', 'registro': 'book_open', 'menu': 'flag_triangle', 'ancora': 'arrow_rotate', 'scudo': 'shield',
-    'dadi': 'dice_3D_detailed', 'vittoria': 'award', 'sconfitta': 'skull', 'plancia': 'hexagon_tile',
+    'dadi': 'dice_3D_detailed', 'plancia': 'hexagon_tile',
 }
 
 # insegna disegnata per il gioco (nei pacchetti non c'è)
 DRAWN = {
     'croce': 'M-3 -3 -13 -29 0 -21 13 -29 3 -3 3 -3 29 -13 21 0 29 13 3 3 3 3 13 29 0 21 -13 29 -3 3 -3 3 -29 13 -21 0 -29 -13 -3 -3Z',
 }
+# icone ridisegnate per la schermata di vittoria (SVG in assets/victory, viewBox -32 -32 64 64)
+DRAWN_FILES = {'vittoria': 'alloro.svg', 'sconfitta': 'teschio.svg'}
 
 
 def white_pixels(path):
@@ -131,8 +134,11 @@ def main():
         art = open(os.path.join(board, 'Vector', 'Icons', src + '.svg'), encoding='utf-8').read()
         icons[name] = ''.join(f'<path d="{d}"/>' for d in re.findall(r'<path[^>]*\bd="([^"]+)"', art))
     icons.update((name, f'<path fill-rule="evenodd" d="{d}"/>') for name, d in DRAWN.items())
+    for name, fname in DRAWN_FILES.items():
+        art = open(os.path.join(ROOT, 'assets', 'victory', fname), encoding='utf-8').read().strip()
+        icons[name] = re.sub(r'^<svg[^>]*>|</svg>$', '', art)
     open(os.path.join(ROOT, 'mock', 'icone.js'), 'w', encoding='utf-8').write(
-        '/* Icone di Kenney, Board Game Icons (CC0); croce di Malta disegnata per il gioco. File scritto da tools/build-ui.py: non modificarlo a mano. */\n'
+        '/* Icone di Kenney, Board Game Icons (CC0); croce, alloro e teschio ridisegnati per il gioco. File scritto da tools/build-ui.py: non modificarlo a mano. */\n'
         f'window.ICONE = {json.dumps(icons, separators=(",", ":"), ensure_ascii=False)};\n'
         '/* icona("scudo") è decorativa; icona("scudo", "Scudo") ha un nome per i lettori di schermo */\n'
         'window.icona = (nome, label) => `<svg class="ico" viewBox="-32 -32 64 64" ${label ? `role="img" aria-label="${label}"` : \'aria-hidden="true"\'}>${window.ICONE[nome]}</svg>`;\n'
