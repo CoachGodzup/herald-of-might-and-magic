@@ -260,6 +260,7 @@ svg.can-move .hex:hover .lit{opacity:.18}
   <button type="button" class="chunk" id="btnRematch" data-ico="ancora">Stesso avversario</button>
   <a class="chunk" id="btnEdit" data-ico="scudo" href="creazione-scudo.html">Modifica scudo</a>
   <div class="toggles" role="group" aria-label="Audio"><button type="button" class="chunk" data-audio="music"><img class="on" src="../assets/kenney/ui/musicOn.png" alt=""><img class="off" src="../assets/kenney/ui/musicOff.png" alt="">Musica</button><button type="button" class="chunk" data-audio="sfx"><img class="on" src="../assets/kenney/ui/audioOn.png" alt=""><img class="off" src="../assets/kenney/ui/audioOff.png" alt="">Suoni</button></div>
+  <div class="toggles" role="group" aria-label="Difficoltà"><button type="button" class="chunk" data-diff="facile">Facile</button><button type="button" class="chunk" data-diff="normale">Normale</button><button type="button" class="chunk" data-diff="difficile">Difficile</button></div>
   <p id="seedLine"></p>
   <a href="../CREDITS.md">Crediti</a>
 </nav>
@@ -921,6 +922,14 @@ svg.can-move .hex:hover .lit{opacity:.18}
   }
 
   /* ---------- Avvio ---------- */
+  const DIFF = { facile: .25, normale: .6, difficile: 1 };
+  const DIFF_KEY = 'hornm.campioni.diff';
+  function setDiff(key) {
+    if (!Object.hasOwn(DIFF, key)) key = 'normale';
+    G.DIFFICULTY.B = DIFF[key];
+    try { localStorage.setItem(DIFF_KEY, key); } catch (e) {}
+    document.querySelectorAll('[data-diff]').forEach(b => b.setAttribute('aria-pressed', b.dataset.diff === key));
+  }
   function init() {
     const board = $('board');
     initZoom(board);
@@ -937,6 +946,7 @@ svg.can-move .hex:hover .lit{opacity:.18}
     $('btnNew').addEventListener('click', () => { $('menu').hidePopover(); newGame(); });
     $('btnRematch').addEventListener('click', () => { $('menu').hidePopover(); newGame(currentSeed); });
     $('logPanel').addEventListener('toggle', renderLog);
+    document.addEventListener('click', e => { const b = e.target.closest('[data-diff]'); if (b) setDiff(b.dataset.diff); });
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') return back();
       if (e.key === ' ') { if (e.target.tagName === 'BUTTON') return; e.preventDefault(); return pass(); }
@@ -951,6 +961,8 @@ svg.can-move .hex:hover .lit{opacity:.18}
     const seed = seedFromHash();
     if (applyStemma(stemmaFromHash()?.o) || applyStemma(stemmaFromStore())) store(STEM_KEY, 'A');
     editHref = 'creazione-scudo.html?campioni' + (COMP.A.stemma ? '#stemma=' + b64urlEncode(JSON.stringify(COMP.A.stemma)) : '');
+    let savedDiff = 'normale'; try { savedDiff = localStorage.getItem(DIFF_KEY) || savedDiff; } catch (e) {}
+    setDiff(savedDiff);
     newGame(seed);
   }
   init();

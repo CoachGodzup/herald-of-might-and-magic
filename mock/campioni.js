@@ -590,6 +590,9 @@
     return s;
   }
   const FOCUS = { A: 1, B: 1 };
+  /* Difficoltà dell'IA: 0 = facile, 1 = difficile (forza piena). Si abbassa solo il lato del computer;
+     il bilanciamento IA-contro-IA (tools/campioni.mjs e i test) resta a 1 per entrambi. */
+  const DIFFICULTY = { A: 1, B: 1 };
   const MANA_VALE = 1.4;                              // quanto vale per l'IA un punto di mana: lancia solo se la magia rende più di così
   const hitGain = (e, d, w) => { const lost = Math.min(d, e.hp); return lost * (e.tower ? 1.4 * w : 1) + (lost >= e.hp ? (e.tower ? 1000 : worth(e)) : 0); };
   /* La magia che rende di più in questo momento, con il bersaglio, oppure null */
@@ -628,10 +631,27 @@
     }
     return best;
   }
+  /* Mossa a caso tra quelle legali: alle difficoltà basse l'IA ogni tanto sbaglia del tutto */
+  function randomPlan(side) {
+    const mine = ready(side);
+    if (!mine.length) return null;
+    const u = mine[Math.floor(Math.random() * mine.length)];
+    const cells = [...reachable(u).values()];
+    const dest = cells[Math.floor(Math.random() * cells.length)] || { q: u.q, r: u.r, d: 0 };
+    const was = { q: u.q, r: u.r, moved: u.moved };
+    Object.assign(u, { q: dest.q, r: dest.r, moved: dest.d });
+    const ts = targetsOf(u);
+    const target = ts.length && Math.random() < .5 ? ts[Math.floor(Math.random() * ts.length)] : null;
+    Object.assign(u, was);
+    return { u, dest, target, spell: null, score: -Infinity };
+  }
   function plan(side) {
+    const d = DIFFICULTY[side] ?? 1;
     const foes = [...alive(sideOf(side)), towerOf(sideOf(side))], bold = S.round > 3 ? .3 : 1;
+    if (d < 1 && Math.random() < (1 - d) * .35) return randomPlan(side);  // a difficoltà basse ogni tanto una mossa a caso
     let best = null;
-    const by = new Map(), keep = p => { if (!by.has(p.u) || p.score > by.get(p.u)) by.set(p.u, p.score); if (!best || p.score > best.score) best = p; };
+    const noise = () => (Math.random() * 2 - 1) * (1 - d) * 3;            // rumore sul punteggio: una mossa buona, non sempre la migliore
+    const by = new Map(), keep = p => { p.score += noise(); if (!by.has(p.u) || p.score > by.get(p.u)) by.set(p.u, p.score); if (!best || p.score > best.score) best = p; };
     for (const u of ready(side)) {
       const steps = stepsTo(foes, C(u).fly), d0 = steps(u.q, u.r), was = { q: u.q, r: u.r, moved: u.moved };
       for (const i of reachable(u).values()) {
@@ -639,11 +659,11 @@
         Object.assign(u, { q: i.q, r: i.r, moved: i.d });
         for (const e of targetsOf(u)) keep({ u, dest: i, target: e, score: rate(u, e, outcome(u, e), FOCUS[side]) - risk * .5 });
         const st = siteAt(i.q, i.r), gain = st ? (st.cura ? Math.min(st.cura, u.maxHp - u.hp) * .6 : C(u).range ? .6 : 0) : 0;
-    keep({ u, dest: i, target: null, score: gain - 2 + (d0 - steps(i.q, i.r)) * .35 - risk * bold - i.d * .01 });
+        keep({ u, dest: i, target: null, score: gain - 2 + (d0 - steps(i.q, i.r)) * .35 - risk * bold - i.d * .01 });
         Object.assign(u, was);
       }
     }
-    const sp = bestSpell(side);
+    const sp = d >= .6 ? bestSpell(side) : null;                          // le magie ottimizzate solo da difficoltà media in su
     if (sp && (!best || sp.score > best.score)) {                         // lancia la pedina che avrebbe fatto meno
       const u = ready(side).sort((a, b) => by.get(a) - by.get(b) || a.id - b.id)[0];
       return { u, dest: { q: u.q, r: u.r, d: 0 }, target: null, spell: { bg: sp.m.bg, tgt: sp.tgt }, score: sp.score };
@@ -657,6 +677,6 @@
     return to && to.d ? to : null;
   }
 
-  globalThis.Campioni = { CREATURES, ROSTER, FORMS, COMP, FOCUS, MAX_ROUNDS, RECRUIT_EVERY, TINTS, on, company, hashSeed, randomSeed, opponentFromSeed, COLS, ROWS, HW, HH, FL, PR, VBW, VBH, hexCenter, key, inBoard, neighbors, hexDist,
+  globalThis.Campioni = { CREATURES, ROSTER, FORMS, COMP, FOCUS, DIFFICULTY, MAX_ROUNDS, RECRUIT_EVERY, TINTS, on, company, hashSeed, randomSeed, opponentFromSeed, COLS, ROWS, HW, HH, FL, PR, VBW, VBH, hexCenter, key, inBoard, neighbors, hexDist,
     TERRAIN, makeMap, isWall, newGame, startRound, unitById, unitAt, alive, towerOf, ready, sideOf, activeUnit, reachable, canHit, isStone, targetsOf, CAPI, CAPO_COSTO, SITE, siteAt, SPELLS, MANA_MAX, DIRS, magie, spellCells, spellTargets, canCast, cast, warded, burning, shove, lineCells, treeCells,  outcome, closeHit, select, move, undo, attack, endMove, plan, retreat, hearts };
 })();
