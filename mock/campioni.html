@@ -904,21 +904,17 @@ svg.can-move .hex:hover .lit{opacity:.18}
     if (!p) return;
     G.select(p.u); render();
     later(() => {
-      if (p.spell) { G.cast(p.u, p.spell.bg, p.spell.tgt); render(); return later(() => endMove(p.u), 1300); }
+      if (p.spell) { G.cast(p.u, p.spell.bg, p.spell.tgt); render(); return later(() => endMove(p.u), 500); }
       if (p.dest.d) { G.move(p.u, p.dest.q, p.dest.r, p.dest.d); render(); }
+      if (!p.target) return later(() => endMove(p.u), 150);
+      ui.show = { act: p.u, foe: p.target, o: outcome(p.u, p.target) }; renderHint();      // fa vedere chi colpisce e dove lo manda
       later(() => {
-        if (!p.target) return endMove(p.u);
-        ui.show = { act: p.u, foe: p.target, o: outcome(p.u, p.target) }; renderHint();      // prima fa vedere chi colpisce e dove lo manda
-        later(() => {
-          hit(p.u, p.target); render();
-          later(() => {
-            const to = G.retreat(p.u);
-            if (to) { G.move(p.u, to.q, to.r, to.d); render(); }
-            later(() => endMove(p.u), to ? 450 : 50);
-          }, 850);
-        }, 800);
-      }, p.dest.d ? 600 : 150);
-    }, 450);
+        hit(p.u, p.target); render();
+        const to = G.retreat(p.u);
+        if (to) { G.move(p.u, to.q, to.r, to.d); render(); }
+        later(() => endMove(p.u), to ? 300 : 60);
+      }, 320);
+    }, 200);
   }
 
   /* ---------- Avvio ---------- */
