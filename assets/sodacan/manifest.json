@@ -465,7 +465,7 @@
       "author": "autore non indicato su Commons (estratto da Coat of Arms of Halszany, Belarus)",
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
-      "note": "Geometria invariata; manto e coda serpente prendono la tinta. Pelle Carnation, capelli Or, arco Brunatre e punta di freccia Or sono fissi in tutte le tinte.",
+      "note": "Sodacanizzato: sfumature sostituite da tre toni piatti, più ombre profonde e luci; contorno più spesso, diviso per parte; sagome originali. Manto e coda serpente prendono la tinta. Pelle Carnation (contorno compreso), capelli Buff, arco Brunatre e punta di freccia Or sono fissi in tutte le tinte.",
       "natural": {
         "tints": {
           "corpo": {
@@ -473,10 +473,6 @@
             "uncommon": true
           },
           "pelle": {
-            "tincture": "carnation",
-            "uncommon": true
-          },
-          "mano": {
             "tincture": "carnation",
             "uncommon": true
           },
@@ -504,7 +500,6 @@
             "#e5e5e5"
           ],
           "scuro": [
-            "#d8d8d8",
             "#cccccc"
           ],
           "bordo": [
@@ -516,69 +511,68 @@
             "tincture": "carnation",
             "uncommon": true
           },
+          "chiaro": [
+            "#fde4bd"
+          ],
           "medio": [
             "#fad398"
           ],
           "scuro": [
-            "#ffcc99"
+            "#e0ab68"
           ],
-          "bordo": []
-        },
-        "mano": {
-          "elemento": "linearGradient3109",
-          "tinta": {
-            "tincture": "carnation",
-            "uncommon": true
-          },
-          "chiaro": [
-            "#ffffff"
-          ],
-          "medio": [
-            "#cccccc"
-          ],
-          "bordo": []
+          "bordo": [
+            "#9a5a20"
+          ]
         },
         "capelli": {
-          "elemento": [
-            "radialGradient3100",
-            "linearGradient3097"
-          ],
           "tinta": {
-            "tincture": "or"
+            "tincture": "buff",
+            "uncommon": true
           },
           "chiaro": [
             "#ffff00"
           ],
+          "medio": [
+            "#ffcc00"
+          ],
           "scuro": [
             "#ff6600"
           ],
-          "bordo": []
+          "bordo": [
+            "#7a4a00"
+          ]
         },
         "arco": {
-          "elemento": [
-            "linearGradient3114",
-            "linearGradient3105"
-          ],
           "tinta": {
             "tincture": "brunatre",
             "uncommon": true
           },
           "chiaro": [
-            "#ffff00"
+            "#c89058"
           ],
           "medio": [
-            "#ff6600"
+            "#a87038"
           ],
-          "bordo": []
+          "scuro": [
+            "#805020"
+          ],
+          "bordo": [
+            "#3a2010"
+          ]
         },
         "freccia": {
           "tinta": {
             "tincture": "or"
           },
           "medio": [
-            "#ffff00"
+            "#ffee00"
           ],
-          "bordo": []
+          "scuro": [
+            "#ddaa00"
+          ],
+          "bordo": [
+            "#806010"
+          ]
         }
       }
     },
@@ -631,23 +625,19 @@
       "author": "Sodacan",
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
-      "note": "Geometria invariata; canvas reso quadrato. Veste e ali prendono la tinta, pelle e capelli restano naturali.",
+      "note": "Geometria invariata; canvas reso quadrato. Solo la veste prende la tinta: ali avorio, pelle e capelli restano quelli dell'originale in tutte le tinte.",
       "natural": {
         "tints": {
           "veste": {
             "tincture": "purpure"
-          },
-          "ali": {
-            "tincture": "buff",
-            "uncommon": true
           }
         },
-        "note": "Al naturale: veste Purpure (tinta fuori dal gioco, per non confondersi con l'argento), ali Buff."
+        "note": "Al naturale: veste Purpure (tinta fuori dal gioco, per non confondersi con l'argento), ali avorio."
       },
       "parts": {
         "veste": {
+          "gruppo": "g12247",
           "chiaro": [
-            "#ffffff",
             "#f9f9f9"
           ],
           "medio": [
@@ -663,21 +653,6 @@
             "#868686",
             "#747474",
             "#4d4d4d"
-          ]
-        },
-        "ali": {
-          "chiaro": [
-            "#f9eaae",
-            "#f8e4b0"
-          ],
-          "medio": [
-            "#dac690"
-          ],
-          "scuro": [
-            "#a08f5b"
-          ],
-          "bordo": [
-            "#917f4d"
           ]
         }
       }

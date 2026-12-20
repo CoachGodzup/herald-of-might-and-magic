@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Prepara cornici, pulsanti e icone dell'interfaccia da quattro pacchetti di Kenney (CC0).
+"""Prepara cornici, pulsanti e icone dell'interfaccia da cinque pacchetti di Kenney (CC0).
 
 Scrive gli SVG in assets/kenney/ui/ (con le licenze) e le icone in mock/icone.js; li usa mock/ui.css.
 L'alloro e il teschio ridisegnati stanno in assets/victory/; la croce è in DRAWN.
 
-Uso: python3 tools/build-ui.py UI-pack-RPG Fantasy-UI-Borders Board-Game-Icons Game-icons
-     (le quattro cartelle estratte; le trovi su opengameart.org:
-      ui-pack-rpg-extension, fantasy-ui-borders, board-game-icons, game-icons)
+Uso: python3 tools/build-ui.py UI-pack-RPG Fantasy-UI-Borders Board-Game-Icons Game-icons UI-pack-adventure
+     (le cinque cartelle estratte; le trovi su opengameart.org:
+      ui-pack-rpg-extension, fantasy-ui-borders, board-game-icons, game-icons, ui-pack-adventure)
 Serve Inkscape, usato solo per misurare i tracciati.
 """
 import glob
@@ -98,9 +98,9 @@ def svg(w, h, body):
 
 
 def main():
-    if len(sys.argv) != 5:
+    if len(sys.argv) != 6:
         raise SystemExit(__doc__)
-    rpg, borders, board, game = sys.argv[1:]
+    rpg, borders, board, game, adventure = sys.argv[1:]
     shutil.rmtree(OUT, ignore_errors=True)
     os.makedirs(OUT)
 
@@ -126,7 +126,8 @@ def main():
 
     for n in ('musicOn', 'musicOff', 'audioOn', 'audioOff'):
         shutil.copy(os.path.join(game, 'PNG', 'White', '2x', n + '.png'), OUT)
-    texts = [open(next(p for p in glob.glob(os.path.join(d, '*')) if 'licen' in os.path.basename(p).lower()), encoding='utf-8', errors='replace').read().strip() for d in (rpg, borders, board, game)]
+    shutil.copy(os.path.join(adventure, 'Vector', 'banner_classic_curtain.svg'), os.path.join(OUT, 'nastro.svg'))     # nastro col nome della casata, a fine partita
+    texts = [open(next(p for p in glob.glob(os.path.join(d, '*')) if 'licen' in os.path.basename(p).lower()), encoding='utf-8', errors='replace').read().strip() for d in (rpg, borders, board, game, adventure)]
     open(os.path.join(OUT, 'License.txt'), 'w', encoding='utf-8').write('\n\n\n'.join(texts) + '\n')
 
     icons = {}
