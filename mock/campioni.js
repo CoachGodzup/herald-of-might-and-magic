@@ -88,7 +88,9 @@
     const forma = take(Object.keys(FORMS)), bgs = TINTS.slice(), beasts = ROSTER.slice(), name = take(RIVAL_NAMES.filter(n => n !== COMP.A.name));
     const fields = Array.from({ length: FORMS[forma].fields }, () => { const bg = take(bgs); return { bg, animal: take(TINTS.filter(t => t !== bg)), cre: take(beasts) }; });
     const chiefs = Object.keys(CAPI).filter(k => !CAPI[k].mira || fields.some(f => CREATURES[f.cre].ruolo === 'tiro'));
-    return company(name, forma, fields, rnd() < .5 ? take(chiefs) : null);      // metà degli avversari ha un capo
+    const d = DIFFICULTY.B ?? 1;
+    const capo = d < .5 ? null : d >= 1 ? take(chiefs) : (rnd() < .5 ? take(chiefs) : null);      // il capo segue la difficoltà: mai a Facile, la metà a Normale, sempre a Difficile
+    return company(name, forma, fields, capo);
   }
 
   /* ---------- Geometria: griglia 9×9 pointy-top, coordinate odd-r ---------- */
