@@ -18,6 +18,8 @@ Si aprono direttamente nel browser (doppio clic sul file):
 
 **Sono collegati**: nell'editor il pulsante **Gioca** salva lo stemma e apre la plancia con la compagnia appena creata; dalla plancia **Modifica scudo** (nel menu e a fine partita) riporta all'editor con lo stemma e la compagnia correnti. Lo stesso collegamento funziona anche via `localStorage` (ultimo stemma salvato).
 
+Per avviarli in locale c'è un `Makefile`: `make start` apre il server su `http://localhost:8000` e l'editor nel browser (`make stop` lo ferma); `make serve` lo avvia in primo piano. `make help` elenca anche test, golden e bilanciamento.
+
 ## Documentazione
 
 - [`DESIGN.md`](DESIGN.md) — regole, creature, magie, equilibrio misurato, interfaccia e fonti dei disegni.
