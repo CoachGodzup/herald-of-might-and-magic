@@ -602,7 +602,7 @@ svg.can-move .hex:hover .lit{opacity:.18}
       ${face(col, col, 1)}<use href="#tile-${g.tile}" transform="translate(${c.x.toFixed(1)} ${(c.y + low).toFixed(1)}) scale(${(q * 7 + r * 5) % 3 ? 1 : -1} ${(q * 3 + r * 11) % 4 > 1 ? 1 : -1})"/>${g.shade ? face(g.shade, 'none', 0) : ''}${face('none', 'rgba(255,255,255,.22)', 1)}${g.decor ? `<g transform="translate(${(c.x + g.x).toFixed(1)} ${(c.y + g.y).toFixed(1)})">${DECOR[g.decor](g.petal)}</g>` : ''}${g.span ? `<g transform="translate(${c.x.toFixed(1)} ${c.y.toFixed(1)})">${SPAN[g.span]}</g>` : ''}${site}${ov}<polygon class="lit" points="${top}" fill="#fff"/></g>`;
   }
   const at = u => { const c = hexCenter(u.q, u.r); return `transform="translate(${c.x.toFixed(1)} ${c.y.toFixed(1)})"`; };
-  const SIZE = { gigante: 2.8, torre: 1.75 };
+  const SIZE = { gigante: 0.6, torre: 1.75 };
   /* Il gigante copre le tre righe dietro di lui: se lì c'è qualcuno diventa semitrasparente */
   const hides = u => (SIZE[u.cre] || 1) > 2 && S.units.some(o => o !== u && o.hp > 0 && o.r < u.r && u.r - o.r <= 3 && Math.abs(hexCenter(o.q, o.r).x - hexCenter(u.q, u.r).x) < HW * 1.2);
   const tokenUse = u => `<use href="#tk-${u.cre}-${u.tid || 'nat'}" transform="translate(0 18) scale(${(artFlip(u.cre, u.side) ? -1 : 1) * (SIZE[u.cre] || 1)} ${SIZE[u.cre] || 1}) translate(0 -18)"/>`;
