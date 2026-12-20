@@ -293,13 +293,14 @@ h3{font-size:1rem;margin:12px 0 6px}
   /* Capo dello scudo: la fascia in cima. Uno per casata, vale per tutte le truppe (non per la torre) e costa sempre il 20% della salute. */
   const CAPO_COSTO = 20;
   const CAPI = {
-    spada:   { name:'Capo di spada',    img:'spada',   bg:'#1B1B1F', forza:1,      text:'+1 attacco a testa, tranne a chi tira e alle aquile' },
+    spada:   { name:'Capo di spada',    img:'spada',   bg:'#CD0707', forza:1,      text:'+1 attacco a testa, tranne a chi tira e alle aquile' },
     aquila:  { name:'Capo d\'aquila',   img:'',        bg:'#E0A81E', vel:1, impeto:15, text:'+1 velocità, fino a 6; +15% attacco, tranne a chi tira e alle aquile' },
     croce:   { name:'Capo di Malta',    img:'',        bg:'#B32020', rigenera:5,   text:'ogni truppa ferita recupera 5 salute a round' },
     cannone: { name:'Capo di cannone',  img:'cannone', bg:'#1B7F4B', scoppio:.75,  text:'gli attacchi feriscono anche i nemici accanto al bersaglio, per tre quarti del danno' },
     giglio:  { name:'Capo del giglio',  img:'giglio',  bg:'#1E5AA8', mana:1,       text:'+1 mana a round' },
     api:     { name:'Capo delle api',   img:'api',     bg:'#C62828', ogni:2, quota:.42, text:'reclute ogni 2 round invece di 3, e più numerose' },
-    corona:  { name:'Capo di corona',   img:'corona',  bg:'#5A2D6E', veterani:100, text:'le reclute escono veterane: attacco e salute doppi' }
+    corona:  { name:'Capo di corona',   img:'corona',  bg:'#5A2D6E', veterani:100, text:'le reclute escono veterane: attacco e salute doppi' },
+    arco:    { name:'Capo d\'arco',     img:'arco',    bg:'#8E3A8C', mira:40,       text:'+40% danni a chi tira: arcieri, centauri e fucilieri' }
   };
   const SWAY_NAME = { forza:'attacco', res:'salute', vel:'velocità' };
   /* Chi è lento va sempre a 1: i colori che scambiano velocità con altro su di lui non fanno nulla, se no sarebbero solo un regalo o solo un danno */
@@ -309,6 +310,7 @@ h3{font-size:1rem;margin:12px 0 6px}
     for (const [k, d] of Object.entries(tintFx(cre, tid))) s[k] = k === 'vel' ? Math.max(1, vel + d) : s[k] * (100 + d) / 100;
     if (K) {
       if (!CREATURES[cre].range && cre !== 'aquila') s.forza = (s.forza + (K.forza || 0)) * (1 + (K.impeto || 0) / 100);   // tiratori e aquile colpiscono senza risposta: sarebbe troppo
+      if (K.mira && CREATURES[cre].range) s.forza *= 1 + K.mira / 100;
       if (K.vel) s.vel = Math.max(s.vel, Math.min(6, s.vel + K.vel));   // oltre 6 si vincerebbe di corsa alla torre
       s.res *= (100 - CAPO_COSTO) / 100;
     }
@@ -612,7 +614,7 @@ h3{font-size:1rem;margin:12px 0 6px}
       f.bg = free.includes(CONTRAST[f.tint]) && rnd() < .6 ? CONTRAST[f.tint] : draw(free);
       beasts.add(f.creature); used.add(f.bg);
     });
-    return { form, fields, capo: rnd() < .5 ? draw(Object.keys(CAPI)) : null };
+    return { form, fields, capo: rnd() < .5 ? draw(Object.keys(CAPI).filter(k => !CAPI[k].mira || fields.some(f => CREATURES[f.creature].range))) : null };
   }
   function growFrom(seed) {
     closePop(false);
@@ -673,11 +675,12 @@ h3{font-size:1rem;margin:12px 0 6px}
     renderSeed();
     try { localStorage.setItem(team === 2 ? STEM2_KEY : STEM_KEY, JSON.stringify(compactState())); } catch (e) {}
   }
+  const PLANCIA = /^\?campioni/.test(location.search) ? 'campioni.html' : 'plancia.html';      // dal prototipo si torna al prototipo
   const pack = o => b64urlEncode(JSON.stringify(o));
   function play() {
     save();
     if (team === 1) { closePop(false); closeTut(); return $('modes').showModal(); }
-    location.href = `plancia.html#stemma=${pack(readStore(STEM_KEY) || first)}&stemma2=${pack(compactState())}`;
+    location.href = `${PLANCIA}#stemma=${pack(readStore(STEM_KEY) || first)}&stemma2=${pack(compactState())}`;
   }
   /* Passa la mano: ogni squadra ritrova il suo ultimo scudo; la seconda, la prima volta, ne riceve uno a caso */
   let first = null;
@@ -729,7 +732,7 @@ h3{font-size:1rem;margin:12px 0 6px}
   $('seedInput').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
   $('btnPlay').addEventListener('click', play);
   $('modesClose').addEventListener('click', () => $('modes').close());
-  $('goCpu').addEventListener('click', () => { location.href = 'plancia.html#stemma=' + pack(compactState()); });
+  $('goCpu').addEventListener('click', () => { location.href = PLANCIA + '#stemma=' + pack(compactState()); });
   $('goDuo').addEventListener('click', () => { $('modes').close(); setTeam(2); });
   $('btnBack').addEventListener('click', () => setTeam(1));
   $('houseInput').addEventListener('input', e => { state.house = e.target.value; save(); });

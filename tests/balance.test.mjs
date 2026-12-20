@@ -230,6 +230,7 @@ test('capo: un vantaggio pagato in salute, per tutte le truppe e mai per la torr
   assert.equal(g.statsOf('leone', null, 'spada').forza, g.CREATURES.leone.forza + 1);
   assert.equal(g.statsOf('arciere', null, 'spada').forza, g.CREATURES.arciere.forza, 'la spada non serve a chi tira');
   assert.equal(g.statsOf('aquila', null, 'spada').forza, g.CREATURES.aquila.forza, 'né alle aquile');
+  for (const c of g.ROSTER) assert.ok(Math.abs(g.statsOf(c, null, 'arco').forza - g.CREATURES[c].forza * (g.CREATURES[c].range ? 1 + g.CAPI.arco.mira / 100 : 1)) < 1e-9, c + ': l\'arco serve solo a chi tira');
   assert.equal(g.statsOf('leone', null, 'aquila').vel, g.CREATURES.leone.vel + 1);
   for (const c of g.ROSTER) for (const t of [null, ...Object.keys(g.T)]) assert.ok(g.statsOf(c, t, 'aquila').vel <= Math.max(6, g.statsOf(c, t).vel), `${c} ${t}: mai oltre 6`);
 

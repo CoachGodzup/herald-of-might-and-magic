@@ -109,7 +109,8 @@ export const MODES = {
     }
     return [t, +(50 * s / half).toFixed(1)];
   }))])),
-  capi: (g, n) => duel(g, [...Object.keys(g.CAPI), 'nessuno'], n, (k, rnd) => ({ ...squad(g, rnd, rnd.of(Object.keys(g.FORMS))), capo: k === 'nessuno' ? null : k })),
+  /* il capo d'arco serve solo a chi tira: la sua squadra ha sempre almeno un tiratore */
+  capi: (g, n) => duel(g, [...Object.keys(g.CAPI), 'nessuno'], n, (k, rnd) => ({ ...squad(g, rnd, rnd.of(Object.keys(g.FORMS)), k === 'arco' ? rnd.of(g.ROSTER.filter(c => g.CREATURES[c].range)) : undefined), capo: k === 'nessuno' ? null : k })),
   assalti: (g, n, only = g.ROSTER, tints = [...Object.keys(g.T), 'naturale'], capi = [null, ...Object.keys(g.CAPI)]) => {
     const out = [];
     for (const cre of only) for (const t of tints) for (const capo of capi) {

@@ -71,7 +71,7 @@ Icone ridisegnate per la schermata di vittoria (`assets/victory/`, incorporate i
 |---|---|---|---|---|
 | `alloro.svg` | [Scudovuotocomune.svg](https://commons.wikimedia.org/wiki/File:Scudovuotocomune.svg) | Sanngreal (derivato da *Blank Coat of arms of Italian City.svg* di Facquis e *Mural Crown of Italian Comune* di Ketipmaig) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Estratto il ramo di alloro, rimossi scudo, corona, nastro tricolore e ramo di quercia; specchiato a corona e ricolorato con la palette Sodacan Or; sagoma 64×64. |
 | `teschio.svg` | [Heraldic skull with many teeth.svg](https://commons.wikimedia.org/wiki/File:Heraldic_skull_with_many_teeth.svg), estratto da [Escudo de Alkiza.svg](https://commons.wikimedia.org/wiki/File:Escudo_de_Alkiza.svg) | an13sa | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Ridisegnato in stile Sodacan sul modello dell'originale: tre toni Or, ombre piatte, orbite, zigomi e denti nuovi; sagoma 64×64. |
-| `corona.png` | [COA Barbavara di Gravellona with ornaments.svg](https://commons.wikimedia.org/wiki/File:COA_Barbavara_di_Gravellona_with_ornaments.svg) | CoachGodzup | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Estratta la corona e convertita in PNG. |
+| `corona.png` | [Coat of arms of the Alleyne Baronets.svg](https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_the_Alleyne_Baronets.svg) | Jack Ryan Morris | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Estratta la sola corona, senza la testa di cavallo, e convertita in PNG; resta sotto la stessa licenza. |
 
 ## Mantello del menu
 
@@ -106,10 +106,11 @@ In `assets/insegne/`, estratte con `tools/build-insegne.py` e convertite in PNG.
 |---|---|---|---|---|
 | `api.png` | [Stemma di Genova I Impero Francese](https://commons.wikimedia.org/wiki/File:Stemma_di_Genova_I_Impero_Francese.svg) | Facquis | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | Estratta un'ape; contorno e tre toni nuovi |
 | `giglio.png` | [Stemma esempio 26-26](https://commons.wikimedia.org/wiki/File:Stemma_esempio_26-26.svg) | ashoppio | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | Estratto un giglio |
-| `spada.png`, `corona.png` | [Vespolate-Stemma](https://commons.wikimedia.org/wiki/File:Vespolate-Stemma.svg) | CoachGodzup | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | Estratte spada e corona muraria; la spada è ruotata nel gioco |
+| `spada.png` | [Vado Ligure-Stemma](https://commons.wikimedia.org/wiki/File:Vado_Ligure-Stemma.svg) | Ashoppio | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | Estratte le due spade decussate del capo |
+| `corona.png` | [Vespolate-Stemma](https://commons.wikimedia.org/wiki/File:Vespolate-Stemma.svg) | CoachGodzup | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | Estratta la corona muraria |
 | `cannone.png` | [Coat of Arms of the 1st-30 Field Artillery Battalion](https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_the_1st-30_Field_Artillery_Battalion.svg) | Heralder | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | Estratto il cannone |
 
-La croce di Malta è disegnata per il gioco; l'aquila è quella del bestiario.
+La croce di Malta e l'arco (`arco.png`, sorgente `tools/arco.svg`) sono disegnati per il gioco; l'aquila è quella del bestiario.
 
 ## Cornici, pulsanti e icone — Kenney
 
@@ -134,8 +135,10 @@ Rocce, sassi e le trame del terreno vengono dall'**Hexagon Pack** di **Kenney** 
 | `tile-pietra.svg` | terreno *Stone* | Schiarito |
 | `tile-acqua.svg` | terreno *Sand* | Ricolorato in azzurro: le dune diventano onde |
 | `rock*.svg`, `stone*.svg` | oggetti | Estratti dal foglio vettoriale, ombre di nuovo trasparenti |
+| `pino.svg`, `cipresso.svg`, `cactus.svg`, `cristallo.svg` | oggetti | Alberi, cactus e cristallo: ostacoli del prototipo Campioni, estratti dal foglio vettoriale |
+| `tempio.svg`, `vedetta.svg` | oggetti | La chiesetta e la torre di guardia: caselle con bonus del prototipo Campioni |
 
-La `License.txt` originale è nella cartella. `tools/build-scenery.py` rifà gli SVG, scrive `assets/kenney/scenery.json` e aggiorna la copia incorporata in `mock/plancia.html`.
+La `License.txt` originale è nella cartella. `tools/build-scenery.py` rifà gli SVG, scrive `assets/kenney/scenery.json` e aggiorna la copia incorporata in `mock/plancia.html`. Gli oggetti del prototipo Campioni li estrae `tools/build-scenery-campioni.py`, che scrive `assets/kenney/scenery-campioni.json` e aggiorna `mock/campioni.html`.
 
 ## Note
 

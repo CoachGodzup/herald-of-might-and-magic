@@ -14,6 +14,7 @@ Si aprono direttamente nel browser (doppio clic sul file):
 |---|---|
 | [`mock/creazione-scudo.html`](mock/creazione-scudo.html) | **Editor dello scudo**: si clicca un campo e si scelgono figura, colore e sfondo. Tre forme: 3 truppe uguali, 2 + 2, oppure 4 diverse. Ogni scudo a caso ha un **seme**: riscriverlo lo rigenera uguale. |
 | [`mock/plancia.html`](mock/plancia.html) | **Battaglia** contro il computer o in due sullo stesso schermo: truppe numerate, una torre per squadra, magie con una riserva di mana. Avversario e mappa generati da un seed riutilizzabile (`#seed=...`). |
+| [`mock/campioni.html`](mock/campioni.html) | **Prototipo Campioni** (ramo `campioni`): una pedina per figura con poca salute, spinte e urti, e si sceglie chi muovere. Usa l'ultimo scudo salvato; colori, capi e magie non hanno effetto. Regole in `mock/campioni.js`, prove con `node tools/campioni.mjs`. |
 
 **Sono collegati**: nell'editor il pulsante **Gioca** salva lo stemma e apre la plancia con la compagnia appena creata; dalla plancia **Modifica scudo** (nel menu e a fine partita) riporta all'editor con lo stemma e la compagnia correnti. Lo stesso collegamento funziona anche via `localStorage` (ultimo stemma salvato).
 
@@ -51,7 +52,7 @@ tests/                           # test automatici dei mock (Node + Chrome)
 ## Test
 
 ```
-node --test --test-timeout=120000 tests/*.test.mjs
+node --test --test-timeout=300000 tests/*.test.mjs
 ```
 
 Servono **Node 22+** e **Chrome** (altro percorso: `CHROME_PATH=...`), nessuna dipendenza da installare. I test aprono i mock in un Chrome invisibile e usano clic e tasti veri.
@@ -61,6 +62,7 @@ Servono **Node 22+** e **Chrome** (altro percorso: `CHROME_PATH=...`), nessuna d
 | `tests/editor.test.mjs` | scelte nel popup, vantaggi dei colori, tutorial, regole dello scudo, scudi salvati in passato, tastiera, passaggio alla plancia e ritorno |
 | `tests/plancia.test.mjs` | 4 partite intere confrontate riga per riga con `tests/golden/`, torri, movimento, terreno, zoom, suoni, comandi, magie, menu, impaginazione a 4 dimensioni con 2 e 4 magie |
 | `tests/balance.test.mjs` | tutte le regole sul motore vero, valori uguali nelle due pagine, creature, colori, capi, forme, stili e magie tra 36% e 64% di vittorie |
+| `tests/campioni.test.mjs` | il prototipo: spinte, acqua, presa, stordimento, alternanza, partite intere nella pagina |
 | `tests/assets.test.mjs` | token, ricoloro, terreno incorporato, effetti, suoni, licenze e crediti |
 
 Per i valori: `node tools/balance.mjs creature 200` (oppure `colori`, `capi`, `assalti`, `scudi`, `mappe`, `magie`, `forme`, `stili`) fa giocare l'IA contro sé stessa e stampa le percentuali di vittoria. `--stat '{"leone":{"forza":4}}'` e `--vals '{"rosso":[8,10,13]}'` provano valori diversi senza toccare i file.

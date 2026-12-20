@@ -49,6 +49,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px;b
 
 /* ---------- Plancia ---------- */
 .board-wrap{position:relative;min-height:0;display:flex;justify-content:center}
+.top{position:relative;z-index:1}
+#board:not(.zoomed){overflow:visible}      /* il gigante in prima fila sporge sopra la plancia */
 #board.zoomed{border-radius:18px;cursor:grab;touch-action:none}
 #board.panning{cursor:grabbing}
 .zoom{position:absolute;right:6px;bottom:8px;display:flex;flex-direction:column;gap:9px}
@@ -356,13 +358,14 @@ svg.can-move .hex:hover .lit{opacity:.18}
   /* Capo dello scudo: la fascia in cima. Uno per casata, vale per tutte le truppe (non per la torre) e costa sempre il 20% della salute. */
   const CAPO_COSTO = 20;
   const CAPI = {
-    spada:   { name:'Capo di spada',    img:'spada',   bg:'#1B1B1F', forza:1,      text:'+1 attacco a testa, tranne a chi tira e alle aquile' },
+    spada:   { name:'Capo di spada',    img:'spada',   bg:'#CD0707', forza:1,      text:'+1 attacco a testa, tranne a chi tira e alle aquile' },
     aquila:  { name:'Capo d\'aquila',   img:'',        bg:'#E0A81E', vel:1, impeto:15, text:'+1 velocità, fino a 6; +15% attacco, tranne a chi tira e alle aquile' },
     croce:   { name:'Capo di Malta',    img:'',        bg:'#B32020', rigenera:5,   text:'ogni truppa ferita recupera 5 salute a round' },
     cannone: { name:'Capo di cannone',  img:'cannone', bg:'#1B7F4B', scoppio:.75,  text:'gli attacchi feriscono anche i nemici accanto al bersaglio, per tre quarti del danno' },
     giglio:  { name:'Capo del giglio',  img:'giglio',  bg:'#1E5AA8', mana:1,       text:'+1 mana a round' },
     api:     { name:'Capo delle api',   img:'api',     bg:'#C62828', ogni:2, quota:.42, text:'reclute ogni 2 round invece di 3, e più numerose' },
-    corona:  { name:'Capo di corona',   img:'corona',  bg:'#5A2D6E', veterani:100, text:'le reclute escono veterane: attacco e salute doppi' }
+    corona:  { name:'Capo di corona',   img:'corona',  bg:'#5A2D6E', veterani:100, text:'le reclute escono veterane: attacco e salute doppi' },
+    arco:    { name:'Capo d\'arco',     img:'arco',    bg:'#8E3A8C', mira:40,       text:'+40% danni a chi tira: arcieri, centauri e fucilieri' }
   };
   const SWAY_NAME = { forza:'attacco', res:'salute', vel:'velocità' };
   /* Chi è lento va sempre a 1: i colori che scambiano velocità con altro su di lui non fanno nulla, se no sarebbero solo un regalo o solo un danno */
@@ -372,6 +375,7 @@ svg.can-move .hex:hover .lit{opacity:.18}
     for (const [k, d] of Object.entries(tintFx(cre, tid))) s[k] = k === 'vel' ? Math.max(1, vel + d) : s[k] * (100 + d) / 100;
     if (K) {
       if (!CREATURES[cre].range && cre !== 'aquila') s.forza = (s.forza + (K.forza || 0)) * (1 + (K.impeto || 0) / 100);   // tiratori e aquile colpiscono senza risposta: sarebbe troppo
+      if (K.mira && CREATURES[cre].range) s.forza *= 1 + K.mira / 100;
       if (K.vel) s.vel = Math.max(s.vel, Math.min(6, s.vel + K.vel));   // oltre 6 si vincerebbe di corsa alla torre
       s.res *= (100 - CAPO_COSTO) / 100;
     }
@@ -1293,13 +1297,15 @@ svg.can-move .hex:hover .lit{opacity:.18}
   }
 
   const at = u => { const c = hexCenter(u.q, u.r); return `transform="translate(${c.x.toFixed(1)} ${c.y.toFixed(1)})"`; };
-  const SIZE = { gigante: 1.4, torre: 1.75 };      // grandezza sulla plancia: i piedi restano sull'esagono
+  const SIZE = { gigante: 2.8, torre: 1.75 };      // grandezza sulla plancia: i piedi restano sull'esagono
+  /* Il gigante copre le tre righe dietro di lui: se lì c'è qualcuno diventa semitrasparente */
+  const hides = u => (SIZE[u.cre] || 1) > 2 && S.units.some(o => o !== u && o.hp > 0 && o.r < u.r && u.r - o.r <= 3 && Math.abs(hexCenter(o.q, o.r).x - hexCenter(u.q, u.r).x) < HW * 1.2);
   function unitArtSvg(u) {
     const active = u.id === S.active && !S.over;
     return `<g class="unit${u.done && !S.over ? ' done' : ''}" ${at(u)}>
       ${active ? '<g class="ring"><ellipse cy="5" rx="41" ry="26" stroke="#2a2118" stroke-width="7" opacity=".55"/><ellipse cy="5" rx="41" ry="26" stroke="#ffd23e" stroke-width="4"/></g>' : ''}
       <ellipse cy="12" rx="24" ry="9" fill="#000" opacity=".34"/>
-      <g data-u="${u.id}"><use href="#tk-${tokenKey(u.cre, u.tid)}" transform="translate(0 18) scale(${(artFlip(u.cre, u.side) ? -1 : 1) * (SIZE[u.cre] || 1)} ${SIZE[u.cre] || 1}) translate(0 -18)"/>${u.tower ? `<g transform="translate(-18 -50) scale(.12)">${armsSvg(u.side, 'arms' + u.side)}</g>` : ''}</g></g>`;
+      <g data-u="${u.id}"${hides(u) ? ' opacity=".55"' : ''}><use href="#tk-${tokenKey(u.cre, u.tid)}" transform="translate(0 18) scale(${(artFlip(u.cre, u.side) ? -1 : 1) * (SIZE[u.cre] || 1)} ${SIZE[u.cre] || 1}) translate(0 -18)"/>${u.tower ? `<g transform="translate(-18 -50) scale(.12)">${armsSvg(u.side, 'arms' + u.side)}</g>` : ''}</g></g>`;
   }
   function unitUiSvg(u) {
     const pct = Math.min(1, Math.max(0, u.hp / u.maxHp));

@@ -55,9 +55,11 @@ La fascia in cima allo scudo, facoltativa e una sola per casata. Dà un vantaggi
 | Giglio | +1 mana a round | 52% |
 | Api | reclute ogni 2 round invece di 3, e più numerose (42% della truppa invece di un terzo) | 53% |
 | Corona | le reclute escono veterane: attacco e salute doppi | 50% |
+| Arco | +40% danni a chi tira: arcieri, centauri e fucilieri | 51% con almeno un tiratore |
 
 - Il prezzo è uguale per tutti: si regola il vantaggio, non il costo. Senza capo si vince il 48%.
 - **Eccezioni necessarie**: senza il tetto di 6 i grifoni azzurri con il capo d'aquila vincevano il 100%; con l'attacco anche a chi tira, i centauri veloci il 95%; con la spada, le aquile l'88%.
+- **Arco**: senza tiratori nello scudo è solo un costo, quindi gli scudi a caso lo ricevono solo se ne hanno uno.
 - Metà degli avversari ha un capo.
 
 ### Il seme dello scudo
@@ -127,6 +129,21 @@ Una riserva di mana per casata: +1 a round, massimo 4. Ogni magia costa 2 e se n
 | Azur | Onda d'Urto | danni a tutti i nemici in linea | 8 | 10 | 15 | 58 / 52 / 53% |
 | Sable | Mano dell'Abisso | danni a un nemico, che salta il turno | 3 | 9 | 15 | 43 / 45 / 50% |
 | Sinople | Groviglio | danni a un nemico, che resta bloccato | 6 | 13 | 19 | 47 / 48 / 48% |
+
+### Magie del prototipo Campioni (`mock/campioni.html`)
+
+Lo sfondo di ogni campo dà la magia del suo colore; la **forza** (1, 2 o 3) è la quota di scudo: un quarto 1, metà 2, tre quarti o tutto 3, e due campi dello stesso colore si sommano. Una magia di forza N costa N mana (+1 a round, massimo 4; il capo del giglio dà +1 in più) e si lancia **al posto dell'attacco** della pedina che sta muovendo, quindi più magie nello stesso round, una per pedina. I metalli (oro, argento) difendono, gli altri attaccano.
+
+| Sfondo | Magia | Forza 1 / 2 / 3 |
+|---|---|---|
+| Or | Cupola d'Aurora | cupola su 1 / 7 / 19 esagoni: chi è dentro non subisce danni, spinte o urti (forza 2 e 3 anche nel round dopo) |
+| Argent | Rugiada Lunare | cura 3 / 5 / piena a una pedina e 0 / 2 / 3 alle vicine; la forza 3 toglie la pietra |
+| Gueules | Rogo | 1 / 2 / 3 danni ai nemici su 1 / 7 / 7 esagoni; il fuoco resta 1 / 2 / 2 round e brucia 1 a chi ci finisce |
+| Azur | Maremoto | un'onda su una riga di 3 / 5 / 9 esagoni spinge i nemici di 1 / 2 / 3 e fa 0 / 1 / 3 danni |
+| Sable | Abisso | 2 / 4 danni a un nemico, a forza 3 muore (il gigante perde 4) e si apre una voragine per 2 round |
+| Sinople | Bosco Vivo | 1 / 2 / 3 alberi accanto al bersaglio: i nemici vicini restano radicati e perdono 1 / 2 / 3 |
+
+`node tools/campioni.mjs` misura ogni magia da sola (`Magie, scudo intero` e `metà scudo`). Valori approssimativi, perché l'IA sfrutta poco le difese; da rifinire provando a giocare.
 
 ## 5. Equilibrio
 

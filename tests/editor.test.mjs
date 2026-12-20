@@ -84,7 +84,7 @@ test('il capo si sceglie in cima allo scudo, cambia i numeri, si toglie e arriva
   await p.click(field(0));
   const health = () => p.eval(() => +document.querySelectorAll('.sheet dd')[2].textContent), full = await health();
   await p.key('Escape'); await p.click('.chief'); assert.ok(await p.popOpen());
-  assert.equal(await p.eval(() => document.querySelectorAll('.capo').length), 8);
+  assert.equal(await p.eval(() => document.querySelectorAll('.capo').length), 9);
   await p.click(opt('k:croce')); assert.equal((await p.stemma()).capo, 'croce');
   if (process.env.SHOTS) await p.screenshot(`${process.env.SHOTS}/capo.png`);
   assert.equal(await p.eval(() => document.querySelectorAll('#shield .beast').length), 4);
