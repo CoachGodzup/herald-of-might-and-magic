@@ -1,5 +1,5 @@
 ---
-description: Ricolora asset araldici SVG in stile Sodacan usando le palette ufficiali di Wikimedia Commons (3 sfumature Inside + Outline), preservando i dettagli o usando la palette non comune per dettagli e versione al naturale.
+description: Ricolora asset araldici SVG in stile Sodacan usando le palette ufficiali di Wikimedia Commons (3 sfumature Inside + Outline), preservando i dettagli o usando la palette non comune per dettagli e versione al naturale. Sodacanizza anche le figure piatte o sfumate, con ombre nette e contorni per parte.
 mode: subagent
 ---
 
@@ -30,6 +30,33 @@ Palette principale (`tools/sodacan.py palette`):
 | Sable | `#4d4d4d` `#2d2d2d` `#212121` | `#000000` |
 
 **Palette non comune** (per **dettagli** — lingua, artigli, becco, occhi, coralli, ecc. — o per la **versione al naturale**): Tenne, Sanguine, Murray, Buff, Celestial Azure, Carnation, Brunatre, Orange, Rose, Eisenfarbe. Usala con `--uncommon` o leggendo i valori da `tools/sodacan.py palette --uncommon`; per l'*al naturale* scegli le tinte non comuni più adatte (es. Tenne/Buff/Orange per pellicce e criniere, Carnation per carni, Brunatre per corna/legni).
+
+## Incarnato e colori fissi
+
+Nelle figure umane solo veste, manto o corpo animale prendono la tinta araldica. Il resto è uguale in **tutte** le varianti, al naturale compreso:
+
+| Parte | Tinta | Inside (chiaro → scuro) | Outline |
+|---|---|---|---|
+| Pelle | Carnation | `#fcd1ad` `#fcbf8c` `#f9aa68` | `#be661d` |
+| Capelli | Buff | `#e3b85c` `#dfad42` `#c49021` | `#896517` |
+| Legno (arco, asta) | Brunatre | `#7b3c13` `#693310` `#50270c` | `#311807` |
+
+- **L'outline segue la parte**: le linee della pelle (contorno, viso, dita, muscoli) sono `#be661d`, mai nere né del colore del manto. Lo stesso vale per capelli e arco. Se nell'originale le linee sono un tracciato unico, dividilo in sottotracciati e assegnali alle parti.
+- Nel manifest si fissa una tinta con `"tinta": {"tincture": "carnation", "uncommon": true}` nella parte, con il suo `bordo`. Nel sorgente dai a ogni parte colori propri, così i ruoli non si confondono.
+- Bianco degli occhi, denti e zanne non si tingono: limita la parte con `gruppo`, oppure usa nel sorgente un bianco non mappato (`#fefefe`).
+- Le ali dell'angelo restano avorio come nell'originale (`#f9eaae` `#dac690` `#a08f5b`, bordo `#917f4d`): è un'eccezione fuori palette voluta dall'utente.
+
+## Sodacanizzare: ombre e luci
+
+Per una figura piatta o con gradienti, da portare nello stile. Esempio di riferimento: `assets/sodacan/src/centauro.svg`.
+
+1. **Niente gradienti**: zone piatte dai bordi netti. La luce viene da in alto a sinistra.
+2. **Cinque livelli**, dall'ombra alla luce: ombra profonda (colore del `bordo` al 35-45% di opacità sopra lo scuro), scuro, medio, chiaro, filo di luce (`#fefefe` al 40% circa sul lato illuminato).
+3. **Tecnica**: ritaglia con un `clipPath` sulla sagoma, riempi di scuro e sovrapponi la stessa sagoma spostata verso la luce, prima media e poi chiara. Le parti senza una linea tra loro (petto, pancia, groppa) vanno ombreggiate insieme, altrimenti si vede la giunta.
+4. **Ombre portate** dove una parte ne copre un'altra (braccio sul torso, zampa sul petto, petto sulla pancia), più ombre a mano sotto i muscoli.
+5. Arti lontani: solo medio e scuro, così restano indietro.
+6. **Effetto deciso**: l'utente preferisce ombre ampie e ben visibili, non timide. Contorno circa 1,5 su un disegno di 350 di lato, 1,15 per i dettagli del viso.
+7. Controlla tutte le tinte affiancate, e anche il token a 96 px: argento e nero perdono le ombre per primi.
 
 ## Strumento
 
@@ -62,8 +89,8 @@ python3 tools/sodacan.py render IN.svg OUT.png -w 128 [--bg white|transparent]
 
 ## Regole
 
-- Non inventare colori: usa solo le palette Sodacan (principale; non comune per dettagli/al naturale).
-- Non alterare la geometria, i gruppi o gli attributi del disegno: solo i colori.
+- Non inventare colori: usa solo le palette Sodacan (principale; non comune per dettagli/al naturale), salvo eccezioni chieste dall'utente.
+- Nel ricoloro non alterare geometria, gruppi o attributi: solo i colori. Quando si sodacanizza si aggiungono ombre, luci e contorni, ma le sagome restano quelle originali.
 - Le opere CC BY-SA restano CC BY-SA (opere derivate); le CC0 restano CC0.
-- Se un asset non è in stile Sodacan o la licenza è incompatibile, segnalalo invece di modificarlo.
+- Se un asset non è in stile Sodacan, segnalalo; sodacanizzalo solo se richiesto, e annota la modifica in `CREDITS.md`. Se la licenza è incompatibile, segnalalo e non modificarlo.
 - Niente commit o push senza richiesta.
