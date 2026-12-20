@@ -150,13 +150,15 @@
      Ordine: fiume, sentiero tra le torri, laghi, zone di terreno con le rocce, dettagli. Il sentiero resta sempre libero.
      Rocce e acqua fermano chi cammina e nessuno ci si ferma sopra; chi vola le scavalca. Le rocce fermano anche i tiri, l'acqua no.
      Il tipo di terreno è solo estetico. */
-  const TERRAIN = { prato:'#7A9E6B', terra:'#B5986A', rossa:'#B4706A', pietra:'#7D8084', acqua:'#5B8FB5' };
+  const TERRAIN = { verde:'#6F9E5E', terra:'#B5986A', rosso:'#B0524A', pietra:'#7D8084', nero:'#34333B', bianco:'#DDE3E8', acqua:'#5B8FB5' };
   const MAPS = {
-    rocche: { name:'Passo delle Rocche', base:'prato',  zone:null,     rocks:[4, 6], edge:'vuoto' },
-    cava:   { name:'Cava di Pietra',     base:'prato',  zone:'pietra', rocks:[4, 6], edge:'muro' },
-    lande:  { name:'Lande Rosse',        base:'rossa',  zone:'pietra', rocks:[4, 6], edge:'muro' },
-    laghi:  { name:'Laghi Gemelli',      base:'prato',  zone:null,     rocks:[3, 4], lake:[4, 6], edge:'vuoto' },
-    fiume:  { name:'Guado del Fiume',    base:'prato',  zone:null,     rocks:[2, 3], river:true, edge:'vuoto' }
+    rocche:   { name:'Passo delle Rocche', base:'verde',  zone:null,     rocks:[4, 6], edge:'vuoto' },
+    cava:     { name:'Cava di Pietra',     base:'verde',  zone:'pietra', rocks:[4, 6], edge:'muro' },
+    lande:    { name:'Lande Rosse',        base:'rosso',  zone:'pietra', rocks:[4, 6], edge:'muro' },
+    laghi:    { name:'Laghi Gemelli',      base:'verde',  zone:null,     rocks:[3, 4], lake:[4, 6], edge:'vuoto' },
+    fiume:    { name:'Guado del Fiume',    base:'verde',  zone:null,     rocks:[2, 3], river:true, edge:'vuoto' },
+    ossidiana:{ name:"Gola d'Ossidiana",   base:'nero',   zone:'pietra', rocks:[4, 6], edge:'muro' },
+    neve:     { name:'Piana di Neve',      base:'bianco', zone:null,     rocks:[3, 4], edge:'vuoto' }
   };
   const twin = (q, r) => [COLS - 1 - (r & 1) - q, ROWS - 1 - r];
   /* Bonus delle caselle (SITE) e dove stanno nella mappa 'classico' */
@@ -247,10 +249,12 @@
         const shore = near(q, r).some(([a, b]) => at(a, b).tile === 'acqua');
         c.shade = c.road || c.tile === 'acqua' ? '' : tone > .8 ? 'rgba(255,240,170,.14)' : tone < -.8 ? 'rgba(20,40,50,.16)' : '';
         c.x = (rnd() - .5) * 46; c.y = (rnd() - .5) * 26; c.petal = of(['#fff3d6', '#f0c94a', '#d9604c']); c.rock = int(1, 4);
-        c.prop = c.wall !== 'roccia' ? '' : of(c.tile === 'pietra' ? ['rock', 'cristallo', 'rock'] : M.base === 'rossa' ? ['cactus', 'rock', 'cactus'] : ['rock', 'pino', 'cipresso', 'pino', 'rock']);
+        c.prop = c.wall !== 'roccia' ? '' : of(c.tile === 'pietra' ? ['rock', 'cristallo', 'rock'] : M.base === 'rosso' ? ['cactus', 'rock', 'cactus'] : M.base === 'nero' ? ['rock', 'cristallo', 'rock'] : M.base === 'bianco' ? ['cristallo', 'rock', 'cristallo'] : ['rock', 'pino', 'cipresso', 'pino', 'rock']);
         c.decor = c.wall === 'roccia' || c.span ? '' : c.tile === 'acqua' ? (pick < .3 ? 'ninfee' : 'onde')
           : c.tile === 'terra' || c.tile === 'pietra' ? (pick < .3 ? 'sassi' : '')
-          : c.tile === 'rossa' ? (pick < .25 ? 'sterpi' : pick < .4 ? 'sassi' : '')
+          : c.tile === 'rosso' ? (pick < .25 ? 'sterpi' : pick < .4 ? 'sassi' : '')
+          : c.tile === 'nero' ? (pick < .2 ? 'sassi' : '')
+          : c.tile === 'bianco' ? (pick < .16 ? 'sassi' : '')
           : shore && pick < .5 ? 'canne' : pick < .34 ? 'ciuffo' : pick < .46 ? 'fiori' : pick < .5 ? 'sassi' : '';
       }
       return { type, name: M.name, edge: M.edge, cells };

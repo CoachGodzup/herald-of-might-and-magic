@@ -130,9 +130,10 @@ Rocce, sassi e le trame del terreno vengono dall'**Hexagon Pack** di **Kenney** 
 
 | File in `assets/kenney/hexagon-pack/` | Originale | Modifiche |
 |---|---|---|
-| `tile-prato.svg` | terreno *Grass* | Portato sulla tinta del prato |
-| `tile-terra.svg`, `tile-rossa.svg` | terreno *Mars* | Portato sulle tinte di terra battuta e landa rossa |
+| `tile-verde.svg` | terreno *Grass* | Portato sulla tinta del verde |
+| `tile-terra.svg`, `tile-rosso.svg` | terreno *Mars* | Portato sulle tinte di terra battuta e rosso |
 | `tile-pietra.svg` | terreno *Stone* | Schiarito |
+| `tile-nero.svg`, `tile-bianco.svg` | terreno *Stone* | Portato sulle tinte di nero e bianco |
 | `tile-acqua.svg` | terreno *Sand* | Ricolorato in azzurro: le dune diventano onde |
 | `rock*.svg`, `stone*.svg` | oggetti | Estratti dal foglio vettoriale, ombre di nuovo trasparenti |
 | `pino.svg`, `cipresso.svg`, `cactus.svg`, `cristallo.svg` | oggetti | Alberi, cactus e cristallo: ostacoli del prototipo Campioni, estratti dal foglio vettoriale |

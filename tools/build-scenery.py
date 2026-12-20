@@ -7,7 +7,7 @@ assets/kenney/hexagon-pack/ e i data URL con le dimensioni in assets/kenney/scen
 incorporato in mock/plancia.html (costante SCENERY).
 
 Le caselle sono i terreni Grass, Mars, Stone e Sand portati sulle tinte del gioco:
-prato, terra battuta, landa rossa, pietra e acqua (le dune di Sand diventano onde).
+verde, terra battuta, rosso, pietra, nero, bianco e acqua (le dune di Sand diventano onde).
 
 Uso: python3 tools/build-scenery.py cartella/Vector
      (la cartella con hexagonVector_objects.svg e hexagonVector_tiles.svg)
@@ -35,10 +35,12 @@ OBJECTS = {
 
 # terreno -> (riquadro nel foglio dei terreni, tinta della casella, contrasto della trama)
 TILES = {
-    'prato': ((519.5, -0.5, 640.5, 140.5), '#7A9E6B', 1.8),      # Grass
+    'verde': ((519.5, -0.5, 640.5, 140.5), '#6F9E5E', 1.7),      # Grass
     'terra': ((519.5, 449.5, 640.5, 590.5), '#B5986A', 1.3),     # Mars
-    'rossa': ((519.5, 449.5, 640.5, 590.5), '#B4706A', 1.5),     # Mars
+    'rosso': ((519.5, 449.5, 640.5, 590.5), '#B0524A', 1.6),     # Mars
     'pietra': ((519.5, 599.5, 640.5, 740.5), '#7D8084', 1.6),    # Stone
+    'nero': ((519.5, 599.5, 640.5, 740.5), '#34333B', 1.8),      # Stone
+    'bianco': ((519.5, 599.5, 640.5, 740.5), '#DDE3E8', 1.2),    # Stone
     'acqua': ((519.5, 299.5, 640.5, 440.5), '#5B8FB5', 2.0),     # Sand
 }
 

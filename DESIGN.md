@@ -107,15 +107,17 @@ Ogni seed ha la sua mappa (`makeMap`). Si disegna metà plancia e l'altra è la 
 
 | Mappa | Terreno | Ostacoli |
 |---|---|---|
-| Passo delle Rocche | prato | 4-6 rocce |
-| Cava di Pietra | prato con un affioramento di pietra | 4-6 rocce, sulla pietra |
-| Lande Rosse | terra rossa con pietra | 4-6 rocce, sulla pietra |
-| Laghi Gemelli | prato | due laghi e 2-4 rocce |
-| Guado del Fiume | prato | un fiume da bordo a bordo, con un ponte e due guadi, e 2 rocce |
+| Passo delle Rocche | verde | 4-6 rocce |
+| Cava di Pietra | verde con un affioramento di pietra | 4-6 rocce, sulla pietra |
+| Lande Rosse | rosso con pietra | 4-6 rocce, sulla pietra |
+| Laghi Gemelli | verde | due laghi e 2-4 rocce |
+| Guado del Fiume | verde | un fiume da bordo a bordo, con un ponte e due guadi, e 2 rocce |
+| Gola d'Ossidiana | nero con pietra | 4-6 rocce, sulla pietra |
+| Piana di Neve | bianco | 2-4 rocce |
 
 - **Rocce e acqua** fermano chi cammina; chi vola le scavalca ma non ci si ferma. Le rocce fermano anche i tiri, l'acqua no. Ponte e guado si attraversano normalmente.
 - **Coerenza**: il sentiero unisce sempre le due torri e passa il fiume sul ponte; le canne crescono sulla riva, le rocce stanno sulla pietra e mai attaccate tra loro. Ogni esagono libero si raggiunge a piedi e gli schieramenti sono sempre sgombri.
-- Il **tipo di terreno** è solo estetico. `classico` è sempre il Passo delle Rocche con le stesse quattro rocce.
+- Il **tipo di terreno** è solo estetico: verde, rosso, nero e bianco (più terra battuta, pietra e acqua). `classico` è sempre il Passo delle Rocche con le stesse quattro rocce.
 
 ### Magie
 
