@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Estrae le insegne dei capi dagli stemmi di Wikimedia Commons e le scrive in assets/insegne/ (fonti e licenze in CREDITS.md).
 
-Uso: python3 tools/build-insegne.py cartella     (con dentro genova.svg, giglio.svg, vespolate.svg, cannone.svg, vado.svg)
+Uso: python3 tools/build-insegne.py cartella     (con dentro genova.svg, giglio.svg, vespolate.svg, cannone.svg, vado.svg, arco.svg)
 Serve Inkscape. L'ape, piatta nell'originale, riceve contorno scuro e tre toni come le figure di Sodacan, con gli ori del giglio.
+L'arco del capo viene dallo stemma d'esempio 26-50 e prende contorno e due toni d'oro.
 """
 import os
 import subprocess
@@ -55,6 +56,20 @@ def shade_bee(src, dst):
     tree.write(dst)
 
 
+def shade_arco(src, dst):
+    ET.register_namespace('', NS[1:-1])
+    tree = ET.parse(src)
+    arc = next(e for e in tree.iter() if e.get('id') == 'g22038')
+    for e in arc.iter():
+        style = e.get('style')
+        if not style:
+            continue
+        for old, new in (('#0e2a51', LINE), ('#0b52b5', BASE), ('#0e68e3', LIGHT)):
+            style = style.replace(old, new)
+        e.set('style', style)
+    tree.write(dst)
+
+
 def keep_only(src, dst, ids):
     tree = ET.parse(src)
     root = tree.getroot()
@@ -72,13 +87,15 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         bee = os.path.join(tmp, 'api.svg')
         shade_bee(os.path.join(src, 'genova.svg'), bee)
+        arc = os.path.join(tmp, 'arco.svg')
+        shade_arco(os.path.join(src, 'arco.svg'), arc)
         swords = os.path.join(tmp, 'spada.svg')
         keep_only(os.path.join(src, 'vado.svg'), swords, ['g22440', 'g22466'])
         inkscape(swords, '--export-area-drawing', '-w', '256', '-o', os.path.join(OUT, 'spada.png'))
         for path, node, name, *more in [(bee, 'g3975', 'api'), ('giglio.svg', 'g5388-2', 'giglio'),
                                         ('vespolate.svg', 'crown', 'corona'), ('cannone.svg', 'g77644', 'cannone', '--export-area=151:308:293:376')]:
             inkscape(os.path.join(src, path), '--export-id=' + node, '--export-id-only', '-w', '256', *more, '-o', os.path.join(OUT, name + '.png'))
-    inkscape(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'arco.svg'), '-w', '256', '-o', os.path.join(OUT, 'arco.png'))     # disegnato per il gioco
+    inkscape(arc, '--export-id=g588', '--export-id-only', '-w', '256', '-o', os.path.join(OUT, 'arco.png'))
     print(', '.join(sorted(os.listdir(OUT))))
 
 

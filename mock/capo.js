@@ -5,7 +5,7 @@
   const y = v => FONDO + (v - 22) * GIU;
   /* croce: icona disegnata; aquila: il token del gioco; le altre vengono da stemmi veri (assets/insegne, vedi CREDITS.md) */
   const insegna = (K, aquila, cx, cy, s) => {
-    if (['cannone', 'corona', 'spada'].includes(K.img)) s *= 1.2;        // larghe e basse: più grandi, per pesare come le altre
+    if (['arco', 'cannone', 'corona', 'spada'].includes(K.img)) s *= 1.2;  // larghe e basse: più grandi, per pesare come le altre
     const box = z => `x="${cx - z / 2}" y="${cy - z / 2}" width="${z}" height="${z}"`;
     if (K.rigenera) return `<svg ${box(s)} viewBox="-32 -32 64 64" fill="#fff">${window.ICONE['croce']}</svg>`;
     return `<image href="${K.img ? `../assets/insegne/${K.img}.png` : aquila}" ${box(s)}/>`;
