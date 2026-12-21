@@ -279,7 +279,15 @@
   const unitAt = (q, r) => S.units.find(u => u.hp > 0 && u.q === q && u.r === r) || null;
   const alive = side => S.units.filter(u => u.side === side && u.hp > 0 && !u.tower);
   const towerOf = side => S.units.find(u => u.tower && u.side === side);
-  const ready = side => alive(side).filter(u => !u.done);
+  /* Una pedina che non può muoversi, attaccare né lanciare perde il turno e non va scelta */
+  const canAct = u => {
+    if (!u || u.tower || u.hp <= 0 || u.done) return false;
+    if (u.attacked || u.moved) return true;                      // mossa già iniziata: si chiude con Fine mossa
+    if ([...reachable(u).values()].some(x => x.d > 0)) return true;
+    if (targetsOf(u).length) return true;
+    return magie(u.side).some(m => S.mana[u.side] >= m.costo && spellTargets(u.side, m.bg).length > 0);
+  };
+  const ready = side => alive(side).filter(canAct);
   const activeUnit = () => S.active == null ? null : unitById(S.active);
   const hearts = n => `${n} di salute`;
 
@@ -315,6 +323,7 @@
     for (const c of S.map.cells.values()) if (c.wall === 'voragine' && c.until < n) { delete c.wall; delete c.until; }
     for (const side of ['A', 'B']) S.mana[side] = Math.min(MANA_MAX, S.mana[side] + 1 + (capoOf(side).mana || 0));
     for (const u of S.units) {
+      if (u.rooted && n > (u.rootedRound || 0)) { u.rooted = false; u.rootedRound = 0; }
       u.idle = u.stunned ? 'pietra' : u.reload ? 'ricarica' : '';
       if (u.stunned) u.awake = true;
       u.novice = false;
@@ -549,7 +558,7 @@
     } else if (bg === 'verde') {
       for (const [q, r] of cells) { const c = S.map.cells.get(key(q, r)); Object.assign(c, { wall: 'roccia', prop: (q + r) % 2 ? 'pino' : 'cipresso', rock: 1 + (q * 3 + r) % 4 }); }
       const near = foes.filter(e => e.hp > 0 && !e.tower && cells.some(([q, r]) => hexDist(q, r, e.q, e.r) === 1));
-      for (const e of near) { e.rooted = true; on.log(e.side, `&nbsp;&nbsp;↳ ${label(e)} <b>resta radicato</b>.`); if (sp.morso[i]) hurt(e, sp.morso[i], 300); }
+      for (const e of near) { e.rooted = true; e.rootedRound = S.round + (e.done ? 1 : 0); on.log(e.side, `&nbsp;&nbsp;↳ ${label(e)} <b>resta radicato</b>.`); if (sp.morso[i]) hurt(e, sp.morso[i], 300); }
     }
     checkOver();
     return { cells, bg, forza: m.forza };
@@ -563,7 +572,7 @@
       if (a) heal(a, C(u).cura, label(u));
     }
     if (u.hp > 0 && !u.tower && burning(u)) { on.log(u.side, `Il fuoco brucia ${label(u)}.`); hurt(u, 1, 100); if (checkOver()) return; }
-    Object.assign(u, { done: true, awake: false, rooted: false });
+    Object.assign(u, { done: true, awake: false, rooted: false, rootedRound: 0 });
     S.active = null;
     if (ready(sideOf(S.turn)).length) S.turn = sideOf(S.turn);
     else if (!ready(S.turn).length) startRound(S.round + 1);
@@ -599,7 +608,7 @@
     let s = o.lost * (e.tower ? 1.4 * w : 1) + (o.kill ? (e.tower ? 1000 : worth(e)) : 0) - o.ret - (o.ret >= u.hp ? worth(u) : 0) + (o.stun ? e.danno * (e.done ? .8 : 1.2) : 0);
     if (o.crash) s += (o.crash.side === u.side ? -1.2 : 1) * (URTO * (o.crash.tower ? 1.4 : 1) + (o.crash.hp <= URTO ? worth(o.crash) + (o.crash.tower ? 1000 : 0) : 0));
     for (const v of o.near) s += Math.min(o.blast, v.hp) + (v.hp <= o.blast ? worth(v) : 0);
-    if (o.mute) s += .5 * Math.min(2, ready(u.side).length - 1) * Math.min(1, closeHit(e) / 2);
+    if (o.mute) s += .5 * Math.min(2, alive(u.side).filter(a => !a.done).length - 1) * Math.min(1, closeHit(e) / 2);
     if (o.land && !o.kill) { const t = towerOf(u.side); s += .15 * (hexDist(o.land.q, o.land.r, t.q, t.r) - hexDist(e.q, e.r, t.q, t.r)) + .3 * alive(u.side).filter(a => a !== u && !a.done && hexDist(a.q, a.r, o.land.q, o.land.r) <= (C(a).range || 1)).length; }
     return s;
   }
@@ -703,5 +712,5 @@
   }
 
   globalThis.Campioni = { CREATURES, ROSTER, FORMS, COMP, FOCUS, DIFFICULTY, MAX_ROUNDS, RECRUIT_EVERY, TINTS, on, company, hashSeed, randomSeed, opponentFromSeed, COLS, ROWS, HW, HH, FL, PR, VBW, VBH, hexCenter, key, inBoard, neighbors, hexDist,
-    TERRAIN, makeMap, isWall, newGame, startRound, unitById, unitAt, alive, towerOf, ready, sideOf, activeUnit, reachable, canHit, isStone, targetsOf, CAPI, CAPO_COSTO, SITE, siteAt, SPELLS, MANA_MAX, DIRS, magie, spellCells, spellTargets, canCast, cast, warded, burning, shove, lineCells, treeCells, stompTargets, outcome, closeHit, select, move, undo, attack, endMove, plan, retreat, hearts };
+    TERRAIN, makeMap, isWall, newGame, startRound, unitById, unitAt, alive, towerOf, ready, canAct, sideOf, activeUnit, reachable, canHit, isStone, targetsOf, CAPI, CAPO_COSTO, SITE, siteAt, SPELLS, MANA_MAX, DIRS, magie, spellCells, spellTargets, canCast, cast, warded, burning, shove, lineCells, treeCells, stompTargets, outcome, closeHit, select, move, undo, attack, endMove, plan, retreat, hearts };
 })();

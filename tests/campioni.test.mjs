@@ -299,6 +299,17 @@ test('abisso: forza 3 uccide, il gigante perde 4, e si apre una voragine che poi
   g.cast(gg.me, 'nero', { q: 6, r: 4 }); assert.equal(gg.foe.hp, 1);
 });
 
+test('unità intrappolata: perde il turno, non è tra quelle da muovere, e la radice dura solo la sua mossa', () => {
+  const { S, me, foe } = arena(['verde'], 'semplice', [['leone', 2, 4]], [['leone', 6, 4]]);
+  assert.ok(g.cast(me, 'verde', { q: 6, r: 4 }));
+  assert.equal(foe.rooted, true); assert.equal(g.canAct(foe), false);
+  assert.equal(g.ready('B').includes(foe), false, 'radicato senza bersagli né magie: non va scelto');
+  S.turn = 'B'; g.startRound(2);
+  assert.equal(foe.rooted, false); assert.equal(g.canAct(foe), true); assert.ok(g.ready('B').includes(foe));
+  const d = arena(['verde'], 'semplice', [['leone', 2, 4]], [['leone', 3, 4]]);
+  g.cast(d.me, 'verde', { q: 3, r: 4 }); assert.ok(g.ready('B').includes(d.foe), 'radicato ma può attaccare: si gioca');
+});
+
 test('bosco vivo: crescono alberi attorno al bersaglio e i nemici accanto restano radicati', () => {
   const { S, me, foe } = arena(['verde'], 'semplice', [['leone', 2, 4]], [['leone', 6, 4]]);
   assert.ok(g.cast(me, 'verde', { q: 6, r: 4 }));

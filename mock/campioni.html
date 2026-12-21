@@ -479,7 +479,7 @@ svg.can-move .hex:hover .lit{opacity:.18}
     $('balanceBar').innerHTML = `<span>${icona('torre')}${a.hp}</span><span class="track"><i style="width:${(a.hp + b.hp ? a.hp / (a.hp + b.hp) * 100 : 50).toFixed(1)}%"></i></span><span>${b.hp}${icona('torre')}</span>`;
     document.querySelectorAll('.team-num').forEach((el, i) => el.classList.toggle('now', !S.over && S.turn === 'AB'[i]));
     for (const s of ['A', 'B']) { const n = ready(s).length; $(s === 'A' ? 'ownMagic' : 'rivalMagic').textContent = `Mana ${S.mana[s]}/${MANA_MAX} · ` + (n ? `${n === 1 ? 'resta 1 pedina' : `restano ${n} pedine`}` : 'ha finito il round'); }
-    const chip = u => { const t = `${unitName(u)}, squadra ${u.side === 'A' ? 1 : 2}, ${hearts(u.hp)}${u.done ? ', ha già mosso' : ''}`; return `<li class="${u.id === S.active ? 'active' : u.done ? 'done' : ''}" data-chip="${u.id}" style="--c:${SIDE_COL[u.side]}" title="${t}" aria-label="${t}"><img src="${tokenFor(u.cre, u.tid)}" alt="" draggable="false"${artFlip(u.cre, u.side) ? ' style="transform:scaleX(-1)"' : ''}></li>`; };
+    const chip = u => { const stuck = !u.done && !G.canAct(u), t = `${unitName(u)}, squadra ${u.side === 'A' ? 1 : 2}, ${hearts(u.hp)}${u.done ? ', ha già mosso' : stuck ? ', intrappolata: perde il turno' : ''}`; return `<li class="${u.id === S.active ? 'active' : u.done || stuck ? 'done' : ''}" data-chip="${u.id}" style="--c:${SIDE_COL[u.side]}" title="${t}" aria-label="${t}"><img src="${tokenFor(u.cre, u.tid)}" alt="" draggable="false"${artFlip(u.cre, u.side) ? ' style="transform:scaleX(-1)"' : ''}></li>`; };
     $('initiative').innerHTML = G.alive('A').map(chip).join('') + '<li class="vs" aria-hidden="true"></li>' + G.alive('B').map(chip).join('');
     const ov = $('overlay');
     if (!S.over) { ov.innerHTML = ''; return; }
@@ -607,7 +607,7 @@ svg.can-move .hex:hover .lit{opacity:.18}
   const hides = u => (SIZE[u.cre] || 1) > 2 && S.units.some(o => o !== u && o.hp > 0 && o.r < u.r && u.r - o.r <= 3 && Math.abs(hexCenter(o.q, o.r).x - hexCenter(u.q, u.r).x) < HW * 1.2);
   const tokenUse = u => `<use href="#tk-${u.cre}-${u.tid || 'nat'}" transform="translate(0 18) scale(${(artFlip(u.cre, u.side) ? -1 : 1) * (SIZE[u.cre] || 1)} ${SIZE[u.cre] || 1}) translate(0 -18)"/>`;
   function unitArtSvg(u) {
-    const free = mine() && u.side === S.turn && !u.done && !u.tower && (!activeUnit() || !(activeUnit().moved || activeUnit().attacked));
+    const free = mine() && u.side === S.turn && !u.done && !u.tower && G.canAct(u) && (!activeUnit() || !(activeUnit().moved || activeUnit().attacked));
     const ring = u.id === S.active ? ['#ffd23e', 'ring'] : free ? ['#fff4d0', 'ring lieve'] : null;
     return `<g class="unit${u.done && !S.over ? ' done' : ''}" ${at(u)}>${ring ? `<g class="${ring[1]}"><ellipse cy="5" rx="41" ry="26" stroke="#2a2118" stroke-width="7" opacity=".55"/><ellipse cy="5" rx="41" ry="26" stroke="${ring[0]}" stroke-width="4"/></g>` : ''}
       <ellipse cy="12" rx="24" ry="9" fill="#000" opacity=".34"/><g data-u="${u.id}"${hides(u) ? ' opacity=".55"' : ''}${isStone(u) ? ' class="pietra"' : ''}>${tokenUse(u)}${u.tower ? `<g transform="translate(-18 -50) scale(.12)">${armsSvg(u.side, 'arms' + u.side)}</g>` : ''}</g></g>`;
@@ -617,7 +617,7 @@ svg.can-move .hex:hover .lit{opacity:.18}
     const badge = (x, y, r, fill, ink, text, title) => `<g transform="translate(${x} ${y})"><title>${title}</title><circle r="${r}" fill="${fill}" stroke="#2a2118" stroke-width="1.800"/><text y="${r * .38}" text-anchor="middle" font-size="${r * 1.15}" font-weight="700" fill="${ink}">${text}</text></g>`;
     const pct = u.hp / u.maxHp, col = pct > .5 ? '#5cb85c' : pct > .25 ? '#e0a02a' : '#d64535';
     const row = u.tower ? badge(0, 24, 14, SIDE_COL[u.side], '#fff4e2', u.hp, 'Salute della torre') : `<rect x="-27" y="15" width="54" height="12" rx="6" fill="${SIDE_COL[u.side]}" stroke="#160f08" stroke-width="1.5"/><rect x="-23.500" y="18" width="47" height="6" rx="3" fill="#160f08"/><rect x="-23.500" y="18" width="${(47 * pct).toFixed(1)}" height="6" rx="3" fill="${col}"/>`;
-    const x = u.side === 'A' ? 26 : -26, st = isStone(u) ? ['P', '#d5d5d0', 'Di pietra: perde la mossa'] : u.reload || u.idle === 'ricarica' ? ['R', '#e3d3b4', 'Ricarica: perde la mossa'] : null;
+    const x = u.side === 'A' ? 26 : -26, st = isStone(u) ? ['P', '#d5d5d0', 'Di pietra: perde la mossa'] : u.reload || u.idle === 'ricarica' ? ['R', '#e3d3b4', 'Ricarica: perde la mossa'] : !u.tower && !u.done && !G.canAct(u) ? ['!', '#c9a86a', 'Intrappolata: perde il turno'] : null;
     return `<g class="unit" ${at(u)}><g data-u="${u.id}">${row}${st ? badge(x, -24, 10, st[1], '#2a2118', st[0], st[2]) : ''}</g></g>`;
   }
 
@@ -807,7 +807,7 @@ svg.can-move .hex:hover .lit{opacity:.18}
     if (!u) return;
     const C = CREATURES[u.cre], stat = (i, label, v) => `<span title="${label}"><i class="i-${i}">${icona(i, label)}</i>${v}</span>`;
     el.style.setProperty('--c', SIDE_COL[u.side]);
-    el.innerHTML = `<span class="pic"><img src="${tokenFor(u.cre, u.tid)}" alt=""${artFlip(u.cre, u.side) ? ' style="transform:scaleX(-1)"' : ''}></span><div><h2>${unitName(u)}${u.recruit ? ', recluta' : ''}</h2><div class="stats">${stat('salute', 'Salute', `${u.hp}/${u.maxHp}`)}${stat('attacco', 'Danno', u.danno + (C.range ? 0 : u.lama))}${u.tower ? '' : stat('velocita', 'Passi', u.vel)}${C.range ? stat('tiro', 'Gittata', C.range) : ''}</div><div class="state">${isStone(u) ? 'di pietra: perde la mossa' : u.reload || u.idle === 'ricarica' ? 'ricarica: perde la mossa' : u.tower ? '' : u.done ? 'ha già mosso' : 'deve ancora muovere'}</div></div>`;
+    el.innerHTML = `<span class="pic"><img src="${tokenFor(u.cre, u.tid)}" alt=""${artFlip(u.cre, u.side) ? ' style="transform:scaleX(-1)"' : ''}></span><div><h2>${unitName(u)}${u.recruit ? ', recluta' : ''}</h2><div class="stats">${stat('salute', 'Salute', `${u.hp}/${u.maxHp}`)}${stat('attacco', 'Danno', u.danno + (C.range ? 0 : u.lama))}${u.tower ? '' : stat('velocita', 'Passi', u.vel)}${C.range ? stat('tiro', 'Gittata', C.range) : ''}</div><div class="state">${isStone(u) ? 'di pietra: perde la mossa' : u.reload || u.idle === 'ricarica' ? 'ricarica: perde la mossa' : u.tower ? '' : !u.done && !G.canAct(u) ? 'intrappolata: perde il turno' : u.done ? 'ha già mosso' : 'deve ancora muovere'}</div></div>`;
     ab.innerHTML = C.abil + (C.fly ? ' Vola sopra rocce, acqua e pedine.' : '');
   }
   /* ---------- Magie della squadra di turno ---------- */
@@ -879,7 +879,7 @@ svg.can-move .hex:hover .lit{opacity:.18}
   }
   function pick(u) {
     const act = activeUnit();
-    if (!u || u.tower || u.side !== S.turn || u.done || (act && (act.moved || act.attacked))) return;
+    if (!u || u.tower || u.side !== S.turn || u.done || !G.canAct(u) || (act && (act.moved || act.attacked))) return;
     G.select(u); render();
   }
   function boardClick(q, r) {
