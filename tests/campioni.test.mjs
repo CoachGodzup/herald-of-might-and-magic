@@ -86,11 +86,11 @@ test('acqua: chi cammina è eliminato, chi vola si ferma sulla riva', () => {
   }
 });
 
-test('grifone: spinge di 1 come gli altri, senza scegliere dove, e vola di soli 3 esagoni', () => {
+test('grifone: spinge di 1 come gli altri, senza scegliere dove, e vola di 4 esagoni', () => {
   const d = duel('grifone', [3, 4], 'leone', [4, 4]); g.attack(d.u, d.e); assert.deepEqual([d.e.q, d.e.r], [5, 4]);
   const x = duel('grifone', [3, 4], 'gigante', [4, 4]); g.attack(x.u, x.e); assert.deepEqual([x.e.q, x.e.r], [4, 4]);
-  assert.equal(g.CREATURES.grifone.vel, 3);
-  assert.equal(Math.max(...[...g.reachable(x.u).values()].map(v => v.d)), 3, 'più lento del cavallo (4)');
+  assert.equal(g.CREATURES.grifone.vel, 4);
+  assert.equal(Math.max(...[...g.reachable(x.u).values()].map(v => v.d)), 4, 'come il cavallo (4)');
 });
 
 test('capo d\'aquila: più passi a tutti, giganti compresi, mai alla torre', () => {
