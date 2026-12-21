@@ -12,13 +12,15 @@ export function play(a, b, seed, stats) {
     if (k > 2000) throw new Error('partita ferma, seed ' + seed);
     const { u, dest, target, spell } = g.plan(S.turn);
     g.select(u); if (dest.d) g.move(u, dest.q, dest.r, dest.d);
+    if (S.over) break;
     if (spell) { const c = g.cast(u, spell.bg, spell.tgt); if (!c) throw new Error('magia non valida ' + spell.bg); if (stats) { stats.magie++; stats['magie ' + spell.bg] = (stats['magie ' + spell.bg] || 0) + 1; } g.endMove(u); continue; }
-    if (target) {
-      const o = g.attack(u, target);
+    const tgt = target && target.hp > 0 ? target : g.targetsOf(u)[0];
+    if (tgt) {
+      const o = g.attack(u, tgt);
       if (stats) { stats.attacchi++; stats.spinte += !!o.land && !o.drown; stats.urti += !!(o.rock || o.crash); stats.annegati += o.drown; }
       const to = !S.over && g.retreat(u); if (to) g.move(u, to.q, to.r, to.d);
     }
-    g.endMove(u);
+    if (!S.over) g.endMove(u);
   }
   if (stats) { stats.partite++; stats.round += S.round; stats[S.late ? 'tempo' : ['A', 'B'].some(s => !g.towerOf(s).hp) ? 'torre' : 'pedine']++; stats['vince chi inizia'] += (S.over === 'win') === (S.first === 'A') ? 1 : 0; }
   return S.over === 'win' ? 1 : S.over === 'lose' ? 0 : .5;

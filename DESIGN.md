@@ -147,6 +147,25 @@ Lo sfondo di ogni campo dà la magia del suo colore; la **forza** (1, 2 o 3) è 
 
 `node tools/campioni.mjs` misura ogni magia da sola (`Magie, scudo intero` e `metà scudo`). Valori approssimativi, perché l'IA sfrutta poco le difese; da rifinire provando a giocare.
 
+### Capi del prototipo Campioni (`mock/campioni.js`)
+
+Ogni capo costa **1 di salute a ogni pedina** (mai alla torre) e vale per tutte le truppe, reclute comprese. `node tools/campioni.mjs` misura ogni capo contro scudi senza capo: 50 significa che il vantaggio vale il prezzo (600 partite).
+
+| Capo | Vantaggio | Vittorie misurate |
+|---|---|---|
+| Spada | +1 danno a chi attacca da vicino (non quando risponde), aquile comprese | 52% |
+| Aquila | +4 passi a tutti; +1 ai giganti | 58% |
+| Malta | a inizio round ogni pedina ferita recupera 2 di salute | 51% |
+| Cannone | chi attacca fa 1 danno anche ai nemici accanto al bersaglio | 45% |
+| Api | una recluta ogni 2 round invece di 3, con 1 di salute in più | 51% |
+| Corona | a ogni recluta tutte le pedine guadagnano +2 di salute massima | 53% |
+| Arco | +1 danno a chi tira: arcieri, centauri e fucilieri | 54% |
+| Giglio | +1 mana a round | 56% |
+
+- **Aquila**: con +4 passi anche ai giganti il capo saliva al 64,5% (i giganti a velocità 5 sono troppo forti); con +3 passi a tutti e +1 ai giganti scendeva al 52,9%. Così tutti sono più veloci di prima, i giganti compresi ma solo di 1.
+- **Cannone**: con 2 danni di scoppio sale al 62%, troppo; resta a 1, il capo più debole della lista.
+- Nel prototipo il **gigante** ha anche **Terremoto**: quando si muove, i nemici accanto alla casella d'arrivo perdono 1 di salute (le reclute ancora al riparo non contano). Nelle squadre miste lo porta dal 56,5% al 59,3%; con tre giganti dal 57,5% al 65,3% (400 partite).
+
 ## 5. Equilibrio
 
 `node tools/balance.mjs` fa giocare l'IA contro sé stessa con le regole vere: `creature`, `colori`, `capi`, `assalti`, `magie`, `forme`, `stili`, `mappe`, `scudi`. Obiettivo 45–55%, tollerato 40–60%. Vale per l'IA, non per le persone: i valori vanno confermati giocando.

@@ -93,6 +93,29 @@ test('grifone: spinge di 1 come gli altri, senza scegliere dove, e vola di soli 
   assert.equal(Math.max(...[...g.reachable(x.u).values()].map(v => v.d)), 3, 'più lento del cavallo (4)');
 });
 
+test('capo d\'aquila: più passi a tutti, giganti compresi, mai alla torre', () => {
+  g.COMP.A = g.company('a', 'bipartito', [f('gigante'), f('leone')], 'aquila');
+  g.COMP.B = g.company('b', 'bipartito', [f('leone'), f('leone')]);
+  g.newGame('classico'); g.startRound(1);
+  const vel = cre => g.alive('A').find(u => u.cre === cre).vel;
+  assert.equal(vel('leone'), g.CREATURES.leone.vel + g.CAPI.aquila.passi);
+  assert.ok(g.CAPI.aquila.passiLento > 0); assert.equal(vel('gigante'), g.CREATURES.gigante.vel + g.CAPI.aquila.passiLento);
+  assert.equal(g.towerOf('A').vel, 0, 'la torre non si muove');
+  const d = duel('cinghiale', [2, 4], 'gigante', [3, 4]); g.COMP.A.capo = 'aquila';
+  assert.equal(g.outcome(d.u, d.e).land, null, 'il gigante resta fermo: il capo non lo fa spostare');
+});
+
+test('gigante: terremoto quando si muove, una volta per turno, e non si torna indietro', () => {
+  const { u, e } = duel('gigante', [2, 4], 'leone', [4, 4]);
+  g.move(u, 3, 4, 1);
+  assert.equal(e.hp, 3, 'il leone accanto alla casella d\'arrivo perde 1');
+  assert.equal(u.stomped, true); assert.ok(!g.undo(u), 'dopo il terremoto non si torna indietro');
+  const still = duel('gigante', [3, 4], 'leone', [4, 4]);
+  g.move(still.u, 3, 4, 0); assert.equal(still.e.hp, 4, 'restando fermo non scuote');
+  const tower = duel('gigante', [6, 4], 'leone', [8, 8]), T = g.towerOf('B');
+  g.move(tower.u, 7, 4, 1); assert.equal(T.hp, 11, 'anche la torre accanto alla casella d\'arrivo perde 1');
+});
+
 test('ogni figura mette in campo due pedine: otto a testa, sei con lo scudo semplice', () => {
   for (const [forma, n] of [['semplice', 6], ['bipartito', 8], ['quadripartito', 8]]) {
     g.COMP.A = g.company('a', forma, ['leone', 'aquila', 'angelo', 'arciere'].slice(0, g.FORMS[forma].fields).map(f)); g.COMP.B = g.COMP.A;
@@ -166,6 +189,16 @@ test('in due: scelta della pedina, anteprima della spinta e colpo', async () => 
   await new Promise(r => setTimeout(r, 400));
   await tap(p, 4, 3); await p.key(' '); await new Promise(r => setTimeout(r, 400));
   await tap(p, 3, 6); await tap(p, 4, 6); assert.equal((await unit(p, 11)).q, 5, 'il grifone spinge dalla parte opposta');
+  assert.deepEqual(p.errors, []); await p.close();
+});
+
+test('gigante: l\'anteprima dello spostamento mostra il terremoto', async () => {
+  const p = await chrome.newPage();
+  await p.goto(mockUrl('campioni.html', `#stemma=${shield(['gigante', 'leone', 'leone', 'leone'], 'Uno')}&stemma2=${shield(['leone', 'leone', 'leone', 'leone'], 'Due')}&seed=classico`));
+  await p.eval(() => { const C = window.Campioni, put = (id, q, r) => Object.assign(C.unitById(id), { q, r }); put(1, 2, 4); put(9, 4, 4); });
+  await p.key('Escape'); await new Promise(r => setTimeout(r, 450));
+  await tap(p, 2, 4); await p.hover(hex(3, 4)); await p.settle();
+  assert.match(await p.eval(() => document.getElementById('hintbar').textContent), /Terremoto: −1/);
   assert.deepEqual(p.errors, []); await p.close();
 });
 

@@ -324,7 +324,7 @@ svg.can-move .hex:hover .lit{opacity:.18}
   /* Da plancia.html servono nome, fondo e insegna; gli effetti del prototipo stanno in campioni.js */
   const CAPI = {
     spada:   { name:'Capo di spada',    img:'spada',   bg:'#CD0707', forza:1,      text:'+1 attacco a testa, tranne a chi tira e alle aquile' },
-    aquila:  { name:'Capo d\'aquila',   img:'',        bg:'#E0A81E', vel:1, impeto:15, text:'+1 velocità, fino a 6; +15% attacco, tranne a chi tira e alle aquile' },
+    aquila:  { name:'Capo d\'aquila',   img:'',        bg:'#E0A81E', vel:1, impeto:15, text:'+4 passi a tutti; +1 ai giganti' },
     croce:   { name:'Capo di Malta',    img:'',        bg:'#B32020', rigenera:5,   text:'ogni truppa ferita recupera 5 salute a round' },
     cannone: { name:'Capo di cannone',  img:'cannone', bg:'#1B7F4B', scoppio:.75,  text:'gli attacchi feriscono anche i nemici accanto al bersaglio, per tre quarti del danno' },
     giglio:  { name:'Capo del giglio',  img:'giglio',  bg:'#1E5AA8', mana:1,       text:'+1 mana a round' },
@@ -759,7 +759,13 @@ svg.can-move .hex:hover .lit{opacity:.18}
     const a = ui.show || aim();
     let html = '';
     if (a.foe) html = hitSvg(a.act, a.foe, a.o);
-    else if (a.step) html = fromThere(a.act, a.step, () => targetsOf(a.act).map(e => hitSvg(a.act, e, { ...outcome(a.act, e), ret: 0 })).join(''));
+    else if (a.step) {
+      html = fromThere(a.act, a.step, () => targetsOf(a.act).map(e => hitSvg(a.act, e, { ...outcome(a.act, e), ret: 0 })).join(''));
+      const n = CREATURES[a.act.cre].terremoto;
+      if (n && a.step.d) for (const e of G.stompTargets(a.act, a.step.q, a.step.r).filter(e => !G.warded(e))) {
+        const c = hexCenter(e.q, e.r); html += lossSvg({ x: c.x + 26, y: c.y + 8 }, '−' + n, '#6b4a1b');
+      }
+    }
     if (ui.spell) html = spellPreview();
     $('board').querySelector('.prevlayer').innerHTML = html ? `<g pointer-events="none" fill="none">${html}</g>` : '';
   }
@@ -783,7 +789,8 @@ svg.can-move .hex:hover .lit{opacity:.18}
       return `${ui.show ? `${unitName(a.act)} attacca ` : ''}${unitName(foe)}: ${bits.join(', ')}`;
     }
     if (!act) return 'Scegli quale pedina muovere' + ((p => p ? ` · ${p.name}: ${p.text}` : '')(ui.hover && G.siteAt(...ui.hover)));
-    if (a.step) { const n = fromThere(act, a.step, () => targetsOf(act).length); return `Muovi di ${a.step.d}${n ? `: da qui colpisci ${n === 1 ? 'un nemico' : n + ' nemici'}` : ''}${(p => p ? ` · ${p.name}: ${p.text}` : '')(G.siteAt(...ui.hover))}`; }
+    if (a.step) { const n = fromThere(act, a.step, () => targetsOf(act).length), tr = CREATURES[act.cre].terremoto, shakes = tr && a.step.d ? G.stompTargets(act, a.step.q, a.step.r).filter(e => !G.warded(e)) : [];
+      return `Muovi di ${a.step.d}${n ? `: da qui colpisci ${n === 1 ? 'un nemico' : n + ' nemici'}` : ''}${shakes.length ? `. Terremoto: −${tr} a ${shakes.length === 1 ? unitName(shakes[0]) : shakes.length + ' nemici'}` : ''}${(p => p ? ` · ${p.name}: ${p.text}` : '')(G.siteAt(...ui.hover))}`; }
     const n = targetsOf(act).length, go = [...reachable(act).values()].some(x => x.d);
     return (n ? go ? 'Attacca un nemico rosso o muovi' : 'Attacca un nemico rosso' : go ? `Muovi ${unitName(act)}` : 'Nessuna mossa: premi Fine mossa') + (act.moved && !act.attacked ? ' (Esc torna indietro)' : '');
   }
@@ -905,7 +912,8 @@ svg.can-move .hex:hover .lit{opacity:.18}
     G.select(p.u); render();
     later(() => {
       if (p.spell) { G.cast(p.u, p.spell.bg, p.spell.tgt); render(); return later(() => endMove(p.u), 500); }
-      if (p.dest.d) { G.move(p.u, p.dest.q, p.dest.r, p.dest.d); render(); }
+      if (p.dest.d) { G.move(p.u, p.dest.q, p.dest.r, p.dest.d); render(); if (S.over) return; }
+      if (p.target && p.target.hp <= 0) p.target = targetsOf(p.u)[0] || null;
       if (!p.target) return later(() => endMove(p.u), 150);
       ui.show = { act: p.u, foe: p.target, o: outcome(p.u, p.target) }; renderHint();      // fa vedere chi colpisce e dove lo manda
       later(() => {

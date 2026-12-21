@@ -8,7 +8,7 @@
     leone:     { name:'Leone',     ruolo:'terra', cuori:4, danno:2, vel:4, assalto:1, abil:'Assalto: +1 danno se prima fa almeno 2 passi.' },
     cinghiale: { name:'Cinghiale', ruolo:'terra', cuori:6, danno:1, vel:5, spinge:1, abil:'Spinta: sposta di 1 chi colpisce.' },
     cavallo:   { name:'Cavallo',   ruolo:'terra', cuori:4, danno:2, vel:4, spinge:1, rincorsa:true, abil:'Carica: se prima fa almeno 2 passi, spinge di 1.' },
-    gigante:   { name:'Gigante',   ruolo:'terra', cuori:5, danno:3, vel:1, spinge:2, fermo:true, abil:'Colosso: spinge di 2 chi colpisce. Nessuno può spostarlo.' },
+    gigante:   { name:'Gigante',   ruolo:'terra', cuori:5, danno:3, vel:1, spinge:2, fermo:true, terremoto:1, abil:'Colosso: spinge di 2 chi colpisce. Nessuno può spostarlo. Terremoto: quando si muove, i nemici accanto alla casella d\'arrivo perdono 1 di salute.' },
     aquila:    { name:'Aquila',    ruolo:'volo',  cuori:4, danno:1, vel:6, fly:true, fugge:3, distrae:true, torri:2, fem:true, abil:'Mordi e fuggi: distrae chi colpisce, che per questo round non risponde più a nessuno. Dopo il colpo ha sempre almeno 3 passi per scappare. Contro le torri fa danno doppio.' },
     grifone:   { name:'Grifone',   ruolo:'volo',  cuori:3, danno:2, vel:3, fly:true, spinge:1, abil:'Artigli: spinge di 1 chi colpisce.' },
     angelo:    { name:'Angelo',    ruolo:'volo',  cuori:7, danno:1, vel:4, fly:true, cura:1, abil:'Benedizione: a fine mossa ridà 1 di salute al vicino più ferito.' },
@@ -24,11 +24,11 @@
      Ogni figura disegnata sullo scudo mette in campo PER_FIGURA pedine */
   const PER_FIGURA = 2;
   const FORMS = { semplice:{ fields:1, figures:3, bonus:2 }, bipartito:{ fields:2, figures:2, bonus:0 }, quadripartito:{ fields:4, figures:1, bonus:0 } };
-  /* Capi: lo stesso prezzo per tutti, CAPO_COSTO di salute a ogni pedina; si regola il vantaggio. Mai per la torre. Il giglio aspetta le magie. */
+  /* Capi: lo stesso prezzo per tutti, CAPO_COSTO di salute a ogni pedina; si regola il vantaggio. Mai per la torre. */
   const CAPO_COSTO = 1;
   const CAPI = {
     spada:   { lama:1,     text:'+1 danno a chi attacca da vicino (non quando risponde), aquile comprese' },
-    aquila:  { passi:3,    text:'+3 passi a tutti, tranne ai giganti' },
+    aquila:  { passi:4, passiLento:1, text:'+4 passi a tutti; +1 ai giganti' },
     croce:   { cura:2,     text:'a inizio round ogni pedina ferita recupera 2 di salute' },
     cannone: { scoppio:1,  text:'chi attacca fa 1 danno anche ai nemici accanto al bersaglio' },
     api:     { ogni:2, recluta:1, text:'una recluta ogni 2 round invece di 3, con 1 di salute in più' },
@@ -286,9 +286,9 @@
   function muster(side, f, at, recruit = false) {
     const D = CREATURES[f.cre], tower = f.cre === 'torre', K = tower ? {} : capoOf(side), lama = D.range ? 0 : K.lama || 0;
     const full = Math.max(1, D.cuori + (tower ? 0 : FORMS[COMP[side].forma].bonus) - (K.text ? CAPO_COSTO : 0)), hp = full + (recruit && K.recluta || 0);      // le reclute escono sempre con tutta la salute
-    const u = { id: S.units.length + 1, side, cre: f.cre, tower: f.cre === 'torre', tid: f.nat ? null : f.animal || null, recruit, hp, maxHp: hp, vel: D.vel + (D.fermo ? 0 : K.passi || 0),
+    const u = { id: S.units.length + 1, side, cre: f.cre, tower: f.cre === 'torre', tid: f.nat ? null : f.animal || null, recruit, hp, maxHp: hp, vel: D.vel + (D.vel ? (D.fermo && K.passiLento != null ? K.passiLento : K.passi || 0) : 0),
       danno: D.danno + (D.ruolo === 'tiro' && K.mira || 0), vicino: D.vicino || D.danno, lama,
-      q: at.q, r: at.r, moved: 0, attacked: false, done: false, answered: false, stunned: false, reload: false, awake: false, idle: '', from: null };
+      q: at.q, r: at.r, moved: 0, attacked: false, done: false, answered: false, stunned: false, reload: false, awake: false, idle: '', from: null, stomped: false };
     S.units.push(u);
     return u;
   }
@@ -318,7 +318,7 @@
       u.idle = u.stunned ? 'pietra' : u.reload ? 'ricarica' : '';
       if (u.stunned) u.awake = true;
       u.novice = false;
-      Object.assign(u, { moved: 0, attacked: false, answered: false, done: !!u.idle, stunned: false, reload: false });
+      Object.assign(u, { moved: 0, attacked: false, answered: false, done: !!u.idle, stunned: false, reload: false, stomped: false });
     }
     for (const u of S.units) if (u.hp > 0 && burning(u)) { on.log(u.side, `Il fuoco brucia ${label(u)}.`); hurt(u, 1, 100); }
     if (checkOver()) return;
@@ -416,6 +416,8 @@
   }
   const warded = u => S.zones.some(z => z.kind === 'cupola' && z.side === u.side && z.until >= S.round && z.cells.some(([q, r]) => q === u.q && r === u.r));
   const burning = u => S.zones.some(z => z.kind === 'rogo' && z.side !== u.side && z.until >= S.round && z.cells.some(([q, r]) => q === u.q && r === u.r));
+  /* Nemici che il gigante scuote arrivando in (q, r): le reclute al riparo non contano */
+  const stompTargets = (u, q, r) => C(u).terremoto ? S.units.filter(e => e.side !== u.side && e.hp > 0 && !e.novice && hexDist(q, r, e.q, e.r) === 1) : [];
 
   function outcome(att, def) {
     const A = C(att), far = hexDist(att.q, att.r, def.q, def.r) > 1, ran = att.moved >= 2;
@@ -442,9 +444,19 @@
   }
 
   const select = u => { S.active = u.id; u.from = { q: u.q, r: u.r }; };
-  function move(u, q, r, d) { u.q = q; u.r = r; u.moved += d; on.step(u); on.log(u.side, `${label(u)} si sposta in <b>${hexLabel(q, r)}</b>.`); }
-  /* Finché non ha colpito, una pedina può tornare da dov'era partita */
-  function undo(u) { if (u.attacked || !u.moved) return false; Object.assign(u, u.from, { moved: 0 }); return true; }
+  function move(u, q, r, d) {
+    u.q = q; u.r = r; u.moved += d; on.step(u); on.log(u.side, `${label(u)} si sposta in <b>${hexLabel(q, r)}</b>.`);
+    const n = d > 0 && !u.stomped ? C(u).terremoto || 0 : 0;
+    if (!n) return;
+    const foes = stompTargets(u, q, r).filter(e => !warded(e));
+    if (!foes.length) return;
+    u.stomped = true;
+    on.log(u.side, `&nbsp;&nbsp;↳ <b>Terremoto</b>: ${foes.length === 1 ? label(foes[0]) : `${foes.length} nemici`} ${foes.length === 1 ? 'perde' : 'perdono'} ${hearts(n)}.`);
+    for (const e of foes) if (e.hp > 0) hurt(e, n, 160);
+    checkOver();
+  }
+  /* Finché non ha colpito, una pedina può tornare da dov'era partita; dopo il terremoto no */
+  function undo(u) { if (u.attacked || !u.moved || u.stomped) return false; Object.assign(u, u.from, { moved: 0 }); return true; }
 
   /* Quel che succede a chi è stato spinto: sposta, annega, cade nel vuoto o urta */
   function settle(def, o) {
@@ -659,9 +671,20 @@
       for (const i of reachable(u).values()) {
         Object.assign(u, was); const risk = danger(u, i.q, i.r) / u.hp;
         Object.assign(u, { q: i.q, r: i.r, moved: i.d });
-        for (const e of targetsOf(u)) keep({ u, dest: i, target: e, score: rate(u, e, outcome(u, e), FOCUS[side]) - risk * .5 });
+        const tremor = i.d > 0 && C(u).terremoto ? C(u).terremoto : 0;
+        const stunned = tremor ? stompTargets(u, i.q, i.r).filter(e => !warded(e)) : [];
+        const stompGain = stunned.reduce((n, e) => n + hitGain(e, tremor, FOCUS[side]), 0);
+        const slain = new Set(stunned.filter(e => e.hp <= tremor));
+        for (const e of targetsOf(u)) {
+          if (slain.has(e)) continue;
+          const hp = e.hp, shaken = tremor && stunned.includes(e);
+          if (shaken) e.hp -= tremor;
+          const o = outcome(u, e);
+          e.hp = hp;
+          keep({ u, dest: i, target: e, score: rate(u, e, o, FOCUS[side]) + stompGain - risk * .5 });
+        }
         const st = siteAt(i.q, i.r), gain = st ? (st.cura ? Math.min(st.cura, u.maxHp - u.hp) * .6 : C(u).range ? .6 : 0) : 0;
-        keep({ u, dest: i, target: null, score: gain - 2 + (d0 - steps(i.q, i.r)) * .35 - risk * bold - i.d * .01 });
+        keep({ u, dest: i, target: null, score: gain - 2 + (d0 - steps(i.q, i.r)) * .35 + stompGain - risk * bold - i.d * .01 });
         Object.assign(u, was);
       }
     }
@@ -680,5 +703,5 @@
   }
 
   globalThis.Campioni = { CREATURES, ROSTER, FORMS, COMP, FOCUS, DIFFICULTY, MAX_ROUNDS, RECRUIT_EVERY, TINTS, on, company, hashSeed, randomSeed, opponentFromSeed, COLS, ROWS, HW, HH, FL, PR, VBW, VBH, hexCenter, key, inBoard, neighbors, hexDist,
-    TERRAIN, makeMap, isWall, newGame, startRound, unitById, unitAt, alive, towerOf, ready, sideOf, activeUnit, reachable, canHit, isStone, targetsOf, CAPI, CAPO_COSTO, SITE, siteAt, SPELLS, MANA_MAX, DIRS, magie, spellCells, spellTargets, canCast, cast, warded, burning, shove, lineCells, treeCells,  outcome, closeHit, select, move, undo, attack, endMove, plan, retreat, hearts };
+    TERRAIN, makeMap, isWall, newGame, startRound, unitById, unitAt, alive, towerOf, ready, sideOf, activeUnit, reachable, canHit, isStone, targetsOf, CAPI, CAPO_COSTO, SITE, siteAt, SPELLS, MANA_MAX, DIRS, magie, spellCells, spellTargets, canCast, cast, warded, burning, shove, lineCells, treeCells, stompTargets, outcome, closeHit, select, move, undo, attack, endMove, plan, retreat, hearts };
 })();
