@@ -61,15 +61,19 @@ test('ricoloro: il bordo e le sfumature originali non restano nelle creature con
   const dir = mkdtempSync(join(tmpdir(), 'hornm-svg-'));
   try {
     const creatures = JSON.parse(read('assets/sodacan/manifest.json')).creatures.filter(c => c.parts);
-    assert.deepEqual(creatures.map(c => c.key).sort(), ['albero', 'angelo', 'arciere', 'cavaliere', 'cavallo', 'centauro', 'cinghiale', 'fante', 'fuciliere', 'gigante', 'grifone', 'leone', 'lupo', 'torre']);
+    assert.deepEqual(creatures.map(c => c.key).sort(), ['albero', 'angelo', 'aquila', 'arciere', 'cavaliere', 'cavallo', 'centauro', 'cinghiale', 'fante', 'fuciliere', 'gigante', 'grifone', 'leone', 'lupo', 'torre', 'viverna']);
     for (const c of creatures) {
       const out = join(dir, c.key + '.svg');
       execFileSync('python3', [fileURLToPath(at('tools/sodacan.py')), 'creature', c.key, out, '--tincture', 'azure']);
       const svg = readFileSync(out, 'utf8').toLowerCase(), src = read('assets/sodacan/src/' + c.file);
       const azure = { chiaro: '#4286ec', medio: '#1668e2', scuro: '#1353b4', bordo: '#162e52' };
       for (const [role, inside] of Object.entries(azure)) if (Object.values(c.parts).some(p => !p.solo_naturale && p[role])) assert.ok(svg.includes(inside), `${c.key}: manca ${inside}`);
+      const fixedColors = new Set(Object.values(c.parts).filter(p => p.tinta).flatMap(p => {
+        const roles = p.come ? c.parts[p.come] : p;
+        return ['chiaro', 'medio', 'scuro', 'bordo'].flatMap(role => roles[role] || []);
+      }));
       for (const part of Object.values(c.parts).filter(p => !p.gruppo && !p.solo_naturale && c.key !== 'leone')) {
-        for (const old of part.bordo.filter(b => b !== azure.bordo)) assert.ok(!svg.includes(old), `${c.key}: resta ${old}`);
+        for (const old of (part.bordo || []).filter(b => b !== azure.bordo && !fixedColors.has(b))) assert.ok(!svg.includes(old), `${c.key}: resta ${old}`);
       }
       const shapes = t => [...t.matchAll(/\sd="([^"]*)"/g)].map(m => m[1]);
       assert.deepEqual(shapes(svg), shapes(src.toLowerCase()), c.key + ': la geometria non cambia');

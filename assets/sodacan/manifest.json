@@ -131,20 +131,95 @@
       "author": "Ashoppio (ashoppio)",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "note": "Aquila estratta dallo stemma di Giustenice; tinte dorate rimappate sulle sfumature Sable per il ricolorimento, artigli e lingua restano Gules.",
+      "note": "Aquila estratta dallo stemma di Giustenice e specchiata per guardare a sinistra; corpo ricolorato per ogni tinta, becco e zampe fissi Buff (palette non comune), lingua Gules fissa.",
       "natural": {
-        "steps": [
-          {
-            "source": "sable",
+        "tints": {
+          "corpo": {
             "tincture": "brunatre",
             "uncommon": true
           },
-          {
-            "source": "gules",
-            "tincture": "or"
+          "becco": {
+            "tincture": "buff",
+            "uncommon": true
+          },
+          "zampe": {
+            "tincture": "buff",
+            "uncommon": true
+          },
+          "lingua": {
+            "tincture": "gules"
           }
-        ],
-        "note": "Al naturale: piume Brunatre (aquila reale), becco e artigli Or."
+        },
+        "note": "Al naturale: piume Brunatre (aquila reale), becco e zampe Buff; lingua Gules."
+      },
+      "parts": {
+        "corpo": {
+          "chiaro": [
+            "#383838"
+          ],
+          "medio": [
+            "#2a2a2a"
+          ],
+          "scuro": [
+            "#1c1c1c"
+          ],
+          "bordo": [
+            "#000000"
+          ]
+        },
+        "becco": {
+          "gruppo": "g8123-2",
+          "chiaro": [
+            "#383838"
+          ],
+          "medio": [
+            "#2a2a2a"
+          ],
+          "scuro": [
+            "#1c1c1c"
+          ],
+          "bordo": [
+            "#000000"
+          ],
+          "tinta": {
+            "tincture": "buff",
+            "uncommon": true
+          }
+        },
+        "zampe": {
+          "gruppo": [
+            "g8073-4",
+            "use8077-0"
+          ],
+          "chiaro": [
+            "#ee6c6c"
+          ],
+          "medio": [
+            "#e94545"
+          ],
+          "scuro": [
+            "#cd0000"
+          ],
+          "bordo": [
+            "#800000"
+          ],
+          "tinta": {
+            "tincture": "buff",
+            "uncommon": true
+          }
+        },
+        "lingua": {
+          "chiaro": [
+            "#cd0000"
+          ],
+          "bordo": [
+            "#800000"
+          ],
+          "tinta": {
+            "tincture": "gules"
+          },
+          "gruppo": "g8123-2"
+        }
       }
     },
     {
@@ -156,7 +231,7 @@
       "author": "Sodacan",
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
-      "note": "Invariato rispetto all'originale; corpo e ali uniti nella tinta della creatura.",
+      "note": "Invariato rispetto all'originale; corpo e ali nella tinta della creatura; becco e zampe anteriori Or, artigli Sable, lingua Gules e occhi naturali (bianco Argent, iride Or, pupilla e contorno Sable) fissi in tutte le tinte.",
       "natural": {
         "tints": {
           "corpo": {
@@ -178,9 +253,24 @@
           },
           "barba": {
             "tincture": "argent"
+          },
+          "lingua": {
+            "tincture": "gules"
+          },
+          "occhi": {
+            "tincture": "argent"
+          },
+          "iride": {
+            "tincture": "or"
+          },
+          "pupilla": {
+            "tincture": "sable"
+          },
+          "contorno occhi": {
+            "tincture": "sable"
           }
         },
-        "note": "Al naturale: corpo Tenne come il leone; testa Argent, ali Brunatre, becco e zampe anteriori Or, artigli Sable come l'aquila americana."
+        "note": "Al naturale: corpo Tenne come il leone; testa Argent, ali Brunatre, becco e zampe anteriori Or, artigli e occhi naturali, lingua Gules."
       },
       "parts": {
         "corpo": {
@@ -227,15 +317,16 @@
         },
         "becco e zampe": {
           "come": "ali",
-          "solo_naturale": true,
           "gruppo": [
             "g10873-6",
             "g16046-6-1",
             "g16046-2"
-          ]
+          ],
+          "tinta": {
+            "tincture": "or"
+          }
         },
         "artigli": {
-          "solo_naturale": true,
           "chiaro": [
             "#ee6c6c"
           ],
@@ -247,7 +338,10 @@
           ],
           "bordo": [
             "#800000"
-          ]
+          ],
+          "tinta": {
+            "tincture": "sable"
+          }
         },
         "testa": {
           "come": "corpo",
@@ -326,6 +420,73 @@
           "come": "corpo",
           "solo_naturale": true,
           "gruppo": "g15867-3"
+        },
+        "lingua": {
+          "gruppo": "g24929-5",
+          "chiaro": [
+            "#e9001a"
+          ],
+          "medio": [
+            "#d80000"
+          ],
+          "scuro": [
+            "#c40000"
+          ],
+          "bordo": [
+            "#aa0000"
+          ],
+          "tinta": {
+            "tincture": "gules"
+          }
+        },
+        "occhi": {
+          "elemento": [
+            "path4096-5-3-7-2-7-2-7-9-4-7-0-5-0",
+            "path4178-5-8-8-6-0-2-8-1-8-1-0-6-0",
+            "path4149-2-3-5-7-5-7-3-3-9-7-8-9-4"
+          ],
+          "chiaro": [
+            "#ffffff"
+          ],
+          "medio": [
+            "#ececec"
+          ],
+          "tinta": {
+            "tincture": "argent"
+          }
+        },
+        "iride": {
+          "elemento": "path4125-29-0-8-1-6-1-2-6-5-8-6-7-4",
+          "bordo": [
+            "#806600"
+          ],
+          "tinta": {
+            "tincture": "or"
+          }
+        },
+        "pupilla": {
+          "elemento": "path4149-3-8-9-1-3-2-42-1-0-7-7-2-1-7",
+          "bordo": [
+            "#554400"
+          ],
+          "tinta": {
+            "tincture": "sable"
+          }
+        },
+        "contorno occhi": {
+          "elemento": [
+            "path4096-7-5-4-8-9-0-39-7-9-8-8-9-3-6",
+            "path3477-9-0-3-9-4-7-5-4-1-0-2-7-5-3-1"
+          ],
+          "chiaro": [
+            "#a6a08a"
+          ],
+          "bordo": [
+            "#918a6f"
+          ],
+          "tinta": {
+            "tincture": "sable"
+          }
         }
       }
     },
@@ -338,15 +499,21 @@
       "author": "Sodacan",
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
-      "note": "Rimosso il ciuffo d'erba del badge; criniera e zanne restano Or.",
+      "note": "Rimosso il ciuffo d'erba del badge; corpo ricolorato per ogni tinta; setole e zoccoli Sable fissi, zanne Or e lingua Gules invariati.",
       "natural": {
         "tints": {
           "corpo": {
             "tincture": "brunatre",
             "uncommon": true
+          },
+          "setole": {
+            "tincture": "sable"
+          },
+          "zoccoli": {
+            "tincture": "sable"
           }
         },
-        "note": "Al naturale: setole Brunatre, criniera e zanne Or invariati."
+        "note": "Al naturale: corpo Brunatre, setole e zoccoli Sable; zanne Or e lingua Gules invariati."
       },
       "parts": {
         "corpo": {
@@ -368,6 +535,44 @@
             "#918a6f",
             "#605c4a"
           ]
+        },
+        "setole": {
+          "gruppo": "g5234",
+          "chiaro": [
+            "#fff6d5"
+          ],
+          "medio": [
+            "#f6e078"
+          ],
+          "bordo": [
+            "#aa8800"
+          ],
+          "tinta": {
+            "tincture": "sable"
+          }
+        },
+        "zoccoli": {
+          "gruppo": [
+            "g4985",
+            "g4939",
+            "g4771",
+            "g11353-9-0-8-1"
+          ],
+          "chiaro": [
+            "#f8ec9c"
+          ],
+          "medio": [
+            "#f6e078"
+          ],
+          "scuro": [
+            "#ebd25d"
+          ],
+          "bordo": [
+            "#806600"
+          ],
+          "tinta": {
+            "tincture": "sable"
+          }
         }
       }
     },
@@ -412,24 +617,167 @@
       "key": "viverna",
       "name": "Viverna",
       "file": "viverna.svg",
-      "sources": [
-        "vert"
-      ],
       "origin": "Braganca Dragon.svg (derivato da Coat of Arms of Catherine of Braganza.svg di Sodacan)",
       "url": "https://commons.wikimedia.org/wiki/File:Braganca_Dragon.svg",
       "author": "Sodacan (originale), Eugenio Hansen, OFS (derivato)",
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
-      "note": "Invariato rispetto all'originale; lingua e artigli restano Gules.",
+      "note": "Ricolorato per ogni tinta; corna e placche ventrali Buff, spine e artigli Sable, lingua Gules e denti Argent fissi in tutte le tinte.",
       "natural": {
-        "steps": [
-          {
-            "source": "vert",
+        "tints": {
+          "corpo": {
             "tincture": "orange",
             "uncommon": true
+          },
+          "corna": {
+            "tincture": "buff",
+            "uncommon": true
+          },
+          "placche": {
+            "tincture": "buff",
+            "uncommon": true
+          },
+          "spine": {
+            "tincture": "sable"
+          },
+          "artigli": {
+            "tincture": "sable"
+          },
+          "lingua": {
+            "tincture": "gules"
+          },
+          "denti": {
+            "tincture": "argent"
           }
-        ],
-        "note": "Al naturale: creatura fantastica, scelta a contrasto (drago di fuoco) con la palette non comune Orange; lingua e artigli Gules invariati."
+        },
+        "note": "Al naturale: corpo Orange (drago di fuoco), corna e placche ventrali Buff, spine e artigli Sable, lingua Gules, denti Argent."
+      },
+      "parts": {
+        "corpo": {
+          "chiaro": [
+            "#2cc66d"
+          ],
+          "medio": [
+            "#2ca05a",
+            "#2cb062"
+          ],
+          "scuro": [
+            "#256f3d",
+            "#2b7743",
+            "#2c844c",
+            "#318951",
+            "#2c9052"
+          ],
+          "bordo": [
+            "#005522",
+            "#055b27"
+          ]
+        },
+        "corna": {
+          "gruppo": [
+            "g7617-3-9",
+            "g8929-2"
+          ],
+          "chiaro": [
+            "#2cc66d"
+          ],
+          "medio": [
+            "#2ca05a",
+            "#2cb062"
+          ],
+          "scuro": [
+            "#2c844c"
+          ],
+          "bordo": [
+            "#005522"
+          ],
+          "tinta": {
+            "tincture": "buff",
+            "uncommon": true
+          }
+        },
+        "placche": {
+          "gruppo": [
+            "g13441",
+            "g13476"
+          ],
+          "chiaro": [
+            "#2cc66d"
+          ],
+          "scuro": [
+            "#2cb062"
+          ],
+          "tinta": {
+            "tincture": "buff",
+            "uncommon": true
+          }
+        },
+        "spine": {
+          "gruppo": "g10676",
+          "chiaro": [
+            "#2cb062"
+          ],
+          "medio": [
+            "#2ca05a"
+          ],
+          "bordo": [
+            "#005522"
+          ],
+          "tinta": {
+            "tincture": "sable"
+          }
+        },
+        "artigli": {
+          "gruppo": [
+            "g12056-3-3-3-01",
+            "g12056-3-3-3"
+          ],
+          "chiaro": [
+            "#ee6c6c"
+          ],
+          "medio": [
+            "#e94545"
+          ],
+          "scuro": [
+            "#ce0f25"
+          ],
+          "bordo": [
+            "#800000"
+          ],
+          "tinta": {
+            "tincture": "sable"
+          }
+        },
+        "lingua": {
+          "gruppo": "g10906-2",
+          "chiaro": [
+            "#e9001a"
+          ],
+          "medio": [
+            "#d80000"
+          ],
+          "scuro": [
+            "#c40000"
+          ],
+          "bordo": [
+            "#aa0000"
+          ],
+          "tinta": {
+            "tincture": "gules"
+          }
+        },
+        "denti": {
+          "gruppo": "g10798-2",
+          "chiaro": [
+            "#ffffff"
+          ],
+          "bordo": [
+            "#999999"
+          ],
+          "tinta": {
+            "tincture": "argent"
+          }
+        }
       }
     },
     {
@@ -465,7 +813,7 @@
       "author": "autore non indicato su Commons (estratto da Coat of Arms of Halszany, Belarus)",
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
-      "note": "Sodacanizzato: sfumature sostituite da tre toni piatti, più ombre profonde e luci; contorno più spesso, diviso per parte; sagome originali. Manto e coda serpente prendono la tinta. Pelle Carnation (contorno compreso), capelli Buff, arco Brunatre e punta di freccia Or sono fissi in tutte le tinte.",
+      "note": "Sodacanizzato: sfumature sostituite da tre toni piatti, più ombre profonde e luci; contorno più spesso, diviso per parte; sagome originali. Manto e coda serpente prendono la tinta. Pelle Carnation (contorno compreso), capelli Buff, arco Brunatre, punta di freccia Or e zoccoli Sable sono fissi in tutte le tinte.",
       "natural": {
         "tints": {
           "corpo": {
@@ -487,9 +835,12 @@
           "freccia": {
             "tincture": "eisenfarbe",
             "uncommon": true
+          },
+          "zoccoli": {
+            "tincture": "sable"
           }
         },
-        "note": "Al naturale: manto baio Brunatre, pelle e mani Carnation, capelli Buff, arco di legno Brunatre, punta di freccia Eisenfarbe."
+        "note": "Al naturale: manto baio Brunatre, pelle e mani Carnation, capelli Buff, arco di legno Brunatre, punta di freccia Eisenfarbe, zoccoli Sable."
       },
       "parts": {
         "corpo": {
@@ -573,6 +924,26 @@
           "bordo": [
             "#806010"
           ]
+        },
+        "zoccoli": {
+          "gruppo": [
+            "zoccolo-3093",
+            "zoccolo-3165",
+            "zoccolo-3219",
+            "zoccolo-3273"
+          ],
+          "chiaro": [
+            "#e5e5e5"
+          ],
+          "scuro": [
+            "#cccccc"
+          ],
+          "bordo": [
+            "#000000"
+          ],
+          "tinta": {
+            "tincture": "sable"
+          }
         }
       }
     },
@@ -983,15 +1354,24 @@
       "author": "ProfAuthor (cavallo da Arms of Kent County Council di Fenn-O-maniC, a sua volta da Arms of Mark Phillips)",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "note": "Estratto il solo cavallo rampante dello scudo; geometria invariata. Il manto prende la tinta.",
+      "note": "Estratto il solo cavallo rampante dello scudo; geometria invariata. Il manto prende la tinta; occhi (bianco e pupilla) e zoccoli Sable sono fissi in tutte le tinte.",
       "natural": {
         "tints": {
           "corpo": {
             "tincture": "brunatre",
             "uncommon": true
+          },
+          "occhi": {
+            "tincture": "argent"
+          },
+          "pupilla": {
+            "tincture": "sable"
+          },
+          "zoccoli": {
+            "tincture": "sable"
           }
         },
-        "note": "Al naturale: manto Brunatre."
+        "note": "Al naturale: manto Brunatre, occhi Argent e Sable, zoccoli Sable."
       },
       "parts": {
         "corpo": {
@@ -1007,6 +1387,53 @@
           "bordo": [
             "#666666"
           ]
+        },
+        "occhi": {
+          "elemento": [
+            "path4096-2-3-4-6-3-4-9-1-4-6-9-1-8-5-2",
+            "path4149-0-4-1-0-9-1-0-9-7-4-9-1-7-3-4"
+          ],
+          "chiaro": [
+            "#ffffff"
+          ],
+          "bordo": [
+            "#666666"
+          ],
+          "tinta": {
+            "tincture": "argent"
+          }
+        },
+        "pupilla": {
+          "elemento": "path4149-3-9-1-5-0-0-0-01-5-5-0-2-4-7-9-6",
+          "bordo": [
+            "#666666"
+          ],
+          "tinta": {
+            "tincture": "sable"
+          }
+        },
+        "zoccoli": {
+          "gruppo": [
+            "g6682-9-4-2-8",
+            "g6682-7-1",
+            "g6682-2-1",
+            "g6682-9-4-2"
+          ],
+          "chiaro": [
+            "#ffffff"
+          ],
+          "medio": [
+            "#f0f0ec"
+          ],
+          "scuro": [
+            "#d5d5d0"
+          ],
+          "bordo": [
+            "#666666"
+          ],
+          "tinta": {
+            "tincture": "sable"
+          }
         }
       }
     }
