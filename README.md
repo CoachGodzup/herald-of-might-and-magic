@@ -16,7 +16,7 @@ Si aprono direttamente nel browser (doppio clic sul file):
 | [`mock/plancia.html`](mock/plancia.html) | **Battaglia** contro il computer o in due sullo stesso schermo: truppe numerate, una torre per squadra, magie con una riserva di mana. Avversario e mappa generati da un seed riutilizzabile (`#seed=...`). |
 | [`mock/campioni.html`](mock/campioni.html) | **Prototipo Campioni**: una pedina per figura con poca salute, spinte e urti, e si sceglie chi muovere. Usa l'ultimo scudo salvato; i colori delle figure non danno bonus, capi e magie sì. Regole in `mock/campioni.js`, prove con `node tools/campioni.mjs`. |
 
-**Sono collegati**: nell'editor il pulsante **Gioca** salva lo stemma e apre la plancia con la compagnia appena creata; dalla plancia **Modifica scudo** (nel menu e a fine partita) riporta all'editor con lo stemma e la compagnia correnti. Lo stesso collegamento funziona anche via `localStorage` (ultimo stemma salvato).
+**Sono collegati**: nell'editor il pulsante **Gioca** salva lo stemma e apre la plancia con la compagnia appena creata; dalla plancia **Modifica scudo** (nel menu e a fine partita) riporta all'editor con lo stemma e la compagnia correnti. Lo stesso collegamento funziona anche via `localStorage` (ultimo stemma salvato). Per l'editor in modalità Campioni si può usare `?campioni` oppure `?modalita=campioni`; di default (o con `?modalita=plancia`) vale la plancia classica.
 
 Per avviarli in locale c'è un `Makefile`: `make start` apre il server su `http://localhost:8000` e l'editor nel browser (`make stop` lo ferma); `make serve` lo avvia in primo piano. `make help` elenca anche test, golden e bilanciamento.
 

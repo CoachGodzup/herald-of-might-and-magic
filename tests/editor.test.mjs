@@ -90,6 +90,17 @@ test('Campioni: la scheda scudo mostra i valori del prototipo, i capi e le magie
   await done(p);
 });
 
+test('Campioni: funziona anche con il parametro esplicito ?modalita=campioni', async () => {
+  const p = await browser.newPage();
+  await p.goto(mockUrl('creazione-scudo.html') + '?modalita=campioni');
+  await p.key('Escape'); await p.click(field(0));
+  assert.deepEqual(await p.eval(() => [...document.querySelectorAll('.sheet dl > div dt')].map(d => d.textContent)), ['Pedine', 'Attacco', 'Salute', 'Velocità', 'Raggio']);
+  await p.key('Escape');
+  const load = p.nextLoad(); await p.click('#btnPlay'); await p.click('#goCpu'); await load;
+  assert.match(await p.eval(() => location.pathname), /campioni\.html$/);
+  await done(p);
+});
+
 test('uno scudo salvato con le creature di prima si apre lo stesso', async () => {
   const old = { forma: 'bipartito', nome: 'Vecchia', campi: [{ cre: 'fante', animale: 'oro', nat: false, sfondo: 'rosso', pedine: 3, slot: 4, vuoti: 1 }, { cre: null, animale: 'rosso', nat: false, sfondo: 'oro', pedine: 0, slot: 4, vuoti: 4 }] };
   const hash = '#stemma=' + Buffer.from(JSON.stringify(old)).toString('base64url');

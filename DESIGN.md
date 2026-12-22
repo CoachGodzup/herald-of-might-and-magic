@@ -183,7 +183,7 @@ Ogni capo costa **1 di salute a ogni pedina** (mai alla torre) e vale per tutte 
 ## 6. Interfaccia
 
 - **Aspetto**: tutto è un oggetto sul tavolo. Finestre in cornice di legno con angoli dorati, pulsanti intagliati (dorato solo quello principale), schede di pergamena, sigillo di ceralacca per chiudere, icone piene da gioco da tavolo. Niente angoli tondi, ombre da sito o interruttori barrati. Lo stile sta in `mock/ui.css`.
-- **Editor**: uno scudo gigante da cliccare. Ogni campo apre un popup con figure divise per ruolo, scheda, colore, sfondo. Tutorial in 4 schede, riaperto dal pulsante *?*.
+- **Editor**: uno scudo gigante da cliccare. Ogni campo apre un popup con figure divise per ruolo, scheda, colore, sfondo. Tutorial in 4 schede, riaperto dal pulsante *?*. Con `?campioni` o `?modalita=campioni` mostra le regole di Campioni e **Gioca** apre `campioni.html`; default `plancia.html` (`?modalita=plancia`).
 - **Battaglia**: la plancia è la scena e riempie lo spazio, senza cornice attorno. In alto squadre, ordine dei turni e salute delle due torri; in basso la truppa puntata, le magie e *Attendi*. Su ogni truppa il numero di creature. Una sola frase di suggerimento, con danni e caduti previsti.
 - **Due modi di giocare**: *Gioca* chiede se sfidare il computer o giocare in due sullo stesso schermo. In due la squadra 2 disegna il suo scudo dopo la prima; in battaglia magie, suggerimenti e comandi sono di chi ha il turno, con un terzo di secondo di pausa al cambio di mano. *Nuova battaglia* tiene gli scudi e cambia mappa.
 - **Avversario**: generato da un seed (`#seed=...`); `classico` è sempre Casa del Cinghiale.

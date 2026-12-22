@@ -230,7 +230,7 @@ h3{font-size:1rem;margin:12px 0 6px}
 (() => {
   'use strict';
 
-  const CAMP = /^\?campioni/.test(location.search) ? window.Campioni : null;   // editor aperto dal prototipo Campioni
+  const CAMP = /^\?(campioni\b|modalita=campioni\b)/.test(location.search) ? window.Campioni : null;   // editor aperto dal prototipo Campioni (?campioni o ?modalita=campioni)
   const SHIELD_PATH = 'M 40 22 H 260 V 160 C 260 250 205 316 150 344 C 95 316 40 250 40 160 Z';
 
   /* Token colorati 96×96 (6 tinte + al naturale) generati con tools/build-bestiary-tokens.py: 3 sfumature Sodacan + Outline */
@@ -716,7 +716,7 @@ h3{font-size:1rem;margin:12px 0 6px}
     renderSeed();
     try { localStorage.setItem(team === 2 ? STEM2_KEY : STEM_KEY, JSON.stringify(compactState())); } catch (e) {}
   }
-  const PLANCIA = /^\?campioni/.test(location.search) ? 'campioni.html' : 'plancia.html';      // dal prototipo si torna al prototipo
+  const PLANCIA = CAMP ? 'campioni.html' : 'plancia.html';      // dal prototipo si torna al prototipo
   const pack = o => b64urlEncode(JSON.stringify(o));
   function play() {
     save();
