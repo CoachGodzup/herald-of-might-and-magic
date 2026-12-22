@@ -711,6 +711,6 @@
     return to && to.d ? to : null;
   }
 
-  globalThis.Campioni = { CREATURES, ROSTER, FORMS, COMP, FOCUS, DIFFICULTY, MAX_ROUNDS, RECRUIT_EVERY, TINTS, on, company, hashSeed, randomSeed, opponentFromSeed, COLS, ROWS, HW, HH, FL, PR, VBW, VBH, hexCenter, key, inBoard, neighbors, hexDist,
+  globalThis.Campioni = { CREATURES, ROSTER, FORMS, PER_FIGURA, COMP, FOCUS, DIFFICULTY, MAX_ROUNDS, RECRUIT_EVERY, TINTS, on, company, hashSeed, randomSeed, opponentFromSeed, COLS, ROWS, HW, HH, FL, PR, VBW, VBH, hexCenter, key, inBoard, neighbors, hexDist,
     TERRAIN, makeMap, isWall, newGame, startRound, unitById, unitAt, alive, towerOf, ready, canAct, sideOf, activeUnit, reachable, canHit, isStone, targetsOf, CAPI, CAPO_COSTO, SITE, siteAt, SPELLS, MANA_MAX, DIRS, magie, spellCells, spellTargets, canCast, cast, warded, burning, shove, lineCells, treeCells, stompTargets, outcome, closeHit, select, move, undo, attack, endMove, plan, retreat, hearts };
 })();

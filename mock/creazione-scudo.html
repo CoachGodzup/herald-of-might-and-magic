@@ -225,10 +225,12 @@ h3{font-size:1rem;margin:12px 0 6px}
 <script src="icone.js"></script>
 <script src="capo.js"></script>
 <script src="audio.js"></script>
+<script src="campioni.js"></script>
 <script>
 (() => {
   'use strict';
 
+  const CAMP = /^\?campioni/.test(location.search) ? window.Campioni : null;   // editor aperto dal prototipo Campioni
   const SHIELD_PATH = 'M 40 22 H 260 V 160 C 260 250 205 316 150 344 C 95 316 40 250 40 160 Z';
 
   /* Token colorati 96×96 (6 tinte + al naturale) generati con tools/build-bestiary-tokens.py: 3 sfumature Sodacan + Outline */
@@ -318,6 +320,16 @@ h3{font-size:1rem;margin:12px 0 6px}
     return s;
   }
   const swayText = (tid, cre) => cre && TINT_FX[tid].vel && CREATURES[cre].lento ? ['nessun effetto su chi è lento'] : Object.entries(TINT_FX[tid]).map(([k, d]) => `${d > 0 ? '+' : '−'}${Math.abs(d)}${k === 'vel' ? '' : '%'} ${SWAY_NAME[k]}`);
+  const capoCost = CAMP ? CAMP.CAPO_COSTO : CAPO_COSTO;
+  const capoText = k => (CAMP ? CAMP.CAPI[k]?.text : CAPI[k]?.text) || '';
+  /* In Campioni ogni figura mette due pedine, i colori non cambiano i valori e il capo costa 1 di salute */
+  function campStats(cre, capo) {
+    const D = CAMP.CREATURES[cre], K = capo ? CAMP.CAPI[capo] || {} : {};
+    const cuori = Math.max(1, D.cuori + CAMP.FORMS[state.form].bonus - (capo ? CAMP.CAPO_COSTO : 0));
+    const danno = D.range ? D.danno + (K.mira || 0) : D.danno + (K.lama || 0);
+    const vel = D.vel + (D.vel ? (D.fermo && K.passiLento != null ? K.passiLento : K.passi || 0) : 0);
+    return { danno, cuori, vel, range: D.range || 1 };
+  }
 
   const FORMS = {
     semplice:      { label:'Un campo, 3 truppe uguali e una magia forte',   fields:1, figures:3, bulk:1.18, cut:'' },
@@ -409,7 +421,7 @@ h3{font-size:1rem;margin:12px 0 6px}
         ${inner}${rect('class="glow"')}${rect('class="veil"')}</g>`;
     });
     svg.innerHTML = `<defs>${DEFS}${clips}</defs>
-      <g clip-path="url(#shieldClip)">${fields}${f.cut ? `<path d="${K ? Capo.taglio(f.cut) : f.cut}" stroke="#3a2a12" stroke-width="3" pointer-events="none"/>` : ''}${K ? chief(`${Capo.fascia(K, SODACAN_TOKENS.aquila.nero)}<rect class="glow" width="300" height="80"/>`, `${K.name}: ${K.text}`) : ''}</g>
+      <g clip-path="url(#shieldClip)">${fields}${f.cut ? `<path d="${K ? Capo.taglio(f.cut) : f.cut}" stroke="#3a2a12" stroke-width="3" pointer-events="none"/>` : ''}${K ? chief(`${Capo.fascia(K, SODACAN_TOKENS.aquila.nero)}<rect class="glow" width="300" height="80"/>`, `${K.name}: ${capoText(state.capo)}`) : ''}</g>
       <g fill="none" stroke-linejoin="round" pointer-events="none"><path d="${SHIELD_PATH}" stroke="#3a2a12" stroke-width="15"/><path d="${SHIELD_PATH}" stroke="url(#rim)" stroke-width="11"/><path d="${SHIELD_PATH}" stroke="#3a2a12" stroke-width="1.5"/></g>
       ${K ? '' : chief('<path d="M84 15 H216 L208 26 L216 37 H84 L92 26 Z" fill="#e9b93c" stroke="#3a2a12" stroke-width="2"/><path class="glow" d="M84 15 H216 L208 26 L216 37 H84 L92 26 Z"/><text x="150" y="30" text-anchor="middle">Aggiungi un capo</text>', 'Aggiungi un capo allo scudo', ' tag')}`;
     if (focused !== null) focusField(focused);
@@ -419,9 +431,12 @@ h3{font-size:1rem;margin:12px 0 6px}
   const focusField = i => { const el = $('shield').querySelector(`[data-i="${i}"]`); if (el) el.focus({ preventScroll:true }); };
 
   function renderForms() {
-    $('forms').innerHTML = Object.entries(FORMS).map(([key, f]) =>
-      `<button type="button" class="chunk" data-form="${key}" aria-pressed="${state.form === key}" aria-label="${f.label}" title="${f.label}">
-        <svg viewBox="30 12 240 342" aria-hidden="true"><g clip-path="url(#shieldClip)"><rect width="300" height="360" fill="#fffaeb"/><path d="${f.cut || 'M0 0'}" stroke="#2a2118" stroke-width="20"/></g><path d="${SHIELD_PATH}" fill="none" stroke="#2a2118" stroke-width="20" stroke-linejoin="round"/></svg></button>`).join('');
+    const labelOf = key => CAMP ? ({ semplice:'Un campo, 3 figure uguali (6 pedine) e una magia forte', bipartito:'Due campi, 2 figure ciascuno (4 pedine) e due magie', quadripartito:'Quattro campi, 1 figura ciascuno (2 pedine) e quattro magie' }[key]) : FORMS[key].label;
+    $('forms').innerHTML = Object.entries(FORMS).map(([key, f]) => {
+      const label = labelOf(key);
+      return `<button type="button" class="chunk" data-form="${key}" aria-pressed="${state.form === key}" aria-label="${label}" title="${label}">
+        <svg viewBox="30 12 240 342" aria-hidden="true"><g clip-path="url(#shieldClip)"><rect width="300" height="360" fill="#fffaeb"/><path d="${f.cut || 'M0 0'}" stroke="#2a2118" stroke-width="20"/></g><path d="${SHIELD_PATH}" fill="none" stroke="#2a2118" stroke-width="20" stroke-linejoin="round"/></svg></button>`;
+    }).join('');
   }
 
   /* ---------- Mini tutorial ---------- */
@@ -441,6 +456,13 @@ h3{font-size:1rem;margin:12px 0 6px}
       art: () => `${token('torre', 'nat')}`,
       text:'Vinci se cade la torre nemica, o se elimini tutte le truppe. La torre tira a chi si avvicina, cura le truppe amiche accanto e ogni tre round manda una piccola recluta.' }
   ];
+  if (CAMP) {
+    TUTORIAL[0].text = 'Ogni figura che disegni scende in campo come due pedine. Scegli una forma: tre figure uguali, due coppie o quattro figure diverse.';
+    TUTORIAL[1].art = () => ['rosso', 'oro', 'azzurro'].map(t => `<div class="trait">${token('leone', t)}</div>`).join('');
+    TUTORIAL[1].text = 'In Campioni il colore della figura non cambia i valori: serve a darle un aspetto, e deve restare diverso dallo sfondo.';
+    TUTORIAL[2].text = 'I metalli proteggono, gli smalti attaccano. Più scudo occupa un colore, più la sua magia è forte: costa quanto la sua forza e si lancia al posto dell\'attacco di una pedina. Guadagni 1 mana a round.';
+    TUTORIAL[3].text = 'Vinci se cade la torre nemica o se elimini tutte le pedine. La torre tira a chi si avvicina, cura le pedine accanto e ogni tre round manda una recluta.';
+  }
   let tut = -1;
   function showTut(i, focus = true) {
     tut = i;
@@ -475,11 +497,11 @@ h3{font-size:1rem;margin:12px 0 6px}
 
   function renderCapo(pop) {
     const key = pop.contains(document.activeElement) ? document.activeElement.dataset.key : null;
-    const row = (k, name, text, art, cost) => `<button type="button" class="capo" data-key="k:${k}" aria-pressed="${(state.capo || 'no') === k}"><svg viewBox="0 0 40 40" aria-hidden="true">${art}</svg><span><b>${name}</b><small>${text}</small></span>${cost ? `<span class="down" role="img" aria-label="costa ${cost}% della salute">−${cost}%${icona('salute')}</span>` : ''}</button>`;
+    const row = (k, name, text, art, cost) => `<button type="button" class="capo" data-key="k:${k}" aria-pressed="${(state.capo || 'no') === k}"><svg viewBox="0 0 40 40" aria-hidden="true">${art}</svg><span><b>${name}</b><small>${text}</small></span>${cost ? `<span class="down" role="img" aria-label="costa ${cost}${CAMP ? ' di' : '% della'} salute">−${cost}${CAMP ? '' : '%'}${icona('salute')}</span>` : ''}</button>`;
     pop.innerHTML = `<div class="pop-h"><h2 id="popTitle" class="titolo">Il capo</h2><button type="button" class="sigillo" data-key="x" aria-label="Chiudi">×</button></div>
-      <p class="pop-note">Un vantaggio per tutto l'esercito. Costa sempre il 20% della salute di ogni truppa.</p>
-      <div class="capi">${Object.entries(CAPI).map(([k, K]) => row(k, K.name, cap(K.text), `<rect width="40" height="40" fill="${K.bg}"/>${Capo.insegna(K, SODACAN_TOKENS.aquila.nero, 20, 20, 34)}`, CAPO_COSTO)).join('')}
-      ${row('no', 'Nessun capo', 'Nessun vantaggio, salute piena', '<rect x="1.5" y="1.5" width="37" height="37" fill="none" stroke="#8a7650" stroke-width="2" stroke-dasharray="5 4"/>')}</div>`;
+      <p class="pop-note">${CAMP ? "Un vantaggio per tutto l'esercito. Costa sempre 1 di salute a ogni pedina." : "Un vantaggio per tutto l'esercito. Costa sempre il 20% della salute di ogni truppa."}</p>
+      <div class="capi">${Object.entries(CAPI).map(([k, K]) => row(k, K.name, cap(capoText(k)), `<rect width="40" height="40" fill="${K.bg}"/>${Capo.insegna(K, SODACAN_TOKENS.aquila.nero, 20, 20, 34)}`, capoCost)).join('')}
+      ${row('no', 'Nessun capo', CAMP ? 'Nessun vantaggio, salute piena' : 'Nessun vantaggio, salute piena', '<rect x="1.5" y="1.5" width="37" height="37" fill="none" stroke="#8a7650" stroke-width="2" stroke-dasharray="5 4"/>')}</div>`;
     if (key) pop.querySelector(`[data-key="${key}"]`)?.focus({ preventScroll:true });
   }
 
@@ -494,32 +516,50 @@ h3{font-size:1rem;margin:12px 0 6px}
     const img = (cre, t) => `<img src="${SODACAN_TOKENS[cre][t]}" alt="">`;
 
     const beasts = Object.entries(ROLES).map(([role, label]) => `<div class="role" role="group" aria-label="${label}"><h3>${label}</h3>` + Object.entries(CREATURES).filter(([, k]) => k.ruolo === role).map(([id, k]) =>
-      tile('c:' + id, f.creature === id, k.name, `<span class="pic" style="background:${bg.hex}">${img(id, tokenOf(f))}</span>`, `title="${k.abil}"`)).join('') + '</div>').join('');
+      tile('c:' + id, f.creature === id, k.name, `<span class="pic" style="background:${bg.hex}">${img(id, tokenOf(f))}</span>`, `title="${CAMP ? CAMP.CREATURES[id].abil : k.abil}"`)).join('') + '</div>').join('');
 
-    const n = sizeOf(f.creature), tid = f.nat ? null : f.tint, st = statsOf(f.creature, tid, state.capo), nat = statsOf(f.creature, null), K = CAPI[state.capo];
-    const stats = [['Truppa', n, '', 'truppa'], ['Attacco', Math.round(n * st.forza), 'forza', 'attacco'], ['Salute', Math.round(n * st.res), 'res', 'salute'], ['Velocità', st.vel, 'vel', 'velocita'], ['Raggio', c.range || 1, '', 'tiro']];
+    const tid = f.nat ? null : f.tint, K = CAPI[state.capo];
+    const st = CAMP ? campStats(f.creature, state.capo) : statsOf(f.creature, tid, state.capo), nat = CAMP ? campStats(f.creature, null) : statsOf(f.creature, null);
+    const n = CAMP ? form().figures * CAMP.PER_FIGURA : sizeOf(f.creature);
+    const stats = CAMP
+      ? [['Pedine', n, '', 'truppa'], ['Attacco', st.danno, 'danno', 'attacco'], ['Salute', st.cuori, 'cuori', 'salute'], ['Velocità', st.vel, 'vel', 'velocita'], ['Raggio', st.range, '', 'tiro']]
+      : [['Truppa', n, '', 'truppa'], ['Attacco', Math.round(n * st.forza), 'forza', 'attacco'], ['Salute', Math.round(n * st.res), 'res', 'salute'], ['Velocità', st.vel, 'vel', 'velocita'], ['Raggio', c.range || 1, '', 'tiro']];
+    const abil = CAMP ? CAMP.CREATURES[f.creature].abil : c.abil;
+    const colorText = CAMP
+      ? (f.nat ? 'al naturale, nessun effetto sui valori' : `${dot(f.tint)}, in Campioni il colore non cambia i valori`)
+      : (f.nat ? 'al naturale, nessun cambio' : `${dot(f.tint)}, ${swayText(f.tint, f.creature).join(', ')}`);
+    const capoLine = K ? CAMP
+      ? `<p><strong>${K.name}:</strong> ${capoText(state.capo)}, −${capoCost} salute</p>`
+      : `<p><strong>${K.name}:</strong> ${K.text}, −${CAPO_COSTO}% salute</p>` : '';
     const sheet = `<div class="sheet"><dl>${stats.map(([k, v, id, ico]) => `<div${id && st[id] !== nat[id] ? ` class="${st[id] > nat[id] ? 'up' : 'down'}"` : ''}>${icona(ico)}<dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-      <p>${c.abil}</p><p>${ROLE_HINT[c.ruolo]}</p>
-      <p><strong>Colore:</strong> ${f.nat ? 'al naturale, nessun cambio' : `${dot(f.tint)}, ${swayText(f.tint, f.creature).join(', ')}`}</p>${K ? `<p><strong>${K.name}:</strong> ${K.text}, −${CAPO_COSTO}% salute</p>` : ''}</div>`;
+      <p>${abil}</p><p>${ROLE_HINT[c.ruolo]}</p>
+      <p><strong>Colore:</strong> ${colorText}</p>${capoLine}</div>`;
 
+    const tintTitle = t => t === 'nat'
+      ? (CAMP ? 'Al naturale: nessun effetto sui valori' : 'Al naturale: nessun cambio')
+      : CAMP ? `${cap(T[t].it)}: nessun effetto sui valori in Campioni` : `${cap(T[t].it)}: ${swayText(t, f.creature).join(', ')}`;
     const tints = `<h3>Colore</h3><div class="grid tints">` + [...ORDER, 'nat'].map(t =>
-      tile('t:' + t, tokenOf(f) === t, t === 'nat' ? 'Natura' : cap(T[t].it), `<span class="pic">${img(f.creature, t)}</span><span class="sway">${t === 'nat' ? '–' : Object.entries(tintFx(f.creature, t)).map(swayIcon).join('')}</span>`,
-        `title="${t === 'nat' ? 'Al naturale: nessun cambio' : `${cap(T[t].it)}: ${swayText(t, f.creature).join(', ')}`}"`)).join('') + '</div>';
+      tile('t:' + t, tokenOf(f) === t, t === 'nat' ? 'Natura' : cap(T[t].it), `<span class="pic">${img(f.creature, t)}</span><span class="sway">${t === 'nat' || CAMP ? '–' : Object.entries(tintFx(f.creature, t)).map(swayIcon).join('')}</span>`,
+        `title="${tintTitle(t)}"`)).join('') + '</div>';
 
+    const magicName = t => CAMP ? CAMP.SPELLS[t].name : T[t].magic;
     const grounds = ORDER.map(t => {
       const same = !f.nat && t === f.tint;
-      return tile('b:' + t, f.bg === t, T[t].magic,
+      return tile('b:' + t, f.bg === t, magicName(t),
         `<svg viewBox="26 8 248 350" aria-hidden="true"><path d="${SHIELD_PATH}" fill="${T[t].hex}"/>${T[t].pat ? `<path d="${SHIELD_PATH}" fill="url(#pat-${T[t].pat})"/>` : ''}<path class="edge" d="${SHIELD_PATH}" fill="none" stroke="#8a7650" stroke-width="10"/></svg>`,
-        `aria-label="Sfondo ${T[t].it}, magia ${T[t].magic}" title="${same ? 'È già il colore dell\'animale' : `${cap(T[t].it)}: ${T[t].spell}`}"${same ? ' disabled' : ''}`);
+        `aria-label="Sfondo ${T[t].it}, magia ${magicName(t)}" title="${same ? 'È già il colore dell\'animale' : CAMP ? `${cap(T[t].it)}: ${magicName(t)}` : `${cap(T[t].it)}: ${T[t].spell}`}"${same ? ' disabled' : ''}`);
     }).join('');
 
+    const sp = CAMP ? CAMP.SPELLS[f.bg] : null;
     pop.innerHTML = `<div class="pop-h"><h2 id="popTitle" class="titolo">${beastName(f)}</h2><button type="button" class="sigillo" data-key="x" aria-label="Chiudi">×</button></div>
       <div class="beasts">${beasts}</div>
       ${sheet}
       ${tints}
       <h3>Sfondo e magia</h3><div class="grid grounds">${grounds}</div>
       <div class="spell">
-        <p><strong>${bg.spell}</strong> <span class="stars" role="img" aria-label="livello ${lvl} su ${MAX_LEVEL}">${'★'.repeat(lvl)}<i>${'★'.repeat(MAX_LEVEL - lvl)}</i></span> ${EFFECT[bg.effect](bg, bg.vals[lvl - 1])}</p>
+        ${CAMP
+          ? `<p><strong>${sp.name}</strong> <span class="stars" role="img" aria-label="livello ${lvl} su ${MAX_LEVEL}">${'★'.repeat(lvl)}<i>${'★'.repeat(MAX_LEVEL - lvl)}</i></span> ${sp.text(lvl)} <small>forza ${lvl} · ${lvl} mana</small></p>`
+          : `<p><strong>${bg.spell}</strong> <span class="stars" role="img" aria-label="livello ${lvl} su ${MAX_LEVEL}">${'★'.repeat(lvl)}<i>${'★'.repeat(MAX_LEVEL - lvl)}</i></span> ${EFFECT[bg.effect](bg, bg.vals[lvl - 1])}</p>`}
       </div>`;
     pop.scrollTop = scroll;
     if (key) { const el = pop.querySelector(`[data-key="${key}"]`); if (el) el.focus({ preventScroll:true }); }
