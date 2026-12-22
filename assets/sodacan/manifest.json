@@ -1207,6 +1207,58 @@
       }
     },
     {
+      "key": "gigante-femmina",
+      "name": "Gigante (femmina)",
+      "file": "gigante-femmina.svg",
+      "origin": "Coat of Arms of the Principality of Schwarzburg-Rudolstadt.svg",
+      "url": "https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_the_Principality_of_Schwarzburg-Rudolstadt.svg",
+      "author": "Glasshouse (versione corrente di Doc Taxon; elementi di Sodacan e Heralder)",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "note": "Easter egg del gigante: supporter femminile estratta dallo stemma di Schwarzburg-Rudolstadt, seno coperto con una copia del gonnellino di foglie, clava del Wildman Supporter e ombreggiature Sodacan sulla pancia. Corona, cinta e copertura di foglie prendono la tinta; pelle, capelli e clava restano del colore originale.",
+      "natural": {
+        "tints": {
+          "foglie": {
+            "tincture": "tenne",
+            "uncommon": true
+          }
+        },
+        "note": "Al naturale: foglie autunnali Tenne; pelle, capelli e clava invariati."
+      },
+      "parts": {
+        "foglie": {
+          "chiaro": [
+            "#7db473",
+            "#7eb373",
+            "#75b16e",
+            "#6cac65"
+          ],
+          "medio": [
+            "#5ca558",
+            "#58a561",
+            "#59a461",
+            "#5ca459",
+            "#5aa357",
+            "#54a051",
+            "#579d54",
+            "#589c55",
+            "#42a465"
+          ],
+          "scuro": [
+            "#509669",
+            "#519569",
+            "#50965d",
+            "#51955d"
+          ],
+          "bordo": [
+            "#338000",
+            "#3b5625",
+            "#165016"
+          ]
+        }
+      }
+    },
+    {
       "key": "cavaliere",
       "name": "Cavaliere",
       "file": "cavaliere.svg",

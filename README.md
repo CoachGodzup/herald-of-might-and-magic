@@ -36,7 +36,7 @@ mock/capo.js                     # la fascia in cima allo scudo, disegnata per e
 assets/insegne/                  # insegne dei capi, da stemmi di Wikimedia Commons (tools/build-insegne.py)
 mock/ui.css, mock/icone.js       # aspetto condiviso dalle due pagine: finestre, pulsanti, icone
 assets/sodacan/                  # SVG sorgente Sodacan + manifest (autori, licenze)
-assets/tokens/                   # 119 token PNG (17 creature × 6 tinte + al naturale)
+assets/tokens/                   # 126 token PNG (17 creature + gigantessa × 6 tinte + al naturale)
 assets/tokens-hd/                # gli stessi token a 512px, per lo scudo gigante dell'editor
 assets/kenney/                   # effetti delle magie, rocce, terreno, cornici e pulsanti (Kenney, CC0)
 tools/sodacan.py                 # ricoloro SVG con le palette Sodacan
@@ -73,5 +73,5 @@ Le partite di riferimento segnalano ogni cambio alle regole. Se il cambio è vol
 
 ## Licenze
 
-- **Asset grafici** (bestiario, 17 creature): SVG in **stile Sodacan** da Wikimedia Commons — Ashoppio, Sodacan e Heralder (CC BY-SA 4.0 / 3.0), LuminousityLotusWiki (CC0), Eugenio Hansen, OFS (CC BY-SA 3.0), CoachGodzup (CC BY 4.0, biscione e albero), Glasshouse (CC BY-SA 3.0), Wowthatsmeow (CC BY-SA 4.0) — ricolorati con le palette Sodacan (3 sfumature Inside + Outline; palette non comune per dettagli e *al naturale*). I derivati CC BY-SA restano CC BY-SA. Effetti e scenografia: **Kenney** (Particle Pack, Hexagon Pack), CC0. Dettagli in [`CREDITS.md`](CREDITS.md).
+- **Asset grafici** (bestiario, 17 creature): SVG in **stile Sodacan** da Wikimedia Commons — Ashoppio, Sodacan e Heralder (CC BY-SA 4.0 / 3.0), LuminousityLotusWiki (CC0), Eugenio Hansen, OFS (CC BY-SA 3.0), CoachGodzup (CC BY 4.0, biscione e albero), Glasshouse (CC BY-SA 3.0), Doc Taxon (CC BY-SA 4.0, gigantessa), Wowthatsmeow (CC BY-SA 4.0) — ricolorati con le palette Sodacan (3 sfumature Inside + Outline; palette non comune per dettagli e *al naturale*). I derivati CC BY-SA restano CC BY-SA. Effetti e scenografia: **Kenney** (Particle Pack, Hexagon Pack), CC0. Dettagli in [`CREDITS.md`](CREDITS.md).
 - **Codice e documentazione**: nessuna licenza ancora scelta; tutti i diritti riservati all'autore del repository.
