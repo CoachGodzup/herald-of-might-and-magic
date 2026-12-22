@@ -75,9 +75,10 @@ test('Campioni: la scheda scudo mostra i valori del prototipo, i capi e le magie
   await p.click(field(0));
   const sheet = () => p.eval(() => ({ stats: [...document.querySelectorAll('.sheet dl > div')].map(d => d.textContent), text: document.querySelector('.sheet').textContent }));
   let s = await sheet();
-  assert.deepEqual(s.stats.map(x => x.replace(/\d+$/, '')), ['Pedine', 'Attacco', 'Salute', 'Velocità', 'Raggio']);
-  assert.deepEqual(s.stats.map(x => x.match(/\d+$/)[0]), ['4', '2', '4', '4', '1'], 'leone: 2 attacco, 4 salute, 4 passi');
+  assert.deepEqual(s.stats.map(x => x.replace(/\d+$/, '')), ['Attacco', 'Salute', 'Velocità']);
+  assert.deepEqual(s.stats.map(x => x.match(/\d+$/)[0]), ['2', '4', '4'], 'leone: 2 attacco, 4 salute, 4 passi');
   assert.match(s.text, /in Campioni il colore non cambia i valori/);
+  assert.doesNotMatch(s.text, /Cinghiale e gigante incassano/);
   assert.match(await p.eval(() => document.querySelector('.spell').textContent), /Rogo/);
   await p.click(opt('c:arciere')); await p.key('Escape'); await p.click('.chief');
   assert.match(await p.eval(() => document.querySelector('.pop-note').textContent), /1 di salute/);
@@ -85,7 +86,7 @@ test('Campioni: la scheda scudo mostra i valori del prototipo, i capi e le magie
   assert.match(arco, /\+1 danno a chi tira/); assert.match(arco, /−1/);
   await p.click(opt('k:arco')); await p.key('Escape'); await p.click(field(0));
   s = await sheet();
-  assert.deepEqual(s.stats.map(x => x.match(/\d+$/)[0]), ['4', '3', '2', '2', '4'], 'arciere con capo d\'arco');
+  assert.deepEqual(s.stats.map(x => x.match(/\d+$/)[0]), ['3', '2', '2'], 'arciere con capo d\'arco');
   assert.match(s.text, /Capo d'arco.*−1 salute/);
   await done(p);
 });
@@ -94,7 +95,7 @@ test('Campioni: funziona anche con il parametro esplicito ?modalita=campioni', a
   const p = await browser.newPage();
   await p.goto(mockUrl('creazione-scudo.html') + '?modalita=campioni');
   await p.key('Escape'); await p.click(field(0));
-  assert.deepEqual(await p.eval(() => [...document.querySelectorAll('.sheet dl > div dt')].map(d => d.textContent)), ['Pedine', 'Attacco', 'Salute', 'Velocità', 'Raggio']);
+  assert.deepEqual(await p.eval(() => [...document.querySelectorAll('.sheet dl > div dt')].map(d => d.textContent)), ['Attacco', 'Salute', 'Velocità']);
   await p.key('Escape');
   const load = p.nextLoad(); await p.click('#btnPlay'); await p.click('#goCpu'); await load;
   assert.match(await p.eval(() => location.pathname), /campioni\.html$/);

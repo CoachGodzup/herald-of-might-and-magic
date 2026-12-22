@@ -521,10 +521,9 @@ h3{font-size:1rem;margin:12px 0 6px}
 
     const tid = f.nat ? null : f.tint, K = CAPI[state.capo];
     const st = CAMP ? campStats(f.creature, state.capo) : statsOf(f.creature, tid, state.capo), nat = CAMP ? campStats(f.creature, null) : statsOf(f.creature, null);
-    const n = CAMP ? form().figures * CAMP.PER_FIGURA : sizeOf(f.creature);
     const stats = CAMP
-      ? [['Pedine', n, '', 'truppa'], ['Attacco', st.danno, 'danno', 'attacco'], ['Salute', st.cuori, 'cuori', 'salute'], ['Velocità', st.vel, 'vel', 'velocita'], ['Raggio', st.range, '', 'tiro']]
-      : [['Truppa', n, '', 'truppa'], ['Attacco', Math.round(n * st.forza), 'forza', 'attacco'], ['Salute', Math.round(n * st.res), 'res', 'salute'], ['Velocità', st.vel, 'vel', 'velocita'], ['Raggio', c.range || 1, '', 'tiro']];
+      ? [['Attacco', st.danno, 'danno', 'attacco'], ['Salute', st.cuori, 'cuori', 'salute'], ['Velocità', st.vel, 'vel', 'velocita']]
+      : [['Truppa', sizeOf(f.creature), '', 'truppa'], ['Attacco', Math.round(sizeOf(f.creature) * st.forza), 'forza', 'attacco'], ['Salute', Math.round(sizeOf(f.creature) * st.res), 'res', 'salute'], ['Velocità', st.vel, 'vel', 'velocita'], ['Raggio', c.range || 1, '', 'tiro']];
     const abil = CAMP ? CAMP.CREATURES[f.creature].abil : c.abil;
     const colorText = CAMP
       ? (f.nat ? 'al naturale, nessun effetto sui valori' : `${dot(f.tint)}, in Campioni il colore non cambia i valori`)
@@ -533,7 +532,7 @@ h3{font-size:1rem;margin:12px 0 6px}
       ? `<p><strong>${K.name}:</strong> ${capoText(state.capo)}, −${capoCost} salute</p>`
       : `<p><strong>${K.name}:</strong> ${K.text}, −${CAPO_COSTO}% salute</p>` : '';
     const sheet = `<div class="sheet"><dl>${stats.map(([k, v, id, ico]) => `<div${id && st[id] !== nat[id] ? ` class="${st[id] > nat[id] ? 'up' : 'down'}"` : ''}>${icona(ico)}<dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-      <p>${abil}</p><p>${ROLE_HINT[c.ruolo]}</p>
+      <p>${abil}</p>${CAMP ? '' : `<p>${ROLE_HINT[c.ruolo]}</p>`}
       <p><strong>Colore:</strong> ${colorText}</p>${capoLine}</div>`;
 
     const tintTitle = t => t === 'nat'
