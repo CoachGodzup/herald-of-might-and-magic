@@ -329,7 +329,7 @@ h3{font-size:1rem;margin:12px 0 6px}
     const cuori = Math.max(1, D.cuori + CAMP.FORMS[state.form].bonus - (capo ? CAMP.CAPO_COSTO : 0));
     const danno = D.range ? D.danno + (K.mira || 0) : D.danno + (K.lama || 0);
     const vel = D.vel + (D.vel ? (D.fermo && K.passiLento != null ? K.passiLento : K.passi || 0) : 0);
-    return { danno, cuori, vel, range: D.range || 1 };
+    return { danno, cuori, vel, range: D.range || 0 };
   }
 
   const FORMS = {
@@ -525,7 +525,7 @@ h3{font-size:1rem;margin:12px 0 6px}
     const st = CAMP ? campStats(f.creature, state.capo) : statsOf(f.creature, tid, state.capo), nat = CAMP ? campStats(f.creature, null) : statsOf(f.creature, null);
     const n = CAMP ? form().figures * CAMP.PER_FIGURA : sizeOf(f.creature);
     const stats = CAMP
-      ? [['Pedine', n, '', 'truppa'], ['Attacco', st.danno, 'danno', 'attacco'], ['Salute', st.cuori, 'cuori', 'salute'], ['Velocità', st.vel, 'vel', 'velocita'], ['Raggio', st.range, '', 'tiro']]
+      ? [['Salute', st.cuori, 'cuori', 'salute'], ['Danno', st.danno, 'danno', 'attacco'], ['Passi', st.vel, 'vel', 'velocita'], ...(st.range ? [['Gittata', st.range, '', 'tiro']] : [])]
       : [['Truppa', n, '', 'truppa'], ['Attacco', Math.round(n * st.forza), 'forza', 'attacco'], ['Salute', Math.round(n * st.res), 'res', 'salute'], ['Velocità', st.vel, 'vel', 'velocita'], ['Raggio', c.range || 1, '', 'tiro']];
     const abil = CAMP ? CAMP.CREATURES[f.creature].abil : c.abil;
     const colorText = CAMP
@@ -535,7 +535,7 @@ h3{font-size:1rem;margin:12px 0 6px}
       ? `<p><strong>${K.name}:</strong> ${capoText(state.capo)}, −${capoCost} salute</p>`
       : `<p><strong>${K.name}:</strong> ${K.text}, −${CAPO_COSTO}% salute</p>` : '';
     const sheet = `<div class="sheet"><dl>${stats.map(([k, v, id, ico]) => `<div${id && st[id] !== nat[id] ? ` class="${st[id] > nat[id] ? 'up' : 'down'}"` : ''}>${icona(ico)}<dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-      <p>${abil}</p><p>${ROLE_HINT[c.ruolo]}</p>
+      <p>${abil}</p>${CAMP ? '' : `<p>${ROLE_HINT[c.ruolo]}</p>`}
       <p><strong>Colore:</strong> ${colorText}</p>${capoLine}</div>`;
 
     const tintTitle = t => t === 'nat'
