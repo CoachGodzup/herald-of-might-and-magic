@@ -112,6 +112,18 @@ test('Attendi passa il turno al nemico, che poi lo restituisce', async () => {
   await done(p);
 });
 
+test('una truppa bloccata senza azioni salta il turno da sola', async () => {
+  const p = await board({ speed: 20, stemma: { forma: 'semplice', nome: 'Vento', capo: 'giglio', campi: [{ cre: 'aquila', animale: 'nero', sfondo: 'verde' }] } });
+  await p.myTurn();
+  await p.click(hex(4, 2));                      // l'aquila si avvicina quanto basta per lanciare Groviglio
+  await p.key('1');
+  await p.click(hex(7, 0));
+  assert.match(await p.text('#logList'), /Grifone d'argento.*intrappolato \(bloccato\)/);
+  for (let i = 0; i < 3; i++) await p.key(' ');   // finiscono le tre aquile; il grifone bloccato non ha azioni
+  assert.match(await p.text('#logList'), /Grifone d'argento non ha azioni e salta il turno/);
+  await done(p);
+});
+
 test('magia: scarica non si arma, carica si arma ed Esc annulla', async () => {
   const p = await board({ speed: 20 });
   const spell = '[data-spell="1"]', pressed = () => p.eval(s => document.querySelector(s).getAttribute('aria-pressed'), spell);

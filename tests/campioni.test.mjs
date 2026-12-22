@@ -160,6 +160,15 @@ test('tornare indietro è possibile solo prima di colpire', () => {
   g.move(u, 4, 4, 1); g.attack(u, e); assert.ok(!g.undo(u));
 });
 
+test('senza movimento, bersagli né magie una pedina non ha più azioni', () => {
+  const d = duel('leone', [3, 4], 'leone', [8, 8]);
+  assert.equal(g.canAct(d.u), true);
+  d.u.moved = d.u.vel;
+  assert.equal(g.canAct(d.u), false, 'movimento esaurito, nessuno da colpire, mana insufficiente');
+  d.e.q = 4; d.e.r = 4;
+  assert.equal(g.canAct(d.u), true, 'con un bersaglio alla portata può ancora attaccare');
+});
+
 test('cento partite tra IA finiscono, quasi mai a tempo', () => {
   const rnd = random(3), st = newStats(), forms = Object.keys(g.FORMS);
   for (let k = 0; k < 100; k++) play(squad(rnd, rnd.of(forms)), squad(rnd, rnd.of(forms)), 't' + k, st);
@@ -199,6 +208,25 @@ test('gigante: l\'anteprima dello spostamento mostra il terremoto', async () => 
   await p.key('Escape'); await new Promise(r => setTimeout(r, 450));
   await tap(p, 2, 4); await p.hover(hex(3, 4)); await p.settle();
   assert.match(await p.eval(() => document.getElementById('hintbar').textContent), /Terremoto: −1/);
+  assert.deepEqual(p.errors, []); await p.close();
+});
+
+test('quando una pedina non ha più azioni, la mossa si chiude subito', async () => {
+  const p = await chrome.newPage();
+  const pack = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const one = nome => pack({ forma: 'semplice', nome, campi: [{ cre: 'leone', animale: 'nero', sfondo: 'oro' }] });
+  await p.goto(mockUrl('campioni.html', `#stemma=${one('Uno')}&stemma2=${one('Due')}&seed=classico`));
+  await p.eval(() => {
+    const C = window.Campioni, mine = C.alive('A'), foes = C.alive('B');
+    mine.forEach((u, i) => i ? u.done = true : Object.assign(u, { q: 2, r: 4 }));
+    foes.forEach((u, i) => { if (i) u.done = true; Object.assign(u, { q: 8, r: 8 }); });
+  });
+  await p.key('Escape'); await new Promise(r => setTimeout(r, 450));
+  await tap(p, 2, 4);
+  await p.click(hex(6, 4));                      // quattro passi, nessun bersaglio, nessuna magia da lanciare
+  assert.deepEqual(await unit(p, 1), { q: 6, r: 4, hp: 6, done: true });
+  assert.equal(await p.eval(() => window.Campioni.activeUnit()), null);
+  await p.waitFor(() => document.querySelector('.turno')?.textContent === 'Squadra 2');
   assert.deepEqual(p.errors, []); await p.close();
 });
 

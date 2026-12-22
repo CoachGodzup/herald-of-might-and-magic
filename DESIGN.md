@@ -97,7 +97,7 @@ Una truppa è una pedina con un numero. Attacco e salute sono **a testa**: la tr
 - **Reclute**: ogni tre round da ogni torre esce una piccola truppa, un terzo del normale, presa a turno dalle figure dello scudo. Agisce subito. Se gli esagoni attorno alla torre sono occupati, non esce.
 - **Risanamento**: a inizio round ogni torre ridà 5 salute alle truppe amiche adiacenti, mai oltre il massimo. L'IA non si ritira apposta per curarsi.
 - **Fine**: vince chi abbatte la torre o elimina tutte le truppe. Dopo 20 round vince la torre messa meglio; a parità, chi ha più salute in campo.
-- **Turno**: agiscono le truppe dalla più veloce; a parità le squadre si alternano e parte sempre la stessa, scelta dal seed. Una truppa si muove e poi attacca.
+- **Turno**: agiscono le truppe dalla più veloce; a parità le squadre si alternano e parte sempre la stessa, scelta dal seed. Una truppa si muove e poi attacca. Una truppa senza azioni (per esempio bloccata, senza bersagli né magie da lanciare) salta il turno da sola.
 - **Risposta**: chi viene attaccato da vicino e sopravvive risponde, una volta a round, con le creature rimaste.
 - **Tiro**: senza risposta; le rocce lo fermano; da adiacenti fa metà danni.
 
@@ -165,7 +165,7 @@ Ogni capo costa **1 di salute a ogni pedina** (mai alla torre) e vale per tutte 
 - **Aquila**: con +4 passi anche ai giganti il capo saliva al 64,5% (i giganti a velocità 5 sono troppo forti); con +3 passi a tutti e +1 ai giganti scendeva al 52,9%. Così tutti sono più veloci di prima, i giganti compresi ma solo di 1.
 - **Cannone**: con 2 danni di scoppio sale al 62%, troppo; resta a 1, il capo più debole della lista.
 - Nel prototipo il **gigante** ha anche **Terremoto**: quando si muove, i nemici accanto alla casella d'arrivo perdono 1 di salute (le reclute ancora al riparo non contano). Nelle squadre miste lo porta dal 56,5% al 59,3%; con tre giganti dal 57,5% al 65,3% (400 partite).
-- Una pedina **intrappolata** (radicata o bloccata) che non può muoversi, attaccare né lanciare perde il turno e non compare tra quelle da muovere. La radice dura fino alla sua prossima mossa, anche se salta il turno.
+- Una pedina **intrappolata** (radicata o bloccata) che non può muoversi, attaccare né lanciare perde il turno e non compare tra quelle da muovere. La radice dura fino alla sua prossima mossa, anche se salta il turno. Quando una pedina non ha più azioni, la sua mossa si chiude subito.
 
 ## 5. Equilibrio
 

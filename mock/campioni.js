@@ -282,7 +282,6 @@
   /* Una pedina che non può muoversi, attaccare né lanciare perde il turno e non va scelta */
   const canAct = u => {
     if (!u || u.tower || u.hp <= 0 || u.done) return false;
-    if (u.attacked || u.moved) return true;                      // mossa già iniziata: si chiude con Fine mossa
     if ([...reachable(u).values()].some(x => x.d > 0)) return true;
     if (targetsOf(u).length) return true;
     return magie(u.side).some(m => S.mana[u.side] >= m.costo && spellTargets(u.side, m.bg).length > 0);

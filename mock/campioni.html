@@ -874,8 +874,9 @@ svg.can-move .hex:hover .lit{opacity:.18}
   /* ---------- Comandi ---------- */
   function strike(act, def) {
     hit(act, def);
-    if (!S.over && CREATURES[act.cre].fugge && act.hp > 0 && act.moved < act.vel) return render();      // l'aquila può ancora allontanarsi
-    S.over ? render() : endMove(act);
+    if (S.over) return render();
+    if (CREATURES[act.cre].fugge && G.canAct(act)) return render();      // l'aquila può ancora allontanarsi
+    endMove(act);
   }
   function pick(u) {
     const act = activeUnit();
@@ -893,7 +894,12 @@ svg.can-move .hex:hover .lit{opacity:.18}
       return strike(act, tgt);
     }
     const step = reachable(act).get(key(q, r));
-    if (step && step.d) { G.move(act, q, r, step.d); render(); }
+    if (step && step.d) {
+      G.move(act, q, r, step.d);
+      if (S.over) return render();
+      if (!G.canAct(act)) return endMove(act);      // senza altre azioni la mossa si chiude subito
+      render();
+    }
   }
   const pass = () => { const u = activeUnit(); if (u && mine()) endMove(u); };
   function back() {
