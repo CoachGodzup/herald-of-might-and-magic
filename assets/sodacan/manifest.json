@@ -1158,12 +1158,12 @@
       "key": "gigante",
       "name": "Gigante",
       "file": "gigante.svg",
-      "origin": "Coat of Arms of Posen.svg",
-      "url": "https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Posen.svg",
-      "author": "Glasshouse (con elementi di Sodacan e Heralder)",
+      "origin": "Wildman Supporter (Heraldry).svg",
+      "url": "https://commons.wikimedia.org/wiki/File:Wildman_Supporter_(Heraldry).svg",
+      "author": "Sodacan",
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
-      "note": "Estratto il solo uomo selvatico, senza stendardo; geometria invariata. Corona e cinta di foglie prendono la tinta; pelle e barba invariate.",
+      "note": "Uomo selvatico con clava; geometria invariata. Corona e cinta di foglie prendono la tinta; pelle, barba e clava restano del colore originale in tutte le tinte.",
       "natural": {
         "tints": {
           "foglie": {
@@ -1171,7 +1171,7 @@
             "uncommon": true
           }
         },
-        "note": "Al naturale: foglie autunnali Tenne, per non confondersi col verde."
+        "note": "Al naturale: foglie autunnali Tenne, per non confondersi col verde; pelle, barba e clava invariati."
       },
       "parts": {
         "foglie": {
