@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Genera i token PNG del bestiario (17 creature × 6 tinte + al naturale).
+"""Genera i token PNG del bestiario (17 creature + gigantessa × 6 tinte + al naturale).
 
 Legge assets/sodacan/manifest.json, ricolora ogni SVG sorgente con la palette
 Sodacan tramite tools/sodacan.py (3 sfumature Inside + Outline) e rasterizza
