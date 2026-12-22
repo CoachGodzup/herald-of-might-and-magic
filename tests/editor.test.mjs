@@ -101,6 +101,30 @@ test('Campioni: funziona anche con il parametro esplicito ?modalita=campioni', a
   await done(p);
 });
 
+test('easter egg: un clic sulla scheda del gigante già scelto mostra la gigantessa, che resta e arriva in battaglia', async () => {
+  const p = await browser.newPage();
+  await p.goto(mockUrl('creazione-scudo.html'));
+  await p.key('Escape'); await p.click(field(0)); await p.click(opt('c:gigante'));
+  const hd = i => p.eval(i => document.querySelector(`.field[data-i="${i}"] .beast`).getAttribute('data-hd'), i);
+  assert.match(await hd(0), /\/gigante-oro\.png$/);
+  await p.click(opt('c:gigante'));
+  assert.match(await hd(0), /\/gigante-femmina-oro\.png$/);
+  let l = p.nextLoad(); await p.eval(() => location.reload()); await l;
+  assert.match(await hd(0), /\/gigante-femmina-oro\.png$/, 'la scelta è salvata');
+  const stemma = await p.eval(() => localStorage.getItem('hornm.stemma.v05'));
+  for (const page of ['plancia.html', 'campioni.html']) {
+    await p.goto(mockUrl(page, '#stemma=' + Buffer.from(stemma).toString('base64url')));
+    await p.waitFor(() => document.querySelector('#tk-gigante-femmina-oro') && document.querySelector('[data-u] use[href="#tk-gigante-femmina-oro"]'));
+    assert.match(await p.eval(() => document.querySelector('[data-u] use[href="#tk-gigante-femmina-oro"]').getAttribute('transform')), /scale\(-/, 'guarda verso il nemico');
+    if (process.env.SHOTS) await p.screenshot(`${process.env.SHOTS}/gigantessa-${page}.png`);
+  }
+  await p.goto(mockUrl('creazione-scudo.html'));
+  await p.key('Escape'); await p.click(field(0));
+  await p.click(opt('c:gigante'));
+  assert.match(await hd(0), /\/gigante-oro\.png$/, 'un altro clic torna al gigante');
+  await done(p);
+});
+
 test('uno scudo salvato con le creature di prima si apre lo stesso', async () => {
   const old = { forma: 'bipartito', nome: 'Vecchia', campi: [{ cre: 'fante', animale: 'oro', nat: false, sfondo: 'rosso', pedine: 3, slot: 4, vuoti: 1 }, { cre: null, animale: 'rosso', nat: false, sfondo: 'oro', pedine: 0, slot: 4, vuoti: 4 }] };
   const hash = '#stemma=' + Buffer.from(JSON.stringify(old)).toString('base64url');

@@ -294,7 +294,7 @@
   function muster(side, f, at, recruit = false) {
     const D = CREATURES[f.cre], tower = f.cre === 'torre', K = tower ? {} : capoOf(side), lama = D.range ? 0 : K.lama || 0;
     const full = Math.max(1, D.cuori + (tower ? 0 : FORMS[COMP[side].forma].bonus) - (K.text ? CAPO_COSTO : 0)), hp = full + (recruit && K.recluta || 0);      // le reclute escono sempre con tutta la salute
-    const u = { id: S.units.length + 1, side, cre: f.cre, tower: f.cre === 'torre', tid: f.nat ? null : f.animal || null, recruit, hp, maxHp: hp, vel: D.vel + (D.vel ? (D.fermo && K.passiLento != null ? K.passiLento : K.passi || 0) : 0),
+    const u = { id: S.units.length + 1, side, cre: f.cre, donna: f.donna, tower: f.cre === 'torre', tid: f.nat ? null : f.animal || null, recruit, hp, maxHp: hp, vel: D.vel + (D.vel ? (D.fermo && K.passiLento != null ? K.passiLento : K.passi || 0) : 0),
       danno: D.danno + (D.ruolo === 'tiro' && K.mira || 0), vicino: D.vicino || D.danno, lama,
       q: at.q, r: at.r, moved: 0, attacked: false, done: false, answered: false, stunned: false, reload: false, awake: false, idle: '', from: null, stomped: false };
     S.units.push(u);
