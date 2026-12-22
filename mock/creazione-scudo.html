@@ -269,7 +269,7 @@ h3{font-size:1rem;margin:12px 0 6px}
     leone:     { name:'Leone', ruolo:'terra', fem:false, n:6, forza:3, res:9, vel:4, fly:false, abil:'Assalto: +1 Attacco a testa se prima ha percorso almeno 2 esagoni.' },
     cinghiale: { name:'Cinghiale', ruolo:'terra', fem:false, n:6, forza:2, res:15, vel:5, fly:false, abil:'Testardo: corre, incassa e risponde a ogni attacco ravvicinato, non solo al primo del round.' },
     cavallo:   { name:'Cavallo', ruolo:'terra', fem:false, n:7, forza:4, res:6, vel:5, fly:false, abil:'Galoppo: veloce e colpisce forte, ma cade in fretta.' },
-    gigante:   { name:'Gigante', ruolo:'terra', fem:false, n:3, forza:8, res:28, vel:1, fly:false, lento:true, abil:'Colosso: lentissimo e potente, tiene il campo. Niente lo rende più veloce, né colore né capo.' },
+    gigante:   { name:'Gigante', ruolo:'terra', fem:false, n:3, forza:8, res:28, vel:2, fly:false, lento:true, abil:'Colosso: lento e potente, tiene il campo. Niente lo rende più veloce, né colore né capo.' },
     aquila:    { name:'Aquila', ruolo:'volo', fem:true, n:11, forza:1, res:5, vel:7, fly:true, fugge:true, abil:'Mordi e fuggi: chi viene attaccato non risponde, e dopo il colpo può usare il movimento rimasto. Contro le torri fa metà danni. In volo supera rocce e truppe.' },
     grifone:   { name:'Grifone', ruolo:'volo', fem:false, n:6, forza:3, res:11, vel:5, fly:true, abil:'Equilibrato: attacco, salute e velocità senza punti deboli. In volo supera rocce e truppe.' },
     angelo:    { name:'Angelo', ruolo:'volo', fem:false, n:5, forza:2, res:19, vel:4, fly:true, abil:'Benedizione: a fine turno cura la truppa vicina più ferita. In volo supera rocce e truppe.' },
@@ -295,7 +295,7 @@ h3{font-size:1rem;margin:12px 0 6px}
   /* Capo dello scudo: la fascia in cima. Uno per casata, vale per tutte le truppe (non per la torre) e costa sempre il 20% della salute. */
   const CAPO_COSTO = 20;
   const CAPI = {
-    spada:   { name:'Capo di spada',    img:'spada',   bg:'#CD0707', forza:1,      text:'+1 attacco a testa, tranne a chi tira e alle aquile' },
+    spada:   { name:'Capo di spada',    img:'spada',   bg:'#CD0707', forza:1,      text:'+1 attacco a testa, tranne a chi tira' },
     aquila:  { name:'Capo d\'aquila',   img:'',        bg:'#E0A81E', vel:1, impeto:15, text:'+1 velocità, fino a 6; +15% attacco, tranne a chi tira e alle aquile' },
     croce:   { name:'Capo di Malta',    img:'',        bg:'#B32020', rigenera:5,   text:'ogni truppa ferita recupera 5 salute a round' },
     cannone: { name:'Capo di cannone',  img:'cannone', bg:'#1B7F4B', scoppio:.75,  text:'gli attacchi feriscono anche i nemici accanto al bersaglio, per tre quarti del danno' },
@@ -305,13 +305,14 @@ h3{font-size:1rem;margin:12px 0 6px}
     arco:    { name:'Capo d\'arco',     img:'arco',    bg:'#8E3A8C', mira:40,       text:'+40% danni a chi tira: arcieri, centauri e fucilieri' }
   };
   const SWAY_NAME = { forza:'attacco', res:'salute', vel:'velocità' };
-  /* Chi è lento va sempre a 1: i colori che scambiano velocità con altro su di lui non fanno nulla, se no sarebbero solo un regalo o solo un danno */
+  /* Chi è lento resta alla sua velocità base: i colori che scambiano velocità con altro su di lui non fanno nulla, se no sarebbero solo un regalo o solo un danno */
   const tintFx = (cre, tid) => CREATURES[cre].lento && TINT_FX[tid]?.vel ? {} : TINT_FX[tid] || {};
   function statsOf(cre, tid, capo) {
     const { forza, res, vel } = CREATURES[cre], s = { forza, res, vel }, K = cre !== 'torre' && CAPI[capo];
     for (const [k, d] of Object.entries(tintFx(cre, tid))) s[k] = k === 'vel' ? Math.max(1, vel + d) : s[k] * (100 + d) / 100;
     if (K) {
-      if (!CREATURES[cre].range && cre !== 'aquila') s.forza = (s.forza + (K.forza || 0)) * (1 + (K.impeto || 0) / 100);   // tiratori e aquile colpiscono senza risposta: sarebbe troppo
+      if (!CREATURES[cre].range) s.forza += K.forza || 0;   // la spada vale per tutti i corpi a corpo, aquile comprese
+      if (!CREATURES[cre].range && cre !== 'aquila') s.forza *= 1 + (K.impeto || 0) / 100;   // l'impeto dell'aquila esclude chi tira e le aquile: sarebbe troppo
       if (K.mira && CREATURES[cre].range) s.forza *= 1 + K.mira / 100;
       if (K.vel) s.vel = Math.max(s.vel, Math.min(6, s.vel + K.vel));   // oltre 6 si vincerebbe di corsa alla torre
       s.res *= (100 - CAPO_COSTO) / 100;

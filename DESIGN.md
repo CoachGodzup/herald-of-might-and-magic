@@ -48,7 +48,7 @@ La fascia in cima allo scudo, facoltativa e una sola per casata. Dà un vantaggi
 
 | Capo | Vantaggio | Vittorie misurate |
 |---|---|---|
-| Spada | +1 attacco a testa, tranne a chi tira e alle aquile | 50% |
+| Spada | +1 attacco a testa, tranne a chi tira | 50% |
 | Aquila | +1 velocità, fino a 6; +15% attacco, tranne a chi tira e alle aquile | 45% |
 | Malta | ogni truppa ferita recupera 5 salute a round | 57% |
 | Cannone | gli attacchi feriscono anche i nemici accanto al bersaglio, per tre quarti del danno | 46% |
@@ -58,7 +58,7 @@ La fascia in cima allo scudo, facoltativa e una sola per casata. Dà un vantaggi
 | Arco | +40% danni a chi tira: arcieri, centauri e fucilieri | 51% con almeno un tiratore |
 
 - Il prezzo è uguale per tutti: si regola il vantaggio, non il costo. Senza capo si vince il 48%.
-- **Eccezioni necessarie**: senza il tetto di 6 i grifoni azzurri con il capo d'aquila vincevano il 100%; con l'attacco anche a chi tira, i centauri veloci il 95%; con la spada, le aquile l'88%.
+- **Eccezioni necessarie**: senza il tetto di 6 i grifoni azzurri con il capo d'aquila vincevano il 100%; con l'attacco anche a chi tira, i centauri veloci il 95%. La spada vale anche per le aquile (scelta voluta): resta escluso solo chi tira; l'impeto del capo d'aquila invece continua a non valere per le aquile.
 - **Arco**: senza tiratori nello scudo è solo un costo, quindi gli scudi a caso lo ricevono solo se ne hanno uno.
 - Metà degli avversari ha un capo.
 
@@ -75,7 +75,7 @@ Una truppa è una pedina con un numero. Attacco e salute sono **a testa**: la tr
 | **Leone** | Terra | tuttofare | 6 | 3 | 9 | 4 | 1 | Assalto: +1 Attacco a testa se prima ha percorso almeno 2 esagoni. | 51% |
 | **Cinghiale** | Terra | veloce e resistente, poco danno | 6 | 2 | 15 | 5 | 1 | Testardo: corre, incassa e risponde a ogni attacco ravvicinato, non solo al primo del round. | 49% |
 | **Cavallo** | Terra | veloce e forte, fragile | 7 | 4 | 6 | 5 | 1 | Galoppo: veloce e colpisce forte, ma cade in fretta. | 50% |
-| **Gigante** | Terra | lentissimo e forte, difende | 3 | 8 | 28 | 1 | 1 | Colosso: lentissimo e potente, tiene il campo. Niente lo rende più veloce, né colore né capo. | 48% |
+| **Gigante** | Terra | lento e forte, difende | 3 | 8 | 28 | 2 | 1 | Colosso: lento e potente, tiene il campo. Niente lo rende più veloce, né colore né capo. | 73% |
 | **Aquila** | Volo | la più veloce, poco danno, fragile | 11 | 1 | 5 | 7 | 1 | Mordi e fuggi: chi viene attaccato non risponde, e dopo il colpo può usare il movimento rimasto. Contro le torri fa metà danni. In volo supera rocce e truppe. | 48% |
 | **Grifone** | Volo | tuttofare | 6 | 3 | 11 | 5 | 1 | Equilibrato: attacco, salute e velocità senza punti deboli. In volo supera rocce e truppe. | 53% |
 | **Angelo** | Volo | tanta difesa, poca offesa, cura | 5 | 2 | 19 | 4 | 1 | Benedizione: a fine turno cura la truppa vicina più ferita. In volo supera rocce e truppe. | 49% |
@@ -176,7 +176,7 @@ Ogni capo costa **1 di salute a ogni pedina** (mai alla torre) e vale per tutte 
 - **Scudi tutti uguali**: i più forti sono tre fucilieri verdi con cannone o api (85%) e tre viverne con la spada (81-84%). Le partite finite a tempo sono il 2-3%.
 - **Stili**: puntare sulla torre vince il 40%, giocare misto il 52%, eliminare prima le truppe il 58%.
 - **Squadre di un solo ruolo**, su qualunque mappa: terra 41-50%, volo 59-66%, tiro 38-45%. Chi tira ha bisogno di qualcuno davanti.
-- **Assalto alla torre**: con velocità 7 tre aquile blu o argento abbattevano la torre in due round e vincevano il 92-100%. Le squadre miste non lo mostravano. Da qui la regola dell'aquila (metà danni alle torri), il cavallo a velocità 5 e la prova `scudi`, che misura gli scudi tutti uguali. Anche i giganti erano un assalto alla torre: a velocità 2 tre giganti uguali vincevano fino al 96%. Ora vanno a 1, nulla li accelera e contro le torri fanno danni normali: nelle squadre miste uno di loro colpisce la torre nel 4% delle partite (prima 23%), con tre giganti nel 14% (prima 36%). Misure della 0.7.0.
+- **Assalto alla torre**: con velocità 7 tre aquile blu o argento abbattevano la torre in due round e vincevano il 92-100%. Le squadre miste non lo mostravano. Da qui la regola dell'aquila (metà danni alle torri), il cavallo a velocità 5 e la prova `scudi`, che misura gli scudi tutti uguali. Anche i giganti sono un assalto alla torre: a velocità 2, con nulla che li acceleri e danni normali alle torri, restano molto forti negli assalti e nella prova tra creature (media 73%); è un'esagerazione voluta della nuova velocità 2, da tenere d'occhio.
 - A squadre identiche chi muove per primo vince il 43%: un piccolo svantaggio, ma lo decide il seed e tocca a entrambi. Alternare chi inizia a ogni round dava due mosse di fila e decideva le partite: non reintrodurlo.
 - **Errore storico**: fino alla bozza 0.5 le creature di terra si muovevano di un solo esagono per volta, qualunque fosse la velocità, e l'IA non proseguiva. Le misure di allora non sono confrontabili con queste.
 

@@ -125,7 +125,7 @@ test('abilità: assalto del leone, lentezza del gigante, benedizione dell\'angel
   assert.equal(g.attackPreview(u, e).dmg, still + g.count(u));
   const t = duel('gigante', [7, 4], 'leone', [4, 4]), base = g.count(t.u) * g.CREATURES.gigante.forza;
   assert.equal(g.attackPreview(t.u, t.tower).dmg, base);
-  for (const c of [null, ...Object.keys(g.T)]) for (const k of [null, ...Object.keys(g.CAPI)]) assert.equal(g.statsOf('gigante', c, k).vel, 1, `${c} ${k}`);
+  for (const c of [null, ...Object.keys(g.T)]) for (const k of [null, ...Object.keys(g.CAPI)]) assert.equal(g.statsOf('gigante', c, k).vel, 2, `${c} ${k}`);
   assert.equal(g.attackPreview(t.u, t.tower).ret, 0, 'la torre non risponde');
   const q = duel('aquila', [7, 4], 'leone', [4, 4]);
   assert.equal(g.attackPreview(q.u, q.tower).dmg, Math.round(g.count(q.u) * g.CREATURES.aquila.forza / 2));
@@ -163,7 +163,7 @@ test('i mestieri delle creature si leggono nei numeri', () => {
   const C = g.CREATURES, dmg = c => C[c].n * C[c].forza, hp = c => C[c].n * C[c].res;
   assert.ok(C.cinghiale.vel > C.leone.vel && hp('cinghiale') > hp('leone') && dmg('cinghiale') < dmg('leone'), 'cinghiale: veloce, resistente, poco danno');
   assert.ok(dmg('cavallo') > dmg('leone') && hp('cavallo') < hp('leone') && C.cavallo.vel > C.leone.vel, 'cavallo: veloce, fa male, fragile');
-  assert.ok(C.gigante.vel === 1 && ['leone', 'cinghiale', 'grifone'].every(c => dmg('gigante') > dmg(c)), 'gigante: lentissimo e forte');
+  assert.ok(C.gigante.vel === 2 && ['leone', 'cinghiale', 'grifone'].every(c => dmg('gigante') > dmg(c)), 'gigante: lento e forte');
   assert.ok(g.ROSTER.every(c => C[c].vel <= C.aquila.vel) && dmg('aquila') < dmg('grifone') && hp('aquila') < hp('grifone'), 'aquila: la più veloce, poco danno, fragile');
   assert.ok(hp('angelo') > hp('grifone') && dmg('angelo') < dmg('grifone'), 'angelo: tanta difesa, poca offesa');
   assert.ok(C.viverna.vel > C.grifone.vel && dmg('viverna') < dmg('grifone'), 'viverna: veloce, poco danno');
@@ -229,7 +229,8 @@ test('capo: un vantaggio pagato in salute, per tutte le truppe e mai per la torr
   }
   assert.equal(g.statsOf('leone', null, 'spada').forza, g.CREATURES.leone.forza + 1);
   assert.equal(g.statsOf('arciere', null, 'spada').forza, g.CREATURES.arciere.forza, 'la spada non serve a chi tira');
-  assert.equal(g.statsOf('aquila', null, 'spada').forza, g.CREATURES.aquila.forza, 'né alle aquile');
+  assert.equal(g.statsOf('aquila', null, 'spada').forza, g.CREATURES.aquila.forza + 1, 'anche alle aquile');
+  assert.equal(g.statsOf('aquila', null, 'aquila').forza, g.CREATURES.aquila.forza, "l'impeto del capo d'aquila non vale per le aquile");
   for (const c of g.ROSTER) assert.ok(Math.abs(g.statsOf(c, null, 'arco').forza - g.CREATURES[c].forza * (g.CREATURES[c].range ? 1 + g.CAPI.arco.mira / 100 : 1)) < 1e-9, c + ': l\'arco serve solo a chi tira');
   assert.equal(g.statsOf('leone', null, 'aquila').vel, g.CREATURES.leone.vel + 1);
   for (const c of g.ROSTER) for (const t of [null, ...Object.keys(g.T)]) assert.ok(g.statsOf(c, t, 'aquila').vel <= Math.max(6, g.statsOf(c, t).vel), `${c} ${t}: mai oltre 6`);
@@ -298,16 +299,17 @@ test('nessuno scudo veloce tutto uguale vince di corsa alla torre', () => {
     for (const [t, pct] of Object.entries(row)) assert.ok(pct <= 68, `tre truppe di ${c} ${t}: ${pct}%`);
 });
 
-test('bilanciamento: ogni capo vale il suo prezzo, e nessuno rende imbattibile uno scudo veloce', () => {
+test('bilanciamento: ogni capo vale il suo prezzo; aquile con la spada e giganti a velocità 2 sono forti di proposito', () => {
   for (const [k, r] of Object.entries(MODES.capi(g, 160).table)) assert.ok(r.media >= 38 && r.media <= 62, `capo ${k}: ${r.media}%`);
-  for (const r of MODES.assalti(g, 160, ['aquila', 'cavallo', 'grifone', 'angelo'], ['azzurro', 'argento'], ['aquila', 'spada'])) assert.ok(r.pct <= 80, `${r.cre} ${r.colore} con ${r.capo}: ${r.pct}%`);
-  for (const r of MODES.assalti(g, 100, ['gigante'])) assert.ok(r.pct <= 85, `tre giganti ${r.colore} con ${r.capo}: ${r.pct}%`);
+  for (const r of MODES.assalti(g, 160, ['aquila', 'cavallo', 'grifone', 'angelo'], ['azzurro', 'argento'], ['aquila'])) assert.ok(r.pct <= 80, `${r.cre} ${r.colore} con ${r.capo}: ${r.pct}%`);
+  for (const r of MODES.assalti(g, 160, ['cavallo', 'grifone', 'angelo'], ['azzurro', 'argento'], ['spada'])) assert.ok(r.pct <= 80, `${r.cre} ${r.colore} con ${r.capo}: ${r.pct}%`);
 });
 
 test('bilanciamento: creature, forme, stili e magie restano vicini alla parità, e le partite finiscono', () => {
   const inside = (table, lo, hi, what) => { for (const [k, r] of Object.entries(table)) assert.ok(r.media >= lo && r.media <= hi, `${what} ${k}: ${r.media}%`); };
   const c = MODES.creature(g, 100);
-  inside(c.table, 38, 62, 'creatura');
+  inside(Object.fromEntries(Object.entries(c.table).filter(([k]) => k !== 'gigante')), 38, 62, 'creatura');
+  assert.ok(c.table.gigante.media >= 62 && c.table.gigante.media <= 75, `gigante a velocità 2: ${c.table.gigante.media}%`);
   assert.ok(parseFloat(c.stats.torre) > 35, `la torre decide solo il ${c.stats.torre}`);
   assert.ok(parseFloat(c.stats.tempo) < 4, `tempo scaduto ${c.stats.tempo}`);
   inside(MODES.colori(g, 300).table, 36, 64, 'colore');
