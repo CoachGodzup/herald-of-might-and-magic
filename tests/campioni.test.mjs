@@ -134,9 +134,11 @@ test('colori della figura: +1/−1 su danno, salute, passi, minimo 1; il gigante
   assert.deepEqual(stat(one('leone', 'azzurro')), [4, 1, 1, 6, 0]);
   assert.deepEqual(stat(one('leone', 'argento')), [3, 2, 2, 6, 0]);
   assert.deepEqual(stat(one('cinghiale', 'verde')), [7, 1, 1, 5, 0], 'il danno non scende sotto 1');
-  assert.deepEqual(stat(one('gigante', 'oro')), [5, 3, 3, 2, 0], 'il gigante ignora un colore di velocità');
+  assert.deepEqual(stat(one('gigante', 'oro')), [5, 3, 3, 2, 0], 'il gigante ignora un colore lento');
   assert.deepEqual(stat(one('gigante', 'rosso')), [4, 3, 3, 2, 1]);
   assert.deepEqual(stat(one('gigante', 'verde')), [6, 2, 2, 2, 0]);
+  assert.deepEqual(stat(one('gigante', 'azzurro')), [5, 2, 2, 3, 0], 'azzurro: metà del bonus passi, −1 danno');
+  assert.deepEqual(stat(one('gigante', 'argento')), [4, 3, 3, 3, 0], 'argento: metà del bonus passi, −1 salute');
 });
 
 test('ogni figura mette in campo due pedine: otto a testa, sei con lo scudo semplice', () => {

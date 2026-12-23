@@ -149,7 +149,7 @@ Lo sfondo di ogni campo dà la magia del suo colore; la **forza** (1, 2 o 3) è 
 
 ### Colori della figura in Campioni
 
-Ogni figura ha un colore che le dà un piccolo vantaggio e uno svantaggio, con numeri interi pensati per le pedine (minimo 1; il **gigante ignora i colori che toccano la velocità**, cioè nero, oro, azzurro e argento). `node tools/campioni.mjs colori` misura ogni colore contro lo stesso scudo al naturale: 50 = pari (200-250 partite, valori indicativi).
+Ogni figura ha un colore che le dà un piccolo vantaggio e uno svantaggio, con numeri interi pensati per le pedine (minimo 1). Sul **gigante** azzurro e argento danno metà del bonus passi (+1 invece di +2), mentre nero e oro non hanno effetto. `node tools/campioni.mjs colori` misura ogni colore contro lo stesso scudo al naturale: 50 = pari (200-250 partite, valori indicativi).
 
 | Colore | Vantaggio | Svantaggio | Vittorie misurate |
 |---|---|---|---:|

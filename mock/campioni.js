@@ -37,16 +37,32 @@
   };
   const capoOf = side => CAPI[COMP[side].capo] || {};
   CAPI.giglio = { mana:1, text:'+1 mana a round' };
-  /* Colori della figura: vantaggio e svantaggio in punti interi; minimo 1. Il gigante ignora i colori che toccano la velocità. */
+  /* Colori della figura: vantaggio e svantaggio in punti interi; minimo 1. Sul gigante i colori veloci valgono metà passi, i lenti non hanno effetto. */
   const TINT = {
-    rosso:   { lama:1, salute:-1,           text:'+1 danno da vicino (non in risposta), −1 salute' },
-    verde:   { salute:1, danno:-1,          text:'+1 salute, −1 danno (minimo 1)' },
-    nero:    { danno:1, vel:-1, salute:-1,  text:'+1 danno, −1 passo, −1 salute' },
-    oro:     { salute:1, vel:-2,            text:'+1 salute, −2 passi' },
-    azzurro: { vel:2, danno:-1,             text:'+2 passi, −1 danno (minimo 1)' },
-    argento: { vel:2, salute:-1,            text:'+2 passi, −1 salute' }
+    rosso:   { lama:1, salute:-1 },
+    verde:   { salute:1, danno:-1 },
+    nero:    { danno:1, vel:-1, salute:-1 },
+    oro:     { salute:1, vel:-2 },
+    azzurro: { vel:2, danno:-1 },
+    argento: { vel:2, salute:-1 }
   };
-  const tintFor = (cre, tint) => { const M = TINT[tint]; if (!M) return null; return CREATURES[cre]?.fermo && M.vel ? null : M; };
+  const tintText = M => {
+    const p = [];
+    if (M.lama) p.push(`${M.lama > 0 ? '+' : '−'}${Math.abs(M.lama)} danno da vicino${M.lama > 0 ? ' (non in risposta)' : ''}`);
+    if (M.danno) p.push(`${M.danno > 0 ? '+' : '−'}${Math.abs(M.danno)} danno${M.danno < 0 ? ' (minimo 1)' : ''}`);
+    if (M.salute) p.push(`${M.salute > 0 ? '+' : '−'}${Math.abs(M.salute)} salute`);
+    if (M.vel) p.push(`${M.vel > 0 ? '+' : '−'}${Math.abs(M.vel)} ${Math.abs(M.vel) === 1 ? 'passo' : 'passi'}`);
+    return p.join(', ');
+  };
+  const tintFor = (cre, tint) => {
+    const M = TINT[tint]; if (!M) return null;
+    if (CREATURES[cre]?.fermo && M.vel) {
+      if (M.vel < 0) return null;
+      const vel = Math.max(1, Math.floor(M.vel / 2));
+      return { ...M, vel, text: tintText({ ...M, vel }) };
+    }
+    return { ...M, text: tintText(M) };
+  };
 
   /* ---------- Magie ----------
      Lo sfondo di un campo dà la magia del suo colore; la forza (1, 2 o 3) è quanto scudo occupa quel colore: un quarto 1, metà 2, tre quarti o tutto 3.
