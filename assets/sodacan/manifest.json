@@ -12,110 +12,47 @@
       "key": "leone",
       "name": "Leone",
       "file": "leone.svg",
-      "origin": "Lion Rampant Guardant Or - Sodacan.svg",
-      "url": "https://commons.wikimedia.org/wiki/File:Lion_Rampant_Guardant_Or_-_Sodacan.svg",
-      "author": "Ashoppio (ashoppio)",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "note": "Invariato rispetto all'originale; ricolorato per ogni tinta con la palette Sodacan.",
+      "origin": "Coat of arms of Malawi.svg",
+      "url": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Malawi.svg",
+      "author": "Sodacan",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "note": "Supporter estratto dallo stemma del Malawi e specchiato per guardare a sinistra; bocca e pupille con un nero proprio (#010101) per separarle dai bordi. Corpo, criniera e ciuffo della coda prendono la tinta con la palette principale, criniera e ciuffo un tono più scuri del corpo; lingua, denti, unghie e occhi restano originali.",
       "natural": {
-        "tints": {
-          "corpo": {
-            "tincture": "tenne",
-            "uncommon": true
-          },
-          "criniera": {
-            "tincture": "buff",
-            "uncommon": true
-          },
-          "ciuffo": {
-            "tincture": "buff",
-            "uncommon": true
-          }
-        },
-        "note": "Al naturale: criniera e ciuffo della coda Buff su corpo Tenne; lingua e artigli Gules invariati."
+        "tints": {},
+        "note": "Al naturale: i colori originali di Sodacan, corpo fulvo e criniera bruna."
       },
       "parts": {
         "corpo": {
           "chiaro": [
-            "#fff1a2"
+            "#f5d25a",
+            "#f9de84",
+            "#f9dc7c",
+            "#fcedbb"
           ],
           "medio": [
-            "#fee56e"
+            "#f4c115",
+            "#f4cb42"
           ],
           "scuro": [
-            "#e5ca00"
+            "#d1a00a",
+            "#be9209"
           ],
           "bordo": [
-            "#806600"
+            "#000000",
+            "#56400c",
+            "#997507",
+            "#866413"
           ]
         },
         "criniera": {
-          "gruppo": "g4338-8-6-0-6-8-3",
-          "chiaro": [
-            "#fff1a1",
-            "#ffefa7"
-          ],
           "medio": [
-            "#fee46e"
+            "#c8801d"
           ],
           "scuro": [
-            "#e4c900",
-            "#d1b948"
-          ],
-          "bordo": [
-            "#806600",
-            "#504416"
+            "#9d6317",
+            "#805113"
           ]
-        },
-        "ciuffo": {
-          "come": "corpo",
-          "solo_naturale": true,
-          "zona": {
-            "gruppo": "g4971-7-6",
-            "poligono": [
-              [
-                345,
-                85
-              ],
-              [
-                460,
-                85
-              ],
-              [
-                460,
-                270
-              ],
-              [
-                402,
-                281
-              ],
-              [
-                395,
-                297
-              ],
-              [
-                389,
-                285
-              ],
-              [
-                383,
-                303
-              ],
-              [
-                378,
-                285
-              ],
-              [
-                372,
-                272
-              ],
-              [
-                345,
-                262
-              ]
-            ]
-          }
         }
       }
     },
@@ -270,7 +207,7 @@
             "tincture": "sable"
           }
         },
-        "note": "Al naturale: corpo Tenne come il leone; testa Argent, ali Brunatre, becco e zampe anteriori Or, artigli e occhi naturali, lingua Gules."
+        "note": "Al naturale: corpo Tenne; testa Argent, ali Brunatre, becco e zampe anteriori Or, artigli e occhi naturali, lingua Gules."
       },
       "parts": {
         "corpo": {
