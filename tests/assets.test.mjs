@@ -26,7 +26,7 @@ test('la scenografia ha tutte le rocce e i terreni che usa, e nient\'altro', () 
 });
 
 test('immagini e icone dell\'interfaccia esistono tutte, e nessuna avanza', () => {
-  const text = ['ui.css', 'campioni.html', 'creazione-scudo.html', 'capo.js'].map(f => read('mock/' + f)).join('\n');
+  const text = ['battle.css', 'editor.css', 'components.css', 'campioni.html', 'creazione-scudo.html', 'capo.js'].map(f => read('mock/' + f)).join('\n');
   const used = new Set([...text.matchAll(/assets\/kenney\/ui\/([\w-]+\.\w+)/g)].map(m => m[1]));
   assert.deepEqual([...used].sort(), readdirSync(at('assets/kenney/ui')).filter(f => f !== 'License.txt').sort());
   const icons = Object.keys(JSON.parse(read('mock/icone.js').match(/^window\.ICONE = (.*);$/m)[1]));

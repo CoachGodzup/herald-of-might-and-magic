@@ -144,7 +144,7 @@ Le percentuali di vittoria di creature, forme, colori, capi e magie, con il meto
 
 ## 6. Interfaccia
 
-- **Aspetto**: tutto è un oggetto sul tavolo. Finestre in cornice di legno con angoli dorati, pulsanti intagliati (dorato solo quello principale), schede di pergamena, sigillo di ceralacca per chiudere, icone piene da gioco da tavolo. Niente angoli tondi, ombre da sito o interruttori barrati. Lo stile sta in `mock/ui.css`.
+- **Aspetto**: tutto è un oggetto sul tavolo. Finestre in cornice di legno con angoli dorati, pulsanti intagliati (dorato solo quello principale), schede di pergamena, sigillo di ceralacca per chiudere, icone piene da gioco da tavolo. Niente angoli tondi, ombre da sito o interruttori barrati. Lo stile sta nei fogli di `mock/`: `tokens.css` (colori), `base.css`, `components.css` (finestre e pulsanti), `battle.css` ed `editor.css`.
 - **Easter egg**: nel popup dell'editor, un clic sulla scheda del gigante già scelto alterna gigante e gigantessa. Vale per quel campo, resta nello scudo salvato e arriva in battaglia. Cambia solo il disegno.
 - **Editor**: uno scudo gigante da cliccare. Ogni campo apre un popup con figure divise per ruolo, scheda, colore, sfondo. Tutorial in 4 schede, riaperto dal pulsante *?*. **Gioca** apre la battaglia.
 - **Battaglia**: la plancia è la scena e riempie lo spazio. In alto round, salute delle due torri e chi deve ancora muovere; in basso le magie, il suggerimento, la scheda della pedina e *Fine mossa*. Prima di colpire si vedono danni, spinta e caduti previsti.

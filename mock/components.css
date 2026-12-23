@@ -1,0 +1,167 @@
+/* Aspetto condiviso da editor e battaglia: cornici di legno, pulsanti intagliati, pergamena, icone.
+   Le immagini vengono da tools/build-ui.py (pacchetti Kenney, CC0). */
+.ico {
+  width: 1.25em;
+  height: 1.25em;
+  fill: currentColor;
+  flex: none;
+  display: block;
+}
+
+/* ---------- Finestre: assi di legno con angoli dorati, pergamena al centro ---------- */
+.cornice {
+  border: 26px solid transparent;
+  border-image: url(../assets/kenney/ui/cornice.svg) 28 fill/26px;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+  filter: drop-shadow(0 16px 16px rgba(15, 4, 20, 0.55));
+}
+.titolo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+}
+.titolo::before,
+.titolo::after {
+  content: '';
+  flex: 1 1 20px;
+  max-width: 84px;
+  height: 20px;
+  background: url(../assets/kenney/ui/fregio.svg) right center/88px 20px no-repeat;
+}
+.titolo::after {
+  transform: scaleX(-1);
+}
+
+/* ---------- Schede sul tavolo: pergamena con il bordo consumato ---------- */
+.card {
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  background: none;
+  filter: drop-shadow(0 6px 7px rgba(15, 4, 20, 0.45));
+}
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 12px solid transparent;
+  border-image: url(../assets/kenney/ui/pergamena.svg) 12 fill;
+}
+
+/* ---------- Pulsanti: un'asse di legno; dorata per la scelta principale ---------- */
+.chunk {
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  color: var(--wood-text);
+  font-weight: 700;
+  text-shadow: 0 2px 0 rgba(43, 24, 9, 0.7);
+  gap: 7px;
+  transition: transform 0.08s;
+}
+.chunk::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -5px;
+  z-index: -1;
+  border: solid transparent;
+  border-width: 12px 12px 14px;
+  border-image: url(../assets/kenney/ui/legno.svg) 12 12 14 fill;
+  filter: drop-shadow(0 4px 4px rgba(15, 4, 20, 0.4));
+}
+.chunk:hover:not(:disabled)::before {
+  filter: drop-shadow(0 4px 4px rgba(15, 4, 20, 0.4)) brightness(1.13);
+}
+.chunk:active:not(:disabled),
+.chunk[aria-pressed='true'] {
+  transform: translateY(4px);
+}
+.chunk:active:not(:disabled)::before {
+  bottom: -1px;
+  border-image-source: url(../assets/kenney/ui/legno-premuto.svg);
+}
+.chunk.gold,
+.chunk[aria-pressed='true'] {
+  color: var(--wood-ink);
+  text-shadow: 0 1px 0 rgba(255, 244, 205, 0.6);
+}
+.chunk.gold::before {
+  border-image-source: url(../assets/kenney/ui/oro.svg);
+}
+.chunk.gold:active:not(:disabled)::before,
+.chunk[aria-pressed='true']::before {
+  bottom: -1px;
+  border-image-source: url(../assets/kenney/ui/oro-premuto.svg);
+}
+.chunk:disabled {
+  cursor: default;
+  opacity: 1;
+  color: var(--wood-muted);
+}
+.chunk:disabled::before {
+  filter: grayscale(0.6) brightness(0.72);
+}
+.chunk.gold:disabled {
+  color: #4a3a22;
+  text-shadow: none;
+}
+
+/* Musica e suoni: accesi o spenti, lo dice l'icona */
+.toggles .chunk {
+  flex: 1;
+  justify-content: center;
+}
+.toggles img {
+  width: 24px;
+  height: 24px;
+  margin: -2px;
+}
+.toggles .chunk[aria-pressed='true'] {
+  color: var(--wood-text);
+  text-shadow: 0 2px 0 rgba(43, 24, 9, 0.7);
+  transform: none;
+}
+.toggles .chunk[aria-pressed='true']::before {
+  bottom: -5px;
+  border-image-source: url(../assets/kenney/ui/legno.svg);
+}
+.toggles .chunk[aria-pressed='false'] {
+  color: var(--wood-muted);
+}
+.toggles .chunk[aria-pressed='false']::before {
+  filter: grayscale(0.6) brightness(0.72);
+}
+.toggles [aria-pressed='true'] .off,
+.toggles [aria-pressed='false'] .on {
+  display: none;
+}
+
+/* Sigillo di ceralacca: chiude le finestre */
+.sigillo {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border: 0;
+  padding: 0 0 2px;
+  border-radius: 47% 53% 50% 50%/52% 48% 54% 46%;
+  background: radial-gradient(circle, #b02a2a 0 48%, #7d1717 50% 56%, #a12424 58%);
+  box-shadow:
+    0 3px 4px rgba(43, 24, 9, 0.5),
+    inset 0 2px 2px rgba(255, 190, 170, 0.45);
+  color: #ffe3cf;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 -1px 0 #5c0f0f;
+}
+.sigillo:hover {
+  filter: brightness(1.15);
+}

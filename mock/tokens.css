@@ -1,0 +1,26 @@
+/* Colori e carattere di tutto il gioco.
+   Porpora: l'unica tinta araldica che il gioco non usa, così nessuno scudo si confonde col fondo. */
+:root {
+  --purple: #4a2a56;
+  --purple-2: #553263;
+  --purple-deep: #2c1734;
+  --parchment: #f6ecd4;
+  --parchment-2: #e8d9b5;
+  --ink: #2a2118;
+  --ink-soft: #66553d;
+  --gold: #e9b93c;
+  --gold-deep: #8d6414;
+  --t1: #a32a2a; /* squadra 1 */
+  --t2: #27588f; /* squadra 2 */
+  --wood-edge: #2b1809;
+  --cream: #fff4e2;
+  --focus: #1d4fb8;
+  --gold-light: #ffe9a3;
+  --danger: #a12828;
+  --iron: #5d4630;
+  --rule: #a98a55;
+  --wood-ink: #3a220e;
+  --wood-text: #fff1d2;
+  --wood-muted: #cdb99a;
+  --serif: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+}

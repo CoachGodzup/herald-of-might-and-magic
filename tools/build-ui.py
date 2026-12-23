@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Prepara cornici, pulsanti e icone dell'interfaccia da cinque pacchetti di Kenney (CC0).
 
-Scrive gli SVG in assets/kenney/ui/ (con le licenze) e le icone in mock/icone.js; li usa mock/ui.css.
+Scrive gli SVG in assets/kenney/ui/ (con le licenze) e le icone in mock/icone.js; li usa mock/components.css.
 L'alloro e il teschio ridisegnati stanno in assets/victory/; la croce è in DRAWN.
 
 Uso: python3 tools/build-ui.py UI-pack-RPG Fantasy-UI-Borders Board-Game-Icons Game-icons UI-pack-adventure

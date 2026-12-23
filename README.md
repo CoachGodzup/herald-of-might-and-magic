@@ -38,7 +38,9 @@ mock/campioni.html               # mock standalone della battaglia
 mock/campioni.js                 # le regole, senza grafica
 mock/capo.js                     # la fascia in cima allo scudo, disegnata per entrambe le pagine
 assets/insegne/                  # insegne dei capi, da stemmi di Wikimedia Commons (tools/build-insegne.py)
-mock/ui.css, mock/icone.js       # aspetto condiviso dalle due pagine: finestre, pulsanti, icone
+mock/tokens.css, mock/base.css   # colori e fondamenta comuni
+mock/components.css, mock/icone.js  # finestre, pulsanti e icone condivisi
+mock/battle.css, mock/editor.css # lo stile proprio di ciascuna pagina
 assets/sodacan/                  # SVG sorgente Sodacan + manifest (autori, licenze)
 assets/tokens/                   # 126 token PNG (17 creature + gigantessa × 6 tinte + al naturale)
 assets/tokens-hd/                # gli stessi token a 512px, per lo scudo gigante dell'editor
