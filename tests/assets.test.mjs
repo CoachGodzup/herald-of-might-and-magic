@@ -81,14 +81,18 @@ test('ricoloro: il bordo e le sfumature originali non restano nelle creature con
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('gigantessa: capelli ramati solo in oro, per staccarli dalle foglie', () => {
+test('gigantessa: capelli marroni, ramati solo in oro per staccarli dalle foglie', () => {
   const dir = mkdtempSync(join(tmpdir(), 'hornm-svg-'));
+  const blond = ['#dec35d', '#bca33e', '#a3861a', '#784d13', '#764e15'];
+  const tenne = ['#dd6f1f', '#c15f1d', '#a7531b'], brunatre = ['#7b3c13', '#693310', '#50270c'];
   try {
     for (const t of ['or', 'azure', 'naturale']) {
       const out = join(dir, t + '.svg');
       execFileSync('python3', [fileURLToPath(at('tools/sodacan.py')), 'creature', 'gigante-femmina', out, '--tincture', t]);
-      const blond = ['#dec35d', '#bca33e', '#a3861a', '#784d13', '#764e15'].filter(c => readFileSync(out, 'utf8').toLowerCase().includes(c)).length;
-      assert.equal(blond, t === 'or' ? 0 : 5, t);
+      const svg = readFileSync(out, 'utf8').toLowerCase(), found = list => list.filter(c => svg.includes(c)).length;
+      assert.equal(found(blond), 0, t);
+      assert.equal(found(brunatre), t === 'or' ? 0 : 3, t);
+      if (t !== 'naturale') assert.equal(found(tenne), t === 'or' ? 3 : 0, t);      // al naturale il Tenne è anche altrove
     }
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
