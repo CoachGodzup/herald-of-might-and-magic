@@ -321,6 +321,22 @@ h3{font-size:1rem;margin:12px 0 6px}
     return s;
   }
   const swayText = (tid, cre) => cre && TINT_FX[tid].vel && CREATURES[cre].lento ? ['nessun effetto su chi è lento'] : Object.entries(TINT_FX[tid]).map(([k, d]) => `${d > 0 ? '+' : '−'}${Math.abs(d)}${k === 'vel' ? '' : '%'} ${SWAY_NAME[k]}`);
+  const CAMP_EXTRA = {
+    leone:    { name:'Capo del leone',     img:'', token:'leone',    bg:'#8E5B16' },
+    cinghiale:{ name:'Capo del cinghiale', img:'', token:'cinghiale',bg:'#4B5D3A' },
+    gigante:  { name:'Capo del gigante',   img:'', token:'gigante',  bg:'#5A5148' },
+    lupo:     { name:'Capo del lupo',      img:'', token:'lupo',     bg:'#4A4E69' },
+    viverna:  { name:'Capo della viverna', img:'', token:'viverna',  bg:'#7A3E48' }
+  };
+  const capoInfo = k => k ? (CAMP ? (CAMP.CAPI[k] && (CAPI[k] || CAMP_EXTRA[k])) : CAPI[k]) : null;
+  const capoList = () => CAMP ? Object.keys(CAMP.CAPI).filter(k => capoInfo(k)).map(k => [k, capoInfo(k)]) : Object.entries(CAPI);
+  const capoKnown = k => !!(k && (CAMP ? CAMP.CAPI[k] : CAPI[k]));
+  const capoFits = (k, fields) => {
+    const K = CAMP ? CAMP.CAPI[k] : CAPI[k];
+    if (K.mira) return fields.some(f => CREATURES[f.creature].range);
+    if (CAMP && K.sfondamento) return fields.some(f => CAMP.CREATURES[f.creature].spinge);
+    return true;
+  };
   const capoCost = CAMP ? CAMP.CAPO_COSTO : CAPO_COSTO;
   const capoText = k => (CAMP ? CAMP.CAPI[k]?.text : CAPI[k]?.text) || '';
   /* In Campioni ogni figura mette due pedine, il colore dà un piccolo vantaggio e svantaggio, il capo costa 1 di salute */
@@ -412,7 +428,7 @@ h3{font-size:1rem;margin:12px 0 6px}
   const fillOf = t => T[t].grad ? `url(#${T[t].grad})` : T[t].hex;
 
   function renderShield(stamp = -1) {
-    const svg = $('shield'), f = form(), K = CAPI[state.capo], places = !K ? LAYOUT[state.form] : LAYOUT[state.form].map(p => ({ area:Capo.area(p.area), beasts:p.beasts.map(Capo.figura) }));
+    const svg = $('shield'), f = form(), K = capoInfo(state.capo), places = !K ? LAYOUT[state.form] : LAYOUT[state.form].map(p => ({ area:Capo.area(p.area), beasts:p.beasts.map(Capo.figura) }));
     const focused = svg.contains(document.activeElement) ? document.activeElement.dataset.i : null;
     let clips = '', fields = '';
     active().forEach((fl, i) => {
@@ -504,7 +520,7 @@ h3{font-size:1rem;margin:12px 0 6px}
     const row = (k, name, text, art, cost) => `<button type="button" class="capo" data-key="k:${k}" aria-pressed="${(state.capo || 'no') === k}"><svg viewBox="0 0 40 40" aria-hidden="true">${art}</svg><span><b>${name}</b><small>${text}</small></span>${cost ? `<span class="down" role="img" aria-label="costa ${cost}${CAMP ? ' di' : '% della'} salute">−${cost}${CAMP ? '' : '%'}${icona('salute')}</span>` : ''}</button>`;
     pop.innerHTML = `<div class="pop-h"><h2 id="popTitle" class="titolo">Il capo</h2><button type="button" class="sigillo" data-key="x" aria-label="Chiudi">×</button></div>
       <p class="pop-note">${CAMP ? "Un vantaggio per tutto l'esercito. Costa sempre 1 di salute a ogni pedina." : "Un vantaggio per tutto l'esercito. Costa sempre il 20% della salute di ogni truppa."}</p>
-      <div class="capi">${Object.entries(CAPI).map(([k, K]) => row(k, K.name, cap(capoText(k)), `<rect width="40" height="40" fill="${K.bg}"/>${Capo.insegna(K, SODACAN_TOKENS.aquila.nero, 20, 20, 34)}`, capoCost)).join('')}
+      <div class="capi">${capoList().map(([k, K]) => row(k, K.name, cap(capoText(k)), `<rect width="40" height="40" fill="${K.bg}"/>${Capo.insegna(K, SODACAN_TOKENS.aquila.nero, 20, 20, 34)}`, capoCost)).join('')}
       ${row('no', 'Nessun capo', CAMP ? 'Nessun vantaggio, salute piena' : 'Nessun vantaggio, salute piena', '<rect x="1.5" y="1.5" width="37" height="37" fill="none" stroke="#8a7650" stroke-width="2" stroke-dasharray="5 4"/>')}</div>`;
     if (key) pop.querySelector(`[data-key="${key}"]`)?.focus({ preventScroll:true });
   }
@@ -522,7 +538,7 @@ h3{font-size:1rem;margin:12px 0 6px}
     const beasts = Object.entries(ROLES).map(([role, label]) => `<div class="role" role="group" aria-label="${label}"><h3>${label}</h3>` + Object.entries(CREATURES).filter(([, k]) => k.ruolo === role).map(([id, k]) =>
       tile('c:' + id, f.creature === id, k.name, `<span class="pic" style="background:${bg.hex}">${img(id, tokenOf(f))}</span>`, `title="${CAMP ? CAMP.CREATURES[id].abil : k.abil}"`)).join('') + '</div>').join('');
 
-    const tid = f.nat ? null : f.tint, K = CAPI[state.capo];
+    const tid = f.nat ? null : f.tint, K = capoInfo(state.capo);
     const st = CAMP ? campStats(f.creature, state.capo, tid) : statsOf(f.creature, tid, state.capo), nat = CAMP ? campStats(f.creature, null, null) : statsOf(f.creature, null);
     const n = CAMP ? form().figures * CAMP.PER_FIGURA : sizeOf(f.creature);
     const stats = CAMP
@@ -663,7 +679,7 @@ h3{font-size:1rem;margin:12px 0 6px}
       f.bg = free.includes(CONTRAST[f.tint]) && rnd() < .6 ? CONTRAST[f.tint] : draw(free);
       beasts.add(f.creature); used.add(f.bg);
     });
-    return { form, fields, capo: rnd() < .5 ? draw(Object.keys(CAPI).filter(k => !CAPI[k].mira || fields.some(f => CREATURES[f.creature].range))) : null };
+    return { form, fields, capo: rnd() < .5 ? draw(Object.keys(CAMP ? CAMP.CAPI : CAPI).filter(k => capoFits(k, fields))) : null };
   }
   function growFrom(seed) {
     closePop(false);
@@ -708,7 +724,7 @@ h3{font-size:1rem;margin:12px 0 6px}
   function applyCompact(o) {
     if (!o || !Object.hasOwn(FORMS, o.forma) || !Array.isArray(o.campi)) return;
     state.form = o.forma;
-    state.capo = Object.hasOwn(CAPI, o.capo) ? o.capo : null;
+    state.capo = capoKnown(o.capo) ? o.capo : null;
     state.seed = cleanSeed(o.seme) || null;
     state.house = typeof o.nome === 'string' ? o.nome.slice(0, 24) : '';
     active().forEach((f, i) => {

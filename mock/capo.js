@@ -3,11 +3,12 @@
 (() => {
   const FONDO = 80, GIU = (344 - FONDO) / 322;           // dove finisce la fascia, e quanto si accorcia il resto
   const y = v => FONDO + (v - 22) * GIU;
-  /* croce: icona disegnata; aquila: il token del gioco; le altre vengono da stemmi veri (assets/insegne, vedi CREDITS.md) */
+  /* croce: icona disegnata; aquila e token: token del gioco; le altre vengono da stemmi veri (assets/insegne, vedi CREDITS.md) */
   const insegna = (K, aquila, cx, cy, s) => {
     if (['arco', 'cannone', 'corona', 'spada'].includes(K.img)) s *= 1.2;  // larghe e basse: più grandi, per pesare come le altre
     const box = z => `x="${cx - z / 2}" y="${cy - z / 2}" width="${z}" height="${z}"`;
     if (K.rigenera) return `<svg ${box(s)} viewBox="-32 -32 64 64" fill="#fff">${window.ICONE['croce']}</svg>`;
+    if (K.token) return `<image href="../assets/tokens/${K.token}-nat.png" ${box(s)}/>`;
     return `<image href="${K.img ? `../assets/insegne/${K.img}.png` : aquila}" ${box(s)}/>`;
   };
   window.Capo = {

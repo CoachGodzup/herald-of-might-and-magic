@@ -106,6 +106,27 @@ test('capo d\'aquila: più passi a tutti, giganti compresi, mai alla torre', () 
   assert.equal(g.outcome(d.u, d.e).land, null, 'il gigante resta fermo: il capo non lo fa spostare');
 });
 
+test('nuovi capi: impeto, zanne, sfondamento, preda e scaglie', () => {
+  let d = duel('angelo', [3, 4], 'leone', [4, 4]); g.COMP.A.capo = 'leone';
+  d.u.moved = 1; assert.equal(g.outcome(d.u, d.e).dmg, 1);
+  d.u.moved = 2; assert.equal(g.outcome(d.u, d.e).dmg, 2, 'Impeto: +1 dopo almeno 2 passi');
+  assert.equal(g.outcome(d.u, d.e).ret, 2, 'Impeto non vale in risposta');
+
+  d = duel('leone', [3, 4], 'cinghiale', [4, 4]); g.COMP.B.capo = 'cinghiale';
+  assert.equal(g.outcome(d.u, d.e).ret, 2, 'Zanne: la risposta del cinghiale fa +1');
+
+  d = duel('cinghiale', [2, 4], 'leone', [3, 4]); g.COMP.A.capo = 'gigante';
+  assert.deepEqual(g.outcome(d.u, d.e).land, { q: 5, r: 4 }, 'Sfondamento: spinta di 2 invece di 1');
+
+  d = duel('leone', [3, 4], 'leone', [4, 4]); g.COMP.A.capo = 'lupo';
+  d.u.hp = 2; d.e.hp = 2; g.attack(d.u, d.e);
+  assert.deepEqual([d.e.hp, d.u.hp], [0, 3], 'Preda: chi abbatte recupera 1 salute');
+
+  d = duel('arciere', [2, 4], 'leone', [6, 4]); g.COMP.B.capo = 'viverna';
+  assert.equal(g.outcome(d.u, d.e).dmg, 1, 'Scaglie: da 4 esagoni −1 danno');
+  Object.assign(d.e, { q: 4, r: 4 }); assert.equal(g.outcome(d.u, d.e).dmg, 2, 'da 2 esagoni nessun malus');
+});
+
 test('gigante: terremoto quando si muove, una volta per turno, e non si torna indietro', () => {
   const { u, e } = duel('gigante', [2, 4], 'leone', [4, 4]);
   g.move(u, 3, 4, 1);

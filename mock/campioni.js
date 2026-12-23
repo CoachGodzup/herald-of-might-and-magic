@@ -27,13 +27,18 @@
   /* Capi: lo stesso prezzo per tutti, CAPO_COSTO di salute a ogni pedina; si regola il vantaggio. Mai per la torre. */
   const CAPO_COSTO = 1;
   const CAPI = {
-    spada:   { lama:1,     text:'+1 danno a chi attacca da vicino (non quando risponde), aquile comprese' },
-    aquila:  { passi:4, passiLento:2, text:'+4 passi a tutti; +2 ai giganti' },
-    croce:   { cura:2,     text:'a inizio round ogni pedina ferita recupera 2 di salute' },
-    cannone: { scoppio:1,  text:'chi attacca fa 1 danno anche ai nemici accanto al bersaglio' },
-    api:     { ogni:2, recluta:1, text:'una recluta ogni 2 round invece di 3, con 1 di salute in più' },
-    corona:  { rinforzo:2, text:'a ogni recluta tutte le pedine guadagnano +2 di salute massima' },
-    arco:    { mira:1,     text:'+1 danno a chi tira: arcieri, centauri e fucilieri' }
+    spada:    { lama:1,       text:'+1 danno a chi colpisce da vicino (non quando risponde), aquile comprese' },
+    aquila:   { passi:4, passiLento:2, text:'+4 passi a tutti; ai giganti +2' },
+    croce:    { cura:2,       text:'a inizio round ogni pedina ferita recupera 2 di salute' },
+    cannone:  { scoppio:1,    text:'chi attacca fa 1 danno anche ai nemici accanto al bersaglio' },
+    api:      { ogni:2, recluta:1, text:'una recluta ogni 2 round invece di 3, con 1 di salute in più' },
+    corona:   { rinforzo:2,   text:'a ogni recluta tutte le pedine guadagnano +2 di salute massima' },
+    arco:     { mira:1,       text:'+1 danno a chi tira: arcieri, centauri e fucilieri' },
+    leone:    { impeto:1,     text:'Impeto: +1 danno a chi colpisce dopo almeno 2 passi (non quando risponde)' },
+    cinghiale:{ zanne:1,      text:'Zanne: +1 danno a chi risponde a un attacco' },
+    gigante:  { sfondamento:1,text:'Sfondamento: le spinte dei tuoi attacchi spingono di 1 esagono in più' },
+    lupo:     { preda:1,      text:'Preda: chi abbatte un nemico attaccandolo recupera 1 di salute' },
+    viverna:  { scaglie:1,    text:'Scaglie: i tiri da 3 esagoni o più fanno 1 danno in meno' }
   };
   const capoOf = side => CAPI[COMP[side].capo] || {};
   CAPI.giglio = { mana:1, text:'+1 mana a round' };
@@ -113,7 +118,7 @@
     const rnd = mulberry32(hashSeed(seed)), take = a => a.splice(Math.floor(rnd() * a.length), 1)[0];
     const forma = take(Object.keys(FORMS)), bgs = TINTS.slice(), beasts = ROSTER.slice(), name = take(RIVAL_NAMES.filter(n => n !== COMP.A.name));
     const fields = Array.from({ length: FORMS[forma].fields }, () => { const bg = take(bgs); return { bg, animal: take(TINTS.filter(t => t !== bg)), cre: take(beasts) }; });
-    const chiefs = Object.keys(CAPI).filter(k => !CAPI[k].mira || fields.some(f => CREATURES[f.cre].ruolo === 'tiro'));
+    const chiefs = Object.keys(CAPI).filter(k => (!CAPI[k].mira || fields.some(f => CREATURES[f.cre].ruolo === 'tiro')) && (!CAPI[k].sfondamento || fields.some(f => CREATURES[f.cre].spinge)));
     const d = DIFFICULTY.B ?? 1;
     const capo = d < .5 ? null : d >= 1 ? take(chiefs) : (rnd() < .5 ? take(chiefs) : null);      // il capo segue la difficoltà: mai a Facile, la metà a Normale, sempre a Difficile
     return company(name, forma, fields, capo);
@@ -457,26 +462,28 @@
   const stompTargets = (u, q, r) => C(u).terremoto ? S.units.filter(e => e.side !== u.side && e.hp > 0 && !e.novice && hexDist(q, r, e.q, e.r) === 1) : [];
 
   function outcome(att, def) {
-    const A = C(att), far = hexDist(att.q, att.r, def.q, def.r) > 1, ran = att.moved >= 2;
+    const A = C(att), dist = hexDist(att.q, att.r, def.q, def.r), far = dist > 1, ran = att.moved >= 2;
+    const Kc = capoOf(att.side), Kd = capoOf(def.side);
     const post = far && siteAt(att.q, att.r)?.mira || 0;
-    const dmg = (far ? att.danno + post : closeHit(att) + att.lama + (A.assalto && ran ? A.assalto : 0)) * (def.tower && A.torri || 1);
+    let dmg = ((far ? att.danno + post : closeHit(att) + att.lama + (A.assalto && ran ? A.assalto : 0)) + (Kc.impeto && ran ? Kc.impeto : 0)) * (def.tower && A.torri || 1);
+    if (Kd.scaglie && !def.tower && dist >= 3) dmg = Math.max(1, dmg - Kd.scaglie);
     const o = { dmg, far, land: null, crash: null, rock: false, edge: false, fall: false, drown: false, pit: false, kill: false, ret: 0, stun: false, mute: false, ward: false, lost: 0, near: [], blast: 0 };
     if (warded(def)) { o.dmg = 0; o.ward = true; return o; }                          // sotto la cupola non succede niente
     let hp = def.hp - dmg;
     if (hp > 0 && !far && !C(def).fermo) {
       if (A.spinge && (!A.rincorsa || ran)) {
         const a = toCube(att.q, att.r), d = toCube(def.q, def.r);
-        Object.assign(o, shove(def, { x: d.x - a.x, y: d.y - a.y, z: d.z - a.z }, A.spinge));
+        Object.assign(o, shove(def, { x: d.x - a.x, y: d.y - a.y, z: d.z - a.z }, A.spinge + (Kc.sfondamento || 0)));
         if (o.rock || o.crash) hp -= URTO;
       }
     }
     o.lost = o.drown || o.fall ? def.hp : Math.min(def.hp, def.hp - hp);
     o.kill = o.drown || o.fall || hp <= 0;
-    const at = o.land || def, { scoppio = 0 } = capoOf(att.side);
+    const at = o.land || def, { scoppio = 0 } = Kc;
     o.near = scoppio ? alive(def.side).filter(e => e !== def && hexDist(e.q, e.r, def.q, def.r) === 1) : []; o.blast = scoppio;
     o.stun = !!A.pietrifica && !o.kill && !def.tower && !def.awake && !isStone(def);
     o.mute = !!A.distrae && !o.kill && !def.tower && !def.answered && !isStone(def);
-    if (!o.kill && !far && !def.tower && !o.stun && !isStone(def) && !A.distrae && !def.answered && hexDist(att.q, att.r, at.q, at.r) === 1) o.ret = closeHit(def);
+    if (!o.kill && !far && !def.tower && !o.stun && !isStone(def) && !A.distrae && !def.answered && hexDist(att.q, att.r, at.q, at.r) === 1) o.ret = closeHit(def) + (Kd.zanne || 0);
     return o;
   }
 
@@ -514,6 +521,7 @@
     on.log(att.side, `${label(att)} ${o.far ? 'tira a' : 'attacca'} ${label(def)}.`);
     hurt(def, o.dmg, o.far ? 260 : 120);
     settle(def, o);
+    if (o.kill && att.hp > 0 && capoOf(att.side).preda) heal(att, capoOf(att.side).preda, 'Il capo del lupo');
     if (o.near.length) { on.log(att.side, '&nbsp;&nbsp;↳ <b>Scoppio</b>'); for (const e of o.near) if (e.hp > 0) hurt(e, o.blast, 320); }
     if (o.mute) def.answered = true;
     if (C(att).fugge) att.moved = Math.min(att.moved, att.vel - C(att).fugge);
@@ -638,6 +646,7 @@
     for (const v of o.near) s += Math.min(o.blast, v.hp) + (v.hp <= o.blast ? worth(v) : 0);
     if (o.mute) s += .5 * Math.min(2, alive(u.side).filter(a => !a.done).length - 1) * Math.min(1, closeHit(e) / 2);
     if (o.land && !o.kill) { const t = towerOf(u.side); s += .15 * (hexDist(o.land.q, o.land.r, t.q, t.r) - hexDist(e.q, e.r, t.q, t.r)) + .3 * alive(u.side).filter(a => a !== u && !a.done && hexDist(a.q, a.r, o.land.q, o.land.r) <= (C(a).range || 1)).length; }
+    if (o.kill && capoOf(u.side).preda) s += Math.min(capoOf(u.side).preda, u.maxHp - u.hp);
     return s;
   }
   const FOCUS = { A: 1, B: 1 };

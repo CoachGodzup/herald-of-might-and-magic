@@ -91,7 +91,11 @@ test('Campioni: la scheda scudo mostra i valori del prototipo, i capi e le magie
   await p.click(opt('t:nat'));
   await p.click(opt('c:arciere')); await p.key('Escape'); await p.click('.chief');
   assert.match(await p.eval(() => document.querySelector('.pop-note').textContent), /1 di salute/);
-  const arco = await p.eval(() => [...document.querySelectorAll('.capo')].find(b => b.dataset.key === 'k:arco').textContent);
+  assert.equal(await p.eval(() => document.querySelectorAll('.capo').length), 14, 'otto capi più cinque nuovi e nessun capo');
+  const capoRow = k => p.eval(k => [...document.querySelectorAll('.capo')].find(b => b.dataset.key === 'k:' + k).textContent, k);
+  assert.match(await capoRow('lupo'), /Capo del lupo.*Preda/);
+  assert.match(await capoRow('viverna'), /Capo della viverna.*Scaglie/);
+  const arco = await capoRow('arco');
   assert.match(arco, /\+1 danno a chi tira/); assert.match(arco, /−1/);
   await p.click(opt('k:arco')); await p.key('Escape'); await p.click(field(0));
   s = await sheet();

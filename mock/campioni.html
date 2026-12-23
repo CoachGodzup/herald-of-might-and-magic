@@ -324,14 +324,19 @@ svg.can-move .hex:hover .lit{opacity:.18}
   const ALIAS = { fante:'cinghiale', cavaliere:'cavallo', lupo:'cavallo' };
   /* Da plancia.html servono nome, fondo e insegna; gli effetti del prototipo stanno in campioni.js */
   const CAPI = {
-    spada:   { name:'Capo di spada',    img:'spada',   bg:'#CD0707', forza:1,      text:'+1 attacco a testa, tranne a chi tira' },
-    aquila:  { name:'Capo d\'aquila',   img:'',        bg:'#E0A81E', vel:1, impeto:15, text:'+4 passi a tutti; +2 ai giganti' },
-    croce:   { name:'Capo di Malta',    img:'',        bg:'#B32020', rigenera:5,   text:'ogni truppa ferita recupera 5 salute a round' },
-    cannone: { name:'Capo di cannone',  img:'cannone', bg:'#1B7F4B', scoppio:.75,  text:'gli attacchi feriscono anche i nemici accanto al bersaglio, per tre quarti del danno' },
-    giglio:  { name:'Capo del giglio',  img:'giglio',  bg:'#1E5AA8', mana:1,       text:'+1 mana a round' },
-    api:     { name:'Capo delle api',   img:'api',     bg:'#C62828', ogni:2, quota:.42, text:'reclute ogni 2 round invece di 3, e più numerose' },
-    corona:  { name:'Capo di corona',   img:'corona',  bg:'#5A2D6E', veterani:100, text:'le reclute escono veterane: attacco e salute doppi' },
-    arco:    { name:'Capo d\'arco',     img:'arco',    bg:'#8E3A8C', mira:40,       text:'+40% danni a chi tira: arcieri, centauri e fucilieri' }
+    spada:    { name:'Capo di spada',     img:'spada',   bg:'#CD0707', text:'+1 danno a chi colpisce da vicino (non quando risponde), aquile comprese' },
+    aquila:   { name:'Capo d\'aquila',    img:'',        bg:'#E0A81E', text:'+4 passi a tutti; ai giganti +2' },
+    croce:    { name:'Capo di Malta',     img:'',        bg:'#B32020', rigenera:5, text:'a inizio round ogni pedina ferita recupera 2 di salute' },
+    cannone:  { name:'Capo di cannone',   img:'cannone', bg:'#1B7F4B', text:'chi attacca fa 1 danno anche ai nemici accanto al bersaglio' },
+    giglio:   { name:'Capo del giglio',   img:'giglio',  bg:'#1E5AA8', text:'+1 mana a round' },
+    api:      { name:'Capo delle api',    img:'api',     bg:'#C62828', text:'una recluta ogni 2 round invece di 3, con 1 di salute in più' },
+    corona:   { name:'Capo di corona',    img:'corona',  bg:'#5A2D6E', text:'a ogni recluta tutte le pedine guadagnano +2 di salute massima' },
+    arco:     { name:'Capo d\'arco',      img:'arco',    bg:'#8E3A8C', text:'+1 danno a chi tira: arcieri, centauri e fucilieri' },
+    leone:    { name:'Capo del leone',    img:'', token:'leone',    bg:'#8E5B16', text:'Impeto: +1 danno a chi colpisce dopo almeno 2 passi (non quando risponde)' },
+    cinghiale:{ name:'Capo del cinghiale',img:'', token:'cinghiale', bg:'#4B5D3A', text:'Zanne: +1 danno a chi risponde a un attacco' },
+    gigante:  { name:'Capo del gigante',  img:'', token:'gigante',   bg:'#5A5148', text:'Sfondamento: le spinte dei tuoi attacchi spingono di 1 esagono in più' },
+    lupo:     { name:'Capo del lupo',     img:'', token:'lupo',      bg:'#4A4E69', text:'Preda: chi abbatte un nemico attaccandolo recupera 1 di salute' },
+    viverna:  { name:'Capo della viverna',img:'', token:'viverna',   bg:'#7A3E48', text:'Scaglie: i tiri da 3 esagoni o più fanno 1 danno in meno' }
   };
 
   function seedFromHash() {

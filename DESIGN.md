@@ -177,7 +177,13 @@ Ogni capo costa **1 di salute a ogni pedina** (mai alla torre) e vale per tutte 
 | Corona | a ogni recluta tutte le pedine guadagnano +2 di salute massima | 51% |
 | Arco | +1 danno a chi tira: arcieri, centauri e fucilieri | 50% |
 | Giglio | +1 mana a round | 55% |
+| Leone | Impeto: +1 danno a chi colpisce dopo almeno 2 passi (non in risposta) | da misurare |
+| Cinghiale | Zanne: +1 danno a chi risponde a un attacco | da misurare |
+| Gigante | Sfondamento: le spinte dei tuoi attacchi spingono di 1 esagono in più | da misurare |
+| Lupo | Preda: chi abbatte un nemico attaccandolo recupera 1 di salute | da misurare |
+| Viverna | Scaglie: i tiri da 3 esagoni o più fanno 1 danno in meno | da misurare |
 
+- **Nuovi capi**: Leone, Cinghiale, Gigante, Lupo e Viverna usano i token del bestiario come insegna e non sono ancora stati misurati nel bilanciamento.
 - **Aquila**: dà +4 passi a tutti e metà del bonus ai giganti (+2).
 - **Cannone**: con 2 danni di scoppio il vantaggio cresce troppo; resta a 1, il capo più debole della lista.
 - Nel prototipo il **gigante** si muove di **2 esagoni** e ha **Terremoto**: quando si muove, i nemici accanto alla casella d'arrivo perdono 1 di salute (le reclute ancora al riparo non contano). Nelle squadre miste arriva al 78%; con tre giganti all'88% (400 partite): è molto forte, da tenere d'occhio.
