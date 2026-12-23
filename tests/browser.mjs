@@ -79,7 +79,7 @@ export async function launch() {
       settle: () => page.eval(async () => {
         const frames = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
         await frames();
-        await Promise.all(document.getAnimations().filter(a => a.effect.getComputedTiming().endTime !== Infinity).map(a => a.finished.catch(() => {})));
+        await Promise.all(document.getAnimations().filter(a => a.effect.getComputedTiming().endTime !== Infinity).map(a => a.finished.catch(e => console.warn('Animazione interrotta', e))));
         await frames();
       }),
       /* Clic reale nel centro dell'elemento: fallisce se qualcosa lo copre. */
@@ -113,7 +113,7 @@ export async function launch() {
   return {
     newPage,
     async close() {
-      send('Browser.close').catch(() => {});       // Chrome può uscire senza rispondere: si aspetta il processo
+      send('Browser.close').catch(e => console.warn('Chiusura di Chrome', e));       // Chrome può uscire senza rispondere: si aspetta il processo
       const timer = setTimeout(() => proc.kill('SIGKILL'), 5000);
       await exited; clearTimeout(timer);
       ws.close();

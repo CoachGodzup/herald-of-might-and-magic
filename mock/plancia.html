@@ -622,10 +622,10 @@ svg.can-move .hex:hover .lit{opacity:.18}
   function stemmaFromHash(name = 'stemma') {
     const m = (location.hash || '').match(new RegExp(`[#&]${name}=([A-Za-z0-9_-]+)`));
     if (!m) return null;
-    try { return { o: JSON.parse(b64urlDecode(m[1])), b64: m[1] }; } catch (e) { return null; }
+    try { return { o: JSON.parse(b64urlDecode(m[1])), b64: m[1] }; } catch (e) { console.warn('Stemma nell\'indirizzo illeggibile', e); return null; }
   }
   function stemmaFromStore(key = STEM_KEY) {
-    try { const str = localStorage.getItem(key); return str ? JSON.parse(str) : null; } catch (e) { return null; }
+    try { const str = localStorage.getItem(key); return str ? JSON.parse(str) : null; } catch (e) { console.warn('Lettura dei dati salvati non riuscita', e); return null; }
   }
 
   /* Costruisce la squadra del giocatore (COMP.A) dallo scudo disegnato nell'editor. */
@@ -711,7 +711,7 @@ svg.can-move .hex:hover .lit{opacity:.18}
     addLog('sys', `<b>${S.map.name}</b>: <b>${esc(COMP.A.name)}</b> contro <b>${esc(COMP.B.name)}</b>. Obiettivo: abbattere la torre nemica, o eliminare tutte le truppe.`);
     startRound(1);
     renderAll();
-    try { history.replaceState(null, '', location.pathname + location.search + '#seed=' + encodeURIComponent(currentSeed) + (duo ? '&due=1' : '')); } catch (e) {}
+    try { history.replaceState(null, '', location.pathname + location.search + '#seed=' + encodeURIComponent(currentSeed) + (duo ? '&due=1' : '')); } catch (e) { console.warn('Indirizzo della pagina non aggiornato', e); }
     nextTurn();
   }
 
@@ -1734,12 +1734,12 @@ svg.can-move .hex:hover .lit{opacity:.18}
     let custom = false;
     const guest = stemmaFromHash('stemma2')?.o || (/[#&]due=1/.test(location.hash) && stemmaFromStore(STEM2_KEY));
     duo = !!guest;
-    if (duo && applyStemma(guest, 'B')) { try { localStorage.setItem(STEM2_KEY, JSON.stringify(stemmaCompact('B'))); } catch (e) {} } else duo = false;
+    if (duo && applyStemma(guest, 'B')) { try { localStorage.setItem(STEM2_KEY, JSON.stringify(stemmaCompact('B'))); } catch (e) { console.warn('Salvataggio non riuscito', e); } } else duo = false;
     const fromHash = stemmaFromHash();
     const fromSeed = seedFromHash();
     if (fromHash && applyStemma(fromHash.o)) custom = true;
     else { const saved = stemmaFromStore(); if (saved && applyStemma(saved)) custom = true; }
-    if (custom) { try { localStorage.setItem(STEM_KEY, JSON.stringify(stemmaCompact())); } catch (e) {} }
+    if (custom) { try { localStorage.setItem(STEM_KEY, JSON.stringify(stemmaCompact())); } catch (e) { console.warn('Salvataggio non riuscito', e); } }
     editHref = 'creazione-scudo.html#stemma=' + b64urlEncode(JSON.stringify(stemmaCompact()));
     newGame(fromSeed || (duo ? null : 'classico'));
   }

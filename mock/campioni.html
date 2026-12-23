@@ -363,10 +363,10 @@ svg.can-move .hex:hover .lit{opacity:.18}
   function stemmaFromHash(name = 'stemma') {
     const m = (location.hash || '').match(new RegExp(`[#&]${name}=([A-Za-z0-9_-]+)`));
     if (!m) return null;
-    try { return { o: JSON.parse(b64urlDecode(m[1])), b64: m[1] }; } catch (e) { return null; }
+    try { return { o: JSON.parse(b64urlDecode(m[1])), b64: m[1] }; } catch (e) { console.warn('Stemma nell\'indirizzo illeggibile', e); return null; }
   }
   function stemmaFromStore(key = STEM_KEY) {
-    try { const str = localStorage.getItem(key); return str ? JSON.parse(str) : null; } catch (e) { return null; }
+    try { const str = localStorage.getItem(key); return str ? JSON.parse(str) : null; } catch (e) { console.warn('Lettura dei dati salvati non riuscita', e); return null; }
   }
   let S = null, duo = false, lockUntil = 0, aiTimer = null, currentSeed = 'classico', log = [], floats = [], trails = [];
   const sound = window.HeraldAudio, now = () => performance.now();
@@ -464,7 +464,7 @@ svg.can-move .hex:hover .lit{opacity:.18}
     $('seedLine').innerHTML = `Prototipo: lo sfondo di ogni campo dà una magia.<br>${duo ? 'Mappa' : 'Avversario'}: <code>#seed=${esc(currentSeed)}</code>`;
     buildBoard();
     G.startRound(1);
-    try { history.replaceState(null, '', location.pathname + location.search + '#seed=' + encodeURIComponent(currentSeed) + (duo ? '&due=1' : '')); } catch (e) {}
+    try { history.replaceState(null, '', location.pathname + location.search + '#seed=' + encodeURIComponent(currentSeed) + (duo ? '&due=1' : '')); } catch (e) { console.warn('Indirizzo della pagina non aggiornato', e); }
     nextTurn();
   }
   function nextTurn() {
@@ -944,7 +944,7 @@ svg.can-move .hex:hover .lit{opacity:.18}
   function setDiff(key) {
     if (!Object.hasOwn(DIFF, key)) key = 'normale';
     G.DIFFICULTY.B = DIFF[key];
-    try { localStorage.setItem(DIFF_KEY, key); } catch (e) {}
+    try { localStorage.setItem(DIFF_KEY, key); } catch (e) { console.warn('Salvataggio non riuscito', e); }
     document.querySelectorAll('[data-diff]').forEach(b => b.setAttribute('aria-pressed', b.dataset.diff === key));
   }
   function init() {
@@ -971,14 +971,14 @@ svg.can-move .hex:hover .lit{opacity:.18}
       if (/^[1-6]$/.test(e.key) && S) { const m = magie(seat())[+e.key - 1]; if (m) toggleSpell(m.bg); }
       if (e.key === '+') zoomBy(1.4); if (e.key === '-') zoomBy(1 / 1.4); if (e.key === '0') fitBoard();
     });
-    const store = (k, side) => { try { localStorage.setItem(k, JSON.stringify(COMP[side].stemma)); } catch (e) {} };
+    const store = (k, side) => { try { localStorage.setItem(k, JSON.stringify(COMP[side].stemma)); } catch (e) { console.warn('Salvataggio non riuscito', e); } };
     const guest = stemmaFromHash('stemma2')?.o || (/[#&]due=1/.test(location.hash) && stemmaFromStore(STEM2_KEY));
     duo = !!guest;
     if (duo && applyStemma(guest, 'B')) store(STEM2_KEY, 'B'); else duo = false;
     const seed = seedFromHash();
     if (applyStemma(stemmaFromHash()?.o) || applyStemma(stemmaFromStore())) store(STEM_KEY, 'A');
     editHref = 'creazione-scudo.html?campioni' + (COMP.A.stemma ? '#stemma=' + b64urlEncode(JSON.stringify(COMP.A.stemma)) : '');
-    let savedDiff = 'normale'; try { savedDiff = localStorage.getItem(DIFF_KEY) || savedDiff; } catch (e) {}
+    let savedDiff = 'normale'; try { savedDiff = localStorage.getItem(DIFF_KEY) || savedDiff; } catch (e) { console.warn('Lettura dei dati salvati non riuscita', e); }
     setDiff(savedDiff);
     newGame(seed);
   }

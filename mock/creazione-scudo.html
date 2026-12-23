@@ -499,7 +499,7 @@ h3{font-size:1rem;margin:12px 0 6px}
     tut = -1;
     $('tut').hidden = true;
     delete document.querySelector('.scene').dataset.tut;
-    try { localStorage.setItem(TUT_KEY, '1'); } catch (e) {}
+    try { localStorage.setItem(TUT_KEY, '1'); } catch (e) { console.warn('Salvataggio non riuscito', e); }
     if (refocus) $('btnHelp').focus({ preventScroll:true });
   }
 
@@ -700,7 +700,7 @@ h3{font-size:1rem;margin:12px 0 6px}
   /* ---------- Collegamento con la plancia di gioco (mock/plancia.html) ---------- */
   const STEM_KEY = 'hornm.stemma.v05', STEM2_KEY = 'hornm.stemma2';
   let team = 1;          // 2 mentre la seconda persona disegna il suo scudo
-  const readStore = key => { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } };
+  const readStore = key => { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { console.warn('Lettura dei dati salvati non riuscita', e); return null; } };
   function b64urlEncode(str) {
     let bin = '';
     new TextEncoder().encode(str).forEach(b => { bin += String.fromCharCode(b); });
@@ -739,7 +739,7 @@ h3{font-size:1rem;margin:12px 0 6px}
   }
   function save() {
     renderSeed();
-    try { localStorage.setItem(team === 2 ? STEM2_KEY : STEM_KEY, JSON.stringify(compactState())); } catch (e) {}
+    try { localStorage.setItem(team === 2 ? STEM2_KEY : STEM_KEY, JSON.stringify(compactState())); } catch (e) { console.warn('Salvataggio non riuscito', e); }
   }
   const PLANCIA = CAMP ? 'campioni.html' : 'plancia.html';      // dal prototipo si torna al prototipo
   const pack = o => b64urlEncode(JSON.stringify(o));
@@ -810,10 +810,10 @@ h3{font-size:1rem;margin:12px 0 6px}
   /* Ripristino: stemma passato dalla plancia (#stemma=...) oppure ultimo stemma salvato. */
   let saved = null;
   const m = location.hash.match(/[#&]stemma=([A-Za-z0-9_-]+)/);
-  if (m) { try { saved = JSON.parse(b64urlDecode(m[1])); } catch (e) {} }
-  if (!saved) { try { saved = JSON.parse(localStorage.getItem(STEM_KEY)); } catch (e) {} }
+  if (m) { try { saved = JSON.parse(b64urlDecode(m[1])); } catch (e) { console.warn('Stemma nell\'indirizzo illeggibile', e); } }
+  if (!saved) { try { saved = JSON.parse(localStorage.getItem(STEM_KEY)); } catch (e) { console.warn('Lettura dei dati salvati non riuscita', e); } }
   applyCompact(saved);
-  if (m) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+  if (m) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { console.warn('Indirizzo della pagina non aggiornato', e); } }
   $('houseInput').value = state.house;
 
   normalize();
@@ -822,7 +822,7 @@ h3{font-size:1rem;margin:12px 0 6px}
   placePop();
   $('shield').classList.add('hello');
   let seen = null;
-  try { seen = localStorage.getItem(TUT_KEY); } catch (e) {}
+  try { seen = localStorage.getItem(TUT_KEY); } catch (e) { console.warn('Lettura dei dati salvati non riuscita', e); }
   if (!seen) showTut(0, false);      // solo alla prima visita
   save();
 })();
