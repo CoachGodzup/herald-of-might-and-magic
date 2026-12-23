@@ -72,7 +72,7 @@ test('ricoloro: il bordo e le sfumature originali non restano nelle creature con
         const roles = p.come ? c.parts[p.come] : p;
         return ['chiaro', 'medio', 'scuro', 'bordo'].flatMap(role => roles[role] || []);
       }));
-      for (const part of Object.values(c.parts).filter(p => !p.gruppo && !p.solo_naturale && !p.tinta_per && c.key !== 'leone')) {
+      for (const part of Object.values(c.parts).filter(p => !p.gruppo && !p.solo_naturale && !p.tinta_per)) {
         for (const old of (part.bordo || []).filter(b => b !== azure.bordo && !fixedColors.has(b))) assert.ok(!svg.includes(old), `${c.key}: resta ${old}`);
       }
       const shapes = t => [...t.matchAll(/\sd="([^"]*)"/g)].map(m => m[1]);
