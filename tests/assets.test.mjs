@@ -72,11 +72,23 @@ test('ricoloro: il bordo e le sfumature originali non restano nelle creature con
         const roles = p.come ? c.parts[p.come] : p;
         return ['chiaro', 'medio', 'scuro', 'bordo'].flatMap(role => roles[role] || []);
       }));
-      for (const part of Object.values(c.parts).filter(p => !p.gruppo && !p.solo_naturale && c.key !== 'leone')) {
+      for (const part of Object.values(c.parts).filter(p => !p.gruppo && !p.solo_naturale && !p.tinta_per && c.key !== 'leone')) {
         for (const old of (part.bordo || []).filter(b => b !== azure.bordo && !fixedColors.has(b))) assert.ok(!svg.includes(old), `${c.key}: resta ${old}`);
       }
       const shapes = t => [...t.matchAll(/\sd="([^"]*)"/g)].map(m => m[1]);
       assert.deepEqual(shapes(svg), shapes(src.toLowerCase()), c.key + ': la geometria non cambia');
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('gigantessa: capelli ramati solo in oro, per staccarli dalle foglie', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'hornm-svg-'));
+  try {
+    for (const t of ['or', 'azure', 'naturale']) {
+      const out = join(dir, t + '.svg');
+      execFileSync('python3', [fileURLToPath(at('tools/sodacan.py')), 'creature', 'gigante-femmina', out, '--tincture', t]);
+      const blond = ['#dec35d', '#bca33e', '#a3861a', '#784d13', '#764e15'].filter(c => readFileSync(out, 'utf8').toLowerCase().includes(c)).length;
+      assert.equal(blond, t === 'or' ? 0 : 5, t);
     }
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

@@ -358,7 +358,8 @@ def creature_svg(creature, src_dir, tincture):
     """SVG di una creatura del manifest in una tinta, oppure 'naturale'.
 
     Una parte può fissare la propria tinta con "tinta": {"tincture": ..., "uncommon": true}
-    (pelle, capelli, arco: restano uguali in tutte le tinte araldiche).
+    (pelle, capelli, arco: restano uguali in tutte le tinte araldiche), oppure averne una solo con
+    certi smalti con "tinta_per": {"or": {...}}; con gli altri resta del colore originale.
     """
     text = open(os.path.join(src_dir, creature['file']), encoding='utf-8').read()
     if tincture == 'naturale':
@@ -368,7 +369,10 @@ def creature_svg(creature, src_dir, tincture):
         for n, p in creature['parts'].items():
             if p.get('solo_naturale'):
                 continue
-            fixed = p.get('tinta')
+            only = p.get('tinta_per')
+            if only and tincture not in only:
+                continue
+            fixed = only[tincture] if only else p.get('tinta')
             tints[n] = (fixed['tincture'], fixed.get('uncommon', False)) if fixed else (tincture, False)
     return recolour_parts(text, creature['parts'], tints)
 

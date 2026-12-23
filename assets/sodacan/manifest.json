@@ -1215,7 +1215,7 @@
       "author": "Glasshouse (versione corrente di Doc Taxon; elementi di Sodacan e Heralder)",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "note": "Easter egg del gigante: supporter femminile estratta dallo stemma di Schwarzburg-Rudolstadt, seno coperto con una copia del gonnellino di foglie, clava del Wildman Supporter e ombreggiature Sodacan sulla pancia. Corona, cinta e copertura di foglie prendono la tinta; pelle, capelli e clava restano del colore originale.",
+      "note": "Easter egg del gigante: supporter femminile estratta dallo stemma di Schwarzburg-Rudolstadt, seno coperto con una copia del gonnellino di foglie, clava del Wildman Supporter e ombreggiature Sodacan sulla pancia. Corona, cinta e copertura di foglie prendono la tinta; pelle, capelli e clava restano del colore originale, salvo i capelli Tenne nella versione oro, per staccarli dalle foglie.",
       "natural": {
         "tints": {
           "foglie": {
@@ -1254,6 +1254,27 @@
             "#338000",
             "#3b5625",
             "#165016"
+          ]
+        },
+        "capelli": {
+          "tinta_per": {
+            "or": {
+              "tincture": "tenne",
+              "uncommon": true
+            }
+          },
+          "chiaro": [
+            "#dec35d"
+          ],
+          "medio": [
+            "#bca33e"
+          ],
+          "scuro": [
+            "#a3861a"
+          ],
+          "bordo": [
+            "#784d13",
+            "#764e15"
           ]
         }
       }
