@@ -808,14 +808,19 @@ svg.can-move .hex:hover .lit{opacity:.18}
     return out;
   }
 
+  /* Una truppa senza movimento, bersagli né magie disponibili non ha azioni e salta il turno da sola */
+  const hasActions = u => reachable(u).size > 0 || targetsOf(u).length > 0 ||
+    (canPay(u.side) && S.magic[u.side].some((_, i) => spellTargets(u.side, i).size > 0));
+
   function nextTurn() {
     if (S.over) return;
     while (true) {
       while (S.ptr < S.order.length) {
         const u = unitById(S.order[S.ptr]);
         if (u && u.hp > 0 && !u.done) {
-          if (u.stunned || u.reload) {
-            addLog(u.side, `${unitName(u)} ${u.stunned ? '<b>perde il turno</b>' : '<b>ricarica</b> e salta il turno'}.`);
+          if (u.stunned || u.reload || !hasActions(u)) {
+            const why = u.stunned ? '<b>perde il turno</b>' : u.reload ? '<b>ricarica</b> e salta il turno' : '<b>non ha azioni</b> e salta il turno';
+            addLog(u.side, `${unitName(u)} ${why}.`);
             u.awake = !!u.stunned;         // chi ha appena perso un turno non può essere stordito di nuovo prima di agire
             u.stunned = u.reload = u.blocked = 0; u.done = true;
             S.ptr++;
