@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="license" content="Bestiario in stile Sodacan (Wikimedia Commons, CC BY-SA 3.0/4.0, CC0, CC BY 4.0); scenografia ed effetti Kenney (CC0); vedi CREDITS.md">
-<title>Herald of Might and Magic: prototipo Campioni</title>
+<title>Herald of Might and Magic: battaglia</title>
 <style>
 /* Stesso padiglione porpora dell'editor: l'unica tinta che il gioco non usa. */
 :root{--purple:#4a2a56;--purple-2:#553263;--purple-deep:#2c1734;--parchment:#f6ecd4;--parchment-2:#e8d9b5;--ink:#2a2118;--ink-soft:#66553d;--gold:#e9b93c;--gold-deep:#8d6414;--t1:#a32a2a;--t2:#27588f;--serif:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
@@ -272,9 +272,9 @@ svg.can-move .hex:hover .lit{opacity:.18}
 <script>
 (() => {
   'use strict';
-  /* Prototipo "Campioni": la pagina. Le regole stanno in campioni.js; disegno della plancia, mappe, stemmi e zoom vengono da plancia.html. */
+  /* La pagina di battaglia. Le regole stanno in campioni.js. */
   const G = window.Campioni;
-  const { CREATURES, ROSTER, FORMS, COMP, MAX_ROUNDS, on, company, randomSeed, opponentFromSeed, COLS, ROWS, HW, HH, FL, PR, VBW, VBH, hexCenter, key, inBoard, hexDist, TERRAIN,
+  const { CREATURES, ROSTER, FORMS, COMP, on, company, randomSeed, opponentFromSeed, COLS, ROWS, HW, HH, FL, PR, VBW, VBH, hexCenter, key, inBoard, TERRAIN,
     unitById, unitAt, towerOf, ready, sideOf, activeUnit, reachable, targetsOf, CAPI: EFFETTI, CAPO_COSTO, outcome, isStone, hearts } = G;
   const { SPELLS, MANA_MAX, magie, spellCells, lineCells } = G;
   const $ = id => document.getElementById(id);
@@ -322,22 +322,7 @@ svg.can-move .hex:hover .lit{opacity:.18}
     azzurro:{ hex:'#1E5AA8', adjM:'azzurro', adjF:'azzurra' }, nero:{ hex:'#1B1B1F', adjM:'nero', adjF:'nera' }, verde:{ hex:'#1B7F4B', adjM:'verde', adjF:'verde' } };
   const SIDE_COL = { A:'#a32a2a', B:'#27588f' };
   const ALIAS = { fante:'cinghiale', cavaliere:'cavallo', lupo:'cavallo' };
-  /* Da plancia.html servono nome, fondo e insegna; gli effetti del prototipo stanno in campioni.js */
-  const CAPI = {
-    spada:    { name:'Capo di spada',     img:'spada',   bg:'#CD0707', text:'+1 danno a chi colpisce da vicino (non quando risponde), aquile comprese' },
-    aquila:   { name:'Capo d\'aquila',    img:'',        bg:'#E0A81E', text:'+4 passi a tutti; ai giganti +2' },
-    croce:    { name:'Capo di Malta',     img:'',        bg:'#B32020', rigenera:5, text:'a inizio round ogni pedina ferita recupera 2 di salute' },
-    cannone:  { name:'Capo di cannone',   img:'cannone', bg:'#1B7F4B', text:'chi attacca fa 1 danno anche ai nemici accanto al bersaglio' },
-    giglio:   { name:'Capo del giglio',   img:'giglio',  bg:'#1E5AA8', text:'+1 mana a round' },
-    api:      { name:'Capo delle api',    img:'api',     bg:'#C62828', text:'una recluta ogni 2 round invece di 3, con 1 di salute in più' },
-    corona:   { name:'Capo di corona',    img:'corona',  bg:'#5A2D6E', text:'a ogni recluta tutte le pedine guadagnano +2 di salute massima' },
-    arco:     { name:'Capo d\'arco',      img:'arco',    bg:'#8E3A8C', text:'+1 danno a chi tira: arcieri, centauri e fucilieri' },
-    leone:    { name:'Capo del leone',    img:'', token:'leone',    bg:'#8E5B16', text:'Impeto: +1 danno a chi colpisce dopo almeno 2 passi (non quando risponde)' },
-    cinghiale:{ name:'Capo del cinghiale',img:'', token:'cinghiale', bg:'#4B5D3A', text:'Zanne: +1 danno a chi risponde a un attacco' },
-    gigante:  { name:'Capo del gigante',  img:'', token:'gigante',   bg:'#5A5148', text:'Sfondamento: le spinte dei tuoi attacchi spingono di 1 esagono in più' },
-    lupo:     { name:'Capo del lupo',     img:'', token:'lupo',      bg:'#4A4E69', text:'Preda: chi abbatte un nemico attaccandolo recupera 1 di salute' },
-    viverna:  { name:'Capo della viverna',img:'', token:'viverna',   bg:'#7A3E48', text:'Scaglie: i tiri da 3 esagoni o più fanno 1 danno in meno' }
-  };
+  const CAPI = Capo.CAPI;      // nome, fondo e insegna; che cosa fanno sta in campioni.js
 
   function seedFromHash() {
     const m = (location.hash || '').match(/[#&]seed=([A-Za-z0-9_-]+)/);
@@ -385,6 +370,7 @@ svg.can-move .hex:hover .lit{opacity:.18}
     }
     const raw = String(o.nome || '').trim().replace(/\s+/g, ' ').slice(0, 24);
     COMP[side] = company(!raw ? (duo ? `Squadra ${side === 'A' ? 1 : 2}` : 'Casa senza nome') : /^casa(\s|$)/i.test(raw) ? raw : 'Casa ' + raw, o.forma, fields, Object.hasOwn(CAPI, o.capo) ? o.capo : null);
+    COMP[side].seme = String(o.seme || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12) || null;
     COMP[side].stemma = o;
     return true;
   }
@@ -456,12 +442,13 @@ svg.can-move .hex:hover .lit{opacity:.18}
     S = G.newGame(currentSeed); S.fx = [];
     on.log('sys', `<b>${S.map.name}</b>: ${esc(COMP.A.name)} contro ${esc(COMP.B.name)}. Abbatti la torre nemica o elimina tutte le pedine. Ai bordi: ${S.map.edge === 'vuoto' ? '<b>il vuoto</b>, chi viene spinto fuori è eliminato' : '<b>un muro</b>, chi vi viene spinto perde 1 di salute'}.`);
     for (const s of ['A', 'B']) {
-      const K = CAPI[COMP[s].capo], E = EFFETTI[COMP[s].capo], text = K && `${K.name}: ${E ? `${E.text}. Costa ${CAPO_COSTO} di salute a ogni pedina` : 'senza effetto finché non ci sono le magie'}`;
+      const K = CAPI[COMP[s].capo], E = EFFETTI[COMP[s].capo], text = K && `${K.name}: ${E.text}. Costa ${CAPO_COSTO} di salute a ogni pedina`;
       $('house' + s).textContent = COMP[s].name;
       $('capo' + s).innerHTML = K ? `<svg viewBox="0 0 40 40" role="img" aria-label="${esc(text)}"><title>${esc(text)}</title><rect x="1.5" y="1.5" width="37" height="37" fill="${K.bg}" stroke="#e9b93c" stroke-width="3"/>${Capo.insegna(K, tokenFor('aquila', 'nero'), 20, 20, 29)}</svg>` : '';
     }
     $('btnEdit').href = editHref; $('btnRematch').lastChild.textContent = duo ? 'Stessa mappa' : 'Stesso avversario';
-    $('seedLine').innerHTML = `Prototipo: lo sfondo di ogni campo dà una magia.<br>${duo ? 'Mappa' : 'Avversario'}: <code>#seed=${esc(currentSeed)}</code>`;
+    const seme = (side, text) => COMP[side].seme ? `${text}: <code>${COMP[side].seme}</code><br>` : '';
+    $('seedLine').innerHTML = `Lo sfondo di ogni campo dà una magia.<br>${duo ? seme('A', 'Seme dello scudo 1') + seme('B', 'Seme dello scudo 2') : seme('A', 'Seme del tuo scudo')}${duo ? 'Mappa' : 'Avversario'}: <code>#seed=${esc(currentSeed)}</code>`;
     buildBoard();
     G.startRound(1);
     try { history.replaceState(null, '', location.pathname + location.search + '#seed=' + encodeURIComponent(currentSeed) + (duo ? '&due=1' : '')); } catch (e) { console.warn('Indirizzo della pagina non aggiornato', e); }
@@ -842,7 +829,7 @@ svg.can-move .hex:hover .lit{opacity:.18}
   }
   function spellClick(q, r) {
     const act = activeUnit(), sp = SPELLS[ui.spell.bg], other = unitAt(q, r);
-    let tgt = null;
+    let tgt;
     if (sp.kind === 'zona') tgt = { q, r };
     else if (sp.kind === 'amico') tgt = other && other.side === act.side && !other.tower ? { q, r } : null;
     else if (sp.kind === 'nemico') tgt = other && other.side !== act.side && !other.tower ? { q, r } : null;
@@ -977,7 +964,7 @@ svg.can-move .hex:hover .lit{opacity:.18}
     if (duo && applyStemma(guest, 'B')) store(STEM2_KEY, 'B'); else duo = false;
     const seed = seedFromHash();
     if (applyStemma(stemmaFromHash()?.o) || applyStemma(stemmaFromStore())) store(STEM_KEY, 'A');
-    editHref = 'creazione-scudo.html?campioni' + (COMP.A.stemma ? '#stemma=' + b64urlEncode(JSON.stringify(COMP.A.stemma)) : '');
+    editHref = 'creazione-scudo.html' + (COMP.A.stemma ? '#stemma=' + b64urlEncode(JSON.stringify(COMP.A.stemma)) : '');
     let savedDiff = 'normale'; try { savedDiff = localStorage.getItem(DIFF_KEY) || savedDiff; } catch (e) { console.warn('Lettura dei dati salvati non riuscita', e); }
     setDiff(savedDiff);
     newGame(seed);

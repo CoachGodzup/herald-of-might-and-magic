@@ -6,7 +6,7 @@ BASE := http://localhost:$(PORT)
 PIDFILE := /tmp/herald-http-$(PORT).pid
 
 .DEFAULT_GOAL := help
-.PHONY: help serve start stop editor plancia campioni test golden balance clean
+.PHONY: help serve start stop editor campioni test balance clean
 
 help: ## Elenca i comandi disponibili
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z_-]+:.*## / {printf "  %-10s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -28,19 +28,13 @@ stop: ## Ferma il server avviato con make start
 editor: ## Apre l'editor dello scudo nel browser (serve avviato)
 	@open "$(BASE)/mock/creazione-scudo.html"
 
-plancia: ## Apre la plancia di gioco nel browser (serve avviato)
-	@open "$(BASE)/mock/plancia.html"
-
-campioni: ## Apre il prototipo Campioni nel browser (serve avviato)
+campioni: ## Apre la battaglia nel browser (serve avviato)
 	@open "$(BASE)/mock/campioni.html"
 
 test: ## Esegue tutti i test (Node 22+ e Chrome)
 	node --test --test-timeout=300000 tests/*.test.mjs
 
-golden: ## Rigenera le partite di riferimento (controllare il diff dopo)
-	UPDATE_GOLDEN=1 node --test --test-timeout=300000 tests/plancia.test.mjs
-
-balance: ## Simula il bilanciamento (es. make balance ARGS="creature 200")
+balance: ## Simula il bilanciamento (es. make balance ARGS=200)
 	node tools/balance.mjs $(ARGS)
 
 clean: ## Rimuove i file temporanei di Python e macOS

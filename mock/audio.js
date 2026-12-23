@@ -1,4 +1,4 @@
-/* Musica e suoni condivisi da editor e plancia. Le scelte restano in localStorage (hornm.audio).
+/* Musica e suoni condivisi da editor e battaglia. Le scelte restano in localStorage (hornm.audio).
    I pulsanti sono [data-audio="music"] e [data-audio="sfx"]. La musica parte al primo gesto: i browser non la lasciano partire prima. */
 (() => {
   'use strict';

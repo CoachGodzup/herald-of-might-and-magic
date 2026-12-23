@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Estrae dall'Hexagon Pack di Kenney (CC0) gli oggetti in più del prototipo Campioni: alberi, cactus, cristallo, chiesetta (tempio) e torre di guardia.
+"""Estrae dall'Hexagon Pack di Kenney (CC0) gli oggetti delle mappe: alberi, cactus, cristallo, chiesetta (tempio) e torre di guardia.
 
 Scrive un SVG per oggetto in assets/kenney/hexagon-pack/, i data URL in assets/kenney/scenery-campioni.json e li incorpora
 in mock/campioni.html (costante SCENERY_EXTRA). Stesso uso di tools/build-scenery.py:

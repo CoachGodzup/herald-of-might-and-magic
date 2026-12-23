@@ -15,18 +15,18 @@ test('126 token in entrambe le risoluzioni', () => {
   for (const dir of ['tokens', 'tokens-hd']) assert.deepEqual(readdirSync(at('assets/' + dir)).filter(f => f.endsWith('.png')).sort(), names);
 });
 
-test('la scenografia incorporata nella plancia coincide con scenery.json', () => {
-  const inline = read('mock/plancia.html').match(/^ {2}const SCENERY = (.*);$/m)[1];
+test('la scenografia incorporata nella pagina coincide con scenery.json', () => {
+  const inline = read('mock/campioni.html').match(/^ {2}const SCENERY = (.*);$/m)[1];
   assert.equal(inline, read('assets/kenney/scenery.json'));
 });
 
-test('la plancia ha tutte le rocce e i terreni che usa, e nient\'altro', () => {
+test('la scenografia ha tutte le rocce e i terreni che usa, e nient\'altro', () => {
   const scenery = JSON.parse(read('assets/kenney/scenery.json'));
   assert.deepEqual(Object.keys(scenery).sort(), ['rock1', 'rock2', 'rock3', 'rock4', 'stone1', 'stone2', 'tile-acqua', 'tile-bianco', 'tile-nero', 'tile-pietra', 'tile-rosso', 'tile-terra', 'tile-verde']);
 });
 
 test('immagini e icone dell\'interfaccia esistono tutte, e nessuna avanza', () => {
-  const text = ['ui.css', 'plancia.html', 'creazione-scudo.html', 'capo.js'].map(f => read('mock/' + f)).join('\n');
+  const text = ['ui.css', 'campioni.html', 'creazione-scudo.html', 'capo.js'].map(f => read('mock/' + f)).join('\n');
   const used = new Set([...text.matchAll(/assets\/kenney\/ui\/([\w-]+\.\w+)/g)].map(m => m[1]));
   assert.deepEqual([...used].sort(), readdirSync(at('assets/kenney/ui')).filter(f => f !== 'License.txt').sort());
   const icons = Object.keys(JSON.parse(read('mock/icone.js').match(/^window\.ICONE = (.*);$/m)[1]));
@@ -36,7 +36,7 @@ test('immagini e icone dell\'interfaccia esistono tutte, e nessuna avanza', () =
 });
 
 test('ogni capo con un\'insegna ha la sua immagine, citata nei crediti', () => {
-  const used = [...read('mock/plancia.html').matchAll(/^ {4}\w+: +\{ name:'Capo.*img:'(\w+)'/gm)].map(m => m[1] + '.png').sort(), credits = read('CREDITS.md');
+  const used = [...read('mock/capo.js').matchAll(/^ {4}\w+: +\{ name:'Capo.*img:'(\w+)'/gm)].map(m => m[1] + '.png').sort(), credits = read('CREDITS.md');
   assert.equal(used.length, 6); assert.deepEqual(readdirSync(at('assets/insegne')).sort(), used);
   for (const f of used) assert.ok(credits.includes('`' + f + '`'), f);
 });
@@ -49,12 +49,9 @@ test('ogni pacchetto Kenney ha licenza e voce nei crediti', () => {
   }
 });
 
-test('i token incorporati nelle due pagine coincidono con tokens.json', () => {
-  const tokens = JSON.parse(read('assets/tokens.json'));
-  for (const [page, name] of [['creazione-scudo', 'SODACAN_TOKENS'], ['plancia', 'TOKENS']]) {
-    const inline = read(`mock/${page}.html`).match(new RegExp(`^ {2}const ${name} = (.*);$`, 'm'))[1];
-    assert.deepEqual(JSON.parse(inline), tokens, page);
-  }
+test("i token incorporati nell'editor coincidono con tokens.json", () => {
+  const inline = read('mock/creazione-scudo.html').match(/^ {2}const SODACAN_TOKENS = (.*);$/m)[1];
+  assert.deepEqual(JSON.parse(inline), JSON.parse(read('assets/tokens.json')));
 });
 
 test('ricoloro: il bordo e le sfumature originali non restano nelle creature con ruoli espliciti', () => {
@@ -94,7 +91,7 @@ test('gigantessa: capelli ramati solo in oro, per staccarli dalle foglie', () =>
 });
 
 test('ogni suono e sprite degli effetti usato esiste, e ha i crediti', () => {
-  const page = read('mock/plancia.html'), credits = read('CREDITS.md');
+  const page = read('mock/campioni.html'), credits = read('CREDITS.md');
   const vfx = page.slice(page.indexOf('const VFX = {'), page.indexOf('const FX_MS'));
   const sprites = new Set([...vfx.matchAll(/\['([\w-]+)', \d+/g)].map(m => m[1]));
   assert.deepEqual([...sprites].sort(), readdirSync(at('assets/kenney/vfx')).filter(f => f.endsWith('.png')).map(f => f.slice(0, -4)).sort());

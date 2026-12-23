@@ -1,10 +1,9 @@
-/* Prototipo Campioni: regole (mock/campioni.js, senza browser) e pagina (mock/campioni.html). */
+/* Regole (mock/campioni.js, senza browser) e mosse nella pagina (mock/campioni.html). */
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { launch, mockUrl } from './browser.mjs';
-import { g, play, squad, newStats } from '../tools/campioni.mjs';
-import { random } from '../tools/balance.mjs';
+import { g, play, squad, newStats, random } from '../tools/balance.mjs';
 
 const f = cre => ({ bg: 'oro', animal: null, nat: true, cre });
 const FAR = [[0, 0], [0, 8], [8, 0], [8, 8]];
@@ -60,7 +59,7 @@ test('reclute a salute piena; con la corona tutte le pedine guadagnano più salu
 });
 
 test('tempio: chi ci sta a inizio round recupera 2; torre di guardia: +1 danno a chi tira da lì', () => {
-  const { S, u, e } = duel('leone', [3, 4], 'leone', [8, 8]);
+  const { S, u } = duel('leone', [3, 4], 'leone', [8, 8]);
   S.map.cells.get('3,4').site = 'tempio'; u.hp = 1; g.startRound(2); assert.equal(u.hp, 3);
   g.COMP.A = g.company('a', 'quadripartito', ['arciere', 'leone', 'leone', 'leone'].map(f)); g.COMP.B = g.company('b', 'quadripartito', ['leone', 'leone', 'leone', 'leone'].map(f));
   const T = g.newGame('classico'); g.startRound(1); const [a, , , , b] = T.units; Object.assign(a, { q: 3, r: 4 }); Object.assign(b, { q: 6, r: 4 });
@@ -69,7 +68,7 @@ test('tempio: chi ci sta a inizio round recupera 2; torre di guardia: +1 danno a
 });
 
 test('aquila: danno doppio contro le torri', () => {
-  const { S, u } = duel('aquila', [1, 4], 'leone', [8, 8]), tower = g.towerOf('B'); Object.assign(u, { q: tower.q - 1, r: tower.r });
+  const { u } = duel('aquila', [1, 4], 'leone', [8, 8]), tower = g.towerOf('B'); Object.assign(u, { q: tower.q - 1, r: tower.r });
   assert.equal(g.outcome(u, tower).dmg, 2 * u.danno);
 });
 
@@ -221,6 +220,78 @@ test('cento partite tra IA finiscono, quasi mai a tempo', () => {
   assert.ok(st.tempo <= 4, `${st.tempo} a tempo`);
 });
 
+test('mappe: giuste per le due squadre, tutte percorribili, uguali a parità di seed', () => {
+  const twin = (q, r) => [g.COLS - 1 - (r & 1) - q, g.ROWS - 1 - r];
+  const types = new Set();
+  for (let i = 0; i < 400; i++) {
+    const m = g.makeMap('prova' + i), at = (q, r) => m.cells.get(q + ',' + r), where = `${m.name} prova${i}`;
+    types.add(m.type);
+    for (const c of m.cells.values()) {
+      const t = at(...twin(c.q, c.r));
+      assert.deepEqual([t.tile, t.wall, t.span, t.road], [c.tile, c.wall, c.span, c.road], where);
+      if (c.q < 2 || twin(c.q, c.r)[0] < 2) assert.equal(c.wall, null, where + ': schieramento occupato');
+      if (c.road || c.span) assert.equal(c.wall, null, where + ': sentiero interrotto');
+      if (c.tile === 'acqua') assert.ok(c.wall === 'acqua' || c.span, where);
+    }
+    const walk = (start, ok) => {
+      const seen = new Set([start.join()]), todo = [start];
+      while (todo.length) for (const n of g.neighbors(...todo.pop())) if (at(...n) && ok(at(...n)) && !seen.has(n.join())) { seen.add(n.join()); todo.push(n); }
+      return seen;
+    };
+    assert.equal(walk([0, 4], c => !c.wall).size, [...m.cells.values()].filter(c => !c.wall).length, where + ': esagoni isolati');
+    assert.ok(walk([0, 4], c => c.road).has('8,4'), where + ': il sentiero unisce le torri');
+  }
+  assert.equal(types.size, 7, 'escono tutti i tipi di mappa');
+  assert.deepEqual([...g.makeMap('drago').cells], [...g.makeMap('drago').cells]);
+  const rocks = [...g.makeMap('classico').cells.values()].filter(c => c.wall).map(c => c.q + ',' + c.r);
+  assert.deepEqual(rocks.sort(), ['2,3', '2,5', '2,7', '3,1', '4,7', '5,1', '5,3', '5,5']);
+});
+
+test('a terra si percorre tutta la velocità; in volo si passa sopra le rocce', () => {
+  for (const c of g.ROSTER) {
+    const { u } = duel(c, g.CREATURES[c].fly ? [1, 4] : [4, 4], 'leone', [8, 6]);
+    assert.equal(Math.max(...[...g.reachable(u).values()].map(x => x.d)), u.vel, c);
+  }
+  const to33 = cre => g.reachable(duel(cre, [1, 3], 'leone', [8, 6]).u).get('3,3')?.d;
+  assert.equal(to33('grifone'), 2, 'in volo si scavalca la roccia in 2,3');
+  assert.equal(to33('leone'), 3, 'a terra la si aggira');
+});
+
+test('il tiro rispetta la gittata, e le rocce lo fermano', () => {
+  for (const c of ['arciere', 'centauro', 'fuciliere']) {
+    const { u, e } = duel(c, [0, 6], 'leone', [8, 6]);
+    for (let d = 1; d <= 6; d++) { e.q = d; assert.equal(g.canHit(u, e), d <= g.CREATURES[c].range, `${c} a ${d}`); }
+  }
+  const { u, e } = duel('arciere', [1, 3], 'leone', [3, 3]);
+  assert.equal(g.canHit(u, e), false, 'la roccia in 2,3 ferma il tiro');
+});
+
+test('a inizio round la torre tira al nemico più vicino e cura solo gli amici accanto', () => {
+  const { u, e } = duel('leone', [1, 4], 'leone', [2, 4]);
+  u.hp = 1; g.startRound(2);
+  assert.equal(u.hp, 2);
+  assert.equal(e.hp, e.maxHp - g.CREATURES.torre.danno);
+});
+
+test('la torre circondata non manda reclute', () => {
+  const { S } = duel('leone', [8, 6], 'leone', [8, 2]), t = g.towerOf('A');
+  for (const [q, r] of g.neighbors(t.q, t.r)) if (g.inBoard(q, r)) S.map.cells.get(q + ',' + r).wall = 'roccia';
+  const before = g.alive('A').length; g.startRound(3);
+  assert.equal(g.alive('A').length, before);
+});
+
+test('si vince abbattendo la torre, eliminando le pedine, o resistendo meglio quando il tempo scade', () => {
+  let d = duel('leone', [7, 4], 'leone', [1, 0]); const tower = g.towerOf('B'); tower.hp = 1;
+  g.attack(d.u, tower); assert.equal(d.S.over, 'win'); assert.match(d.S.why, /torre/i);
+  d = duel('leone', [3, 4], 'leone', [4, 4]);
+  for (const x of g.alive('B')) if (x !== d.e) x.hp = 0;
+  d.e.hp = 1; g.attack(d.u, d.e); assert.equal(d.S.over, 'win');
+  for (const [own, foe, over] of [[12, 3, 'win'], [3, 12, 'lose']]) {
+    d = duel('leone', [3, 0], 'leone', [5, 8]); g.towerOf('A').hp = own; g.towerOf('B').hp = foe;
+    g.startRound(g.MAX_ROUNDS + 1); assert.equal(d.S.over, over);
+  }
+});
+
 /* ---------- Pagina ---------- */
 let chrome; before(async () => { chrome = await launch(); }); after(() => chrome.close());
 const shield = (cres, nome) => Buffer.from(JSON.stringify({ forma: 'quadripartito', nome, campi: cres.map((cre, i) => ({ cre, animale: null, nat: true, sfondo: ['rosso', 'azzurro', 'oro', 'argento'][i] })) })).toString('base64url');
@@ -276,7 +347,7 @@ test('quando una pedina non ha più azioni, la mossa si chiude subito', async ()
   assert.deepEqual(p.errors, []); await p.close();
 });
 
-test('contro il computer la partita arriva in fondo, e Modifica scudo riporta al prototipo', async () => {
+test('contro il computer la partita arriva in fondo, e Modifica scudo riporta all\'editor', async () => {
   const p = await chrome.newPage({ speed: 40 });
   await p.goto(mockUrl('campioni.html', '#seed=prova1'));
   const title = await p.eval(async () => {
@@ -297,7 +368,7 @@ test('contro il computer la partita arriva in fondo, e Modifica scudo riporta al
 });
 
 test('recluta: al riparo nel round in cui esce dalla torre, colpibile dal round dopo', () => {
-  const { S, u } = duel('leone', [1, 4], 'leone', [8, 8]);
+  const { u } = duel('leone', [1, 4], 'leone', [8, 8]);
   const novice = { ...u, side: 'B', hp: 4, novice: true, q: u.q + 1, r: u.r };
   assert.equal(g.canHit(u, novice), false);
   novice.novice = false; assert.equal(g.canHit(u, novice), true);
@@ -344,7 +415,7 @@ test('rogo: danni ai nemici nell\'area, non agli alleati, e il fuoco resta', () 
 });
 
 test('cupola: chi è dentro non subisce danni né spinte', () => {
-  const { S, me, foe } = arena(['oro'], 'semplice', [['leone', 3, 4]], [['cinghiale', 4, 4]]);
+  const { me, foe } = arena(['oro'], 'semplice', [['leone', 3, 4]], [['cinghiale', 4, 4]]);
   g.cast(me, 'oro', { q: 3, r: 4 });
   assert.ok(g.warded(me)); const o = g.outcome(foe, me); assert.equal(o.ward, true); assert.equal(o.dmg, 0); assert.equal(o.land, null);
   assert.equal(g.warded(foe), false, 'la cupola protegge solo la squadra che la lancia');
@@ -394,7 +465,7 @@ test('bosco vivo: crescono alberi attorno al bersaglio e i nemici accanto restan
 });
 
 test('contro il bosco: il Rogo brucia gli alberi e il Terremoto del gigante li sradica', () => {
-  const { S, me, foe } = arena(['verde', 'rosso'], 'bipartito', [['leone', 2, 4], ['leone', 8, 8]], [['leone', 6, 4]]);
+  const { S, me } = arena(['verde', 'rosso'], 'bipartito', [['leone', 2, 4], ['leone', 8, 8]], [['leone', 6, 4]]);
   assert.ok(g.cast(me, 'verde', { q: 6, r: 4 }));
   const trees = [...S.map.cells.values()].filter(c => c.tree);
   assert.equal(trees.length, 2, 'forza 2: due alberi');

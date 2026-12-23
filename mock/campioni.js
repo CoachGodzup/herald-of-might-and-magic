@@ -1,6 +1,6 @@
-/* Prototipo "Campioni": le regole, senza grafica. Le usano mock/campioni.html e tools/campioni.mjs.
+/* Le regole di "Campioni", senza grafica. Le usano mock/campioni.html e tools/balance.mjs.
    Una figura dello scudo = una pedina con poca salute, sempre a piena forza; spinte e urti; i giocatori si alternano scegliendo chi muovere.
-   Lo sfondo di ogni campo dà una magia, la cui forza dipende da quanto scudo occupa. Mappe e generatore casuale sono copiati da mock/plancia.html. */
+   Lo sfondo di ogni campo dà una magia, la cui forza dipende da quanto scudo occupa. */
 (() => {
   'use strict';
   /* cuori, danno; vicino = danno di chi tira da adiacente; spinge = esagoni di spinta; rincorsa = solo dopo almeno 2 passi */
@@ -656,7 +656,7 @@
   }
   const FOCUS = { A: 1, B: 1 };
   /* Difficoltà dell'IA: 0 = facile, 1 = difficile (forza piena). Si abbassa solo il lato del computer;
-     il bilanciamento IA-contro-IA (tools/campioni.mjs e i test) resta a 1 per entrambi. */
+     il bilanciamento IA-contro-IA (tools/balance.mjs e i test) resta a 1 per entrambi. */
   const DIFFICULTY = { A: 1, B: 1 };
   const MANA_VALE = 1.4;                              // quanto vale per l'IA un punto di mana: lancia solo se la magia rende più di così
   const hitGain = (e, d, w) => { const lost = Math.min(d, e.hp); return lost * (e.tower ? 1.4 * w : 1) + (lost >= e.hp ? (e.tower ? 1000 : worth(e)) : 0); };

@@ -4,7 +4,7 @@
 Legge assets/sodacan/manifest.json, ricolora ogni SVG sorgente con la palette
 Sodacan tramite tools/sodacan.py (3 sfumature Inside + Outline) e rasterizza
 con Inkscape un PNG trasparente 128×128 (o --size) in assets/tokens/.
-Scrive anche assets/tokens.json con i data URL base64 e aggiorna la copia nei due mock.
+Scrive anche assets/tokens.json con i data URL base64 e aggiorna la copia nell'editor.
 
 Uso: python3 tools/build-bestiary-tokens.py [--size 96] [--only leone,serpente]
 
@@ -133,14 +133,13 @@ def main():
             b64 = base64.b64encode(open(png, 'rb').read()).decode('ascii')
             data[key][tid] = 'data:image/png;base64,' + b64
     json.dump(data, open(TOKENS_JSON, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-    # copia incorporata nelle due pagine
+    # copia incorporata nell'editor
     text = open(TOKENS_JSON, encoding='utf-8').read()
-    for page, const in (('creazione-scudo.html', 'SODACAN_TOKENS'), ('plancia.html', 'TOKENS')):
-        path = os.path.join(ROOT, 'mock', page)
-        html, n = re.subn(rf'^  const {const} = .*;$', lambda _: f'  const {const} = {text};', open(path, encoding='utf-8').read(), flags=re.M)
-        if n != 1:
-            raise SystemExit(f'{page}: costante {const} non trovata')
-        open(path, 'w', encoding='utf-8').write(html)
+    path = os.path.join(ROOT, 'mock', 'creazione-scudo.html')
+    html, n = re.subn(r'^  const SODACAN_TOKENS = .*;$', lambda _: f'  const SODACAN_TOKENS = {text};', open(path, encoding='utf-8').read(), flags=re.M)
+    if n != 1:
+        raise SystemExit('creazione-scudo.html: costante SODACAN_TOKENS non trovata')
+    open(path, 'w', encoding='utf-8').write(html)
     print(f"Token generati: {sum(len(v) for v in tokens.values())} PNG, {total/1024:.0f} KB; {TOKENS_JSON} aggiornato ({os.path.getsize(TOKENS_JSON)//1024} KB).")
 
 

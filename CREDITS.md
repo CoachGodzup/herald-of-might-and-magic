@@ -4,7 +4,7 @@ Questo file documenta **autori, fonti e licenze** delle immagini usate nei mock 
 
 ## Bestiario in stile Sodacan
 
-Le creature di `mock/creazione-scudo.html` e `mock/plancia.html` sono ricavate da SVG in **stile Sodacan** di Wikimedia Commons, ricolorati con le palette Sodacan e rasterizzati in token PNG 96×96 trasparenti (`assets/tokens/`). Riferimenti di stile e palette:
+Le creature di `mock/creazione-scudo.html` e `mock/campioni.html` sono ricavate da SVG in **stile Sodacan** di Wikimedia Commons, ricolorati con le palette Sodacan e rasterizzati in token PNG 96×96 trasparenti (`assets/tokens/`). Riferimenti di stile e palette:
 
 - [User:Ashoppio/sodacan](https://commons.wikimedia.org/wiki/User:Ashoppio/sodacan)
 - [Gallery of Sodacan-style assets](https://commons.wikimedia.org/wiki/User:SaluteVII/Gallery_of_Sodacan-style_assets)
@@ -45,20 +45,7 @@ Le creature di `mock/creazione-scudo.html` e `mock/plancia.html` sono ricavate d
 
 ## Effetti delle magie — Kenney Particle Pack
 
-Le animazioni e le icone delle magie in `mock/plancia.html` usano sprite del **Particle Pack** di **Kenney** (Kenney Vleugels, [kenney.nl/assets/particle-pack](https://kenney.nl/assets/particle-pack)), rilasciato con licenza **CC0 1.0** ([license](https://creativecommons.org/publicdomain/zero/1.0/)). Credito gradito ma non obbligatorio: *Kenney (www.kenney.nl)*.
-
-Icone delle magie:
-
-| Magia / effetto | Sprite | File in `assets/kenney/particle-pack/` |
-|---|---|---|
-| Vampa (fuoco, rosso) | `fire_01.png` | sì |
-| Onda d'Urto (linea, azzurro) | `slash_04.png` | sì |
-| Mano dell'Abisso (ombra, nero) | `smoke_05.png` | sì |
-| Groviglio (radici, verde) | `scratch_01.png` | sì |
-| Rugiada Lunare (cura) | `spark_02.png` | sì |
-| Egida dell'Aurora (scudo) | `light_03.png` | sì |
-
-Modifiche: ridimensionamento a 128×128 px, tinta applicata al volo con filtro SVG (`feFlood` + `feComposite`) e incorporazione in base64 in `mock/plancia.html`; `License.txt` originale è in `assets/kenney/particle-pack/`. Gli sprite sono di pubblico dominio (CC0), nessun obbligo di attribuzione.
+Le animazioni e le icone delle magie in `mock/campioni.html` usano sprite del **Particle Pack** di **Kenney** (Kenney Vleugels, [kenney.nl/assets/particle-pack](https://kenney.nl/assets/particle-pack)), rilasciato con licenza **CC0 1.0** ([license](https://creativecommons.org/publicdomain/zero/1.0/)). Credito gradito ma non obbligatorio: *Kenney (www.kenney.nl)*.
 
 Animazioni (`assets/kenney/vfx/`, 192×192 px, tinte con `tools/build-fx.py`; pacchetto scaricato da [OpenGameArt](https://opengameart.org/content/particle-pack-80-sprites)): `fuoco-alone.png` da `light_01.png`, `fuoco-scoppio.png` da `scorch_03.png`, `fuoco-colonna.png` da `muzzle_04.png`, `fuoco-fiamma.png` da `flame_05.png`, `onda-anello.png` da `circle_03.png`, `onda-cresta.png` da `slash_04.png`, `onda-gocce.png` da `dirt_02.png`, `onda-vortice.png` da `twirl_01.png`, `ombra-fumo.png` da `smoke_07.png`, `ombra-vortice.png` da `twirl_03.png`, `ombra-spirale.png` da `twirl_02.png`, `ombra-lampo.png` da `star_08.png`, `radice-viticcio.png` da `trace_04.png`, `radice-terra.png` da `dirt_01.png`, `radice-cerchio.png` da `magic_01.png`, `cura-alone.png` da `light_03.png`, `cura-raggio.png` da `trace_06.png`, `cura-cuore.png` da `symbol_01.png`, `scudo-cupola.png` da `circle_01.png`, `scudo-rune.png` da `magic_02.png`, `scudo-stella.png` da `star_09.png`, `ko-fumo.png` da `smoke_09.png`, `colpo-lampo.png` da `scorch_01.png`, `colpo-fendente.png` da `slash_03.png`.
 
@@ -76,7 +63,7 @@ Icone ridisegnate per la schermata di vittoria (`assets/victory/`, incorporate i
 
 ## Mantello del menu
 
-`assets/menu/manto.png`, dietro le voci del menu della plancia: [Lesser Royal Coat of Arms of Spain (1700-1868 and 1834-1930)-Golden Fleece and Mantle Variant.svg](https://commons.wikimedia.org/wiki/File:Lesser_Royal_Coat_of_Arms_of_Spain_(1700-1868_and_1834-1930)-Golden_Fleece_and_Mantle_Variant.svg) di **Heralder**, licenza [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Modifiche: tolti scudo e collare del Toson d'oro; restano mantello e corona, convertiti in PNG. Il file modificato resta sotto la stessa licenza.
+`assets/menu/manto.png`, dietro le voci del menu della battaglia: [Lesser Royal Coat of Arms of Spain (1700-1868 and 1834-1930)-Golden Fleece and Mantle Variant.svg](https://commons.wikimedia.org/wiki/File:Lesser_Royal_Coat_of_Arms_of_Spain_(1700-1868_and_1834-1930)-Golden_Fleece_and_Mantle_Variant.svg) di **Heralder**, licenza [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Modifiche: tolti scudo e collare del Toson d'oro; restano mantello e corona, convertiti in PNG. Il file modificato resta sotto la stessa licenza.
 
 ## Musica
 
@@ -92,12 +79,12 @@ Tutti **CC0 1.0**, scaricati da OpenGameArt: **Kenney** [RPG Sounds](https://ope
 | `volo.mp3` | mossa in volo | `cloth1.ogg`, `bookPlace3.ogg` |
 | `colpo.mp3` | attacco | `knifeSlice2.ogg`, `chop.ogg`, `impactMetal_002.ogg` |
 | `ko.mp3` | sconfitta | `slam_02.ogg`, `lowFrequency_explosion_001.ogg` |
-| `rosso.mp3` | Vampa | `thrusterFire_000.ogg`, `explosionCrunch_000.ogg` |
-| `azzurro.mp3` | Onda d'Urto | `thrusterFire_002.ogg`, `splash_01.ogg`, `splash_02.ogg` |
-| `nero.mp3` | Mano dell'Abisso | `forceField_001.ogg`, `lowFrequency_explosion_000.ogg` |
-| `verde.mp3` | Groviglio | `creak2.ogg`, `dropLeather.ogg`, `creak3.ogg` |
+| `rosso.mp3` | Rogo | `thrusterFire_000.ogg`, `explosionCrunch_000.ogg` |
+| `azzurro.mp3` | Maremoto | `thrusterFire_002.ogg`, `splash_01.ogg`, `splash_02.ogg` |
+| `nero.mp3` | Abisso | `forceField_001.ogg`, `lowFrequency_explosion_000.ogg` |
+| `verde.mp3` | Bosco Vivo | `creak2.ogg`, `dropLeather.ogg`, `creak3.ogg` |
 | `cura.mp3` | Rugiada Lunare | `glass_002.ogg`, `glass_005.ogg`, `bell_03.ogg` |
-| `scudo.mp3` | Egida dell'Aurora | `forceField_003.ogg`, `metal_05.ogg` |
+| `scudo.mp3` | Cupola d'Aurora | `forceField_003.ogg`, `metal_05.ogg` |
 
 ## Insegne dei capi — Wikimedia Commons
 
@@ -126,7 +113,7 @@ Da cinque pacchetti di **Kenney** ([kenney.nl](https://kenney.nl)), tutti **CC0 
 | `nastro.svg` | [UI Pack: Adventure](https://opengameart.org/content/ui-pack-adventure) | Nessuna (`banner_classic_curtain.svg`) |
 | `music*.png`, `audio*.png` | [Game Icons](https://opengameart.org/content/game-icons) | Nessuna |
 
-## Rocce e terreno della plancia — Kenney Hexagon Pack
+## Rocce e terreno della battaglia — Kenney Hexagon Pack
 
 Rocce, sassi e le trame del terreno vengono dall'**Hexagon Pack** di **Kenney** (Kenney Vleugels, [kenney.nl](https://kenney.nl/assets/hexagon-pack)), licenza **CC0 1.0**, scaricato da [OpenGameArt](https://opengameart.org/content/hexagon-pack-310x).
 
@@ -138,10 +125,10 @@ Rocce, sassi e le trame del terreno vengono dall'**Hexagon Pack** di **Kenney** 
 | `tile-nero.svg`, `tile-bianco.svg` | terreno *Stone* | Portato sulle tinte di nero e bianco |
 | `tile-acqua.svg` | terreno *Sand* | Ricolorato in azzurro: le dune diventano onde |
 | `rock*.svg`, `stone*.svg` | oggetti | Estratti dal foglio vettoriale, ombre di nuovo trasparenti |
-| `pino.svg`, `cipresso.svg`, `cactus.svg`, `cristallo.svg` | oggetti | Alberi, cactus e cristallo: ostacoli del prototipo Campioni, estratti dal foglio vettoriale |
-| `tempio.svg`, `vedetta.svg` | oggetti | La chiesetta e la torre di guardia: caselle con bonus del prototipo Campioni |
+| `pino.svg`, `cipresso.svg`, `cactus.svg`, `cristallo.svg` | oggetti | Alberi, cactus e cristallo: ostacoli in battaglia, estratti dal foglio vettoriale |
+| `tempio.svg`, `vedetta.svg` | oggetti | La chiesetta e la torre di guardia: caselle con bonus |
 
-La `License.txt` originale è nella cartella. `tools/build-scenery.py` rifà gli SVG, scrive `assets/kenney/scenery.json` e aggiorna la copia incorporata in `mock/plancia.html`. Gli oggetti del prototipo Campioni li estrae `tools/build-scenery-campioni.py`, che scrive `assets/kenney/scenery-campioni.json` e aggiorna `mock/campioni.html`.
+La `License.txt` originale è nella cartella. `tools/build-scenery.py` rifà gli SVG, scrive `assets/kenney/scenery.json` e aggiorna la copia incorporata in `mock/campioni.html`. Gli oggetti sulle mappe li estrae `tools/build-scenery-campioni.py`, che scrive `assets/kenney/scenery-campioni.json` e aggiorna `mock/campioni.html`.
 
 ## Note
 

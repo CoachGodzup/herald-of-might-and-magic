@@ -1,4 +1,4 @@
-/* Editor dello stemma: scelte nel popup, regole dello scudo, passaggio alla plancia. */
+/* Editor dello stemma: scelte nel popup, regole dello scudo, passaggio alla battaglia. */
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { launch, mockUrl } from './browser.mjs';
@@ -51,16 +51,11 @@ test('sullo scudo c\'è una figura per ogni truppa', async () => {
   await done(p);
 });
 
-test('la scheda mostra numeri, ruolo e colore; la magia cresce con lo scudo che occupa', async () => {
+test('il popup divide le creature per ruolo, e la magia cresce con lo scudo che occupa', async () => {
   const p = await editor();
   await p.click(field(0));
   assert.deepEqual(await p.eval(() => [...document.querySelectorAll('.role')].map(r => r.querySelector('h3').textContent + r.querySelectorAll('.tile').length)), ['Terra4', 'Volo4', 'Tiro3']);
-  const sheet = () => p.eval(() => ({ n: [...document.querySelectorAll('.sheet dl > div')].map(d => d.textContent.replace(/\d+$/, '')), t: document.querySelector('.sheet').textContent }));
-  await p.click(opt('c:centauro')); await p.click(opt('t:rosso')); await p.click(opt('b:oro'));
-  const s = await sheet();
-  assert.deepEqual(s.n, ['Truppa', 'Attacco', 'Salute', 'Velocità', 'Raggio']);
-  assert.match(s.t, /rosso, \+10% attacco, −10% salute/);
-  await p.click(opt('t:nat')); assert.match((await sheet()).t, /al naturale, nessun cambio/);
+  await p.click(opt('t:rosso')); await p.click(opt('b:oro'));
   const stars = () => p.eval(() => document.querySelector('.stars').getAttribute('aria-label'));
   await p.click(opt('b:verde')); assert.equal(await stars(), 'livello 2 su 3');
   await p.click(field(1)); await p.click(opt('b:verde')); assert.equal(await stars(), 'livello 3 su 3');
@@ -68,9 +63,8 @@ test('la scheda mostra numeri, ruolo e colore; la magia cresce con lo scudo che 
   await done(p);
 });
 
-test('Campioni: la scheda scudo mostra i valori del prototipo, i capi e le magie di Campioni', async () => {
-  const p = await browser.newPage();
-  await p.goto(mockUrl('creazione-scudo.html') + '?campioni');
+test('la scheda scudo mostra i valori della pedina, i capi e le magie', async () => {
+  const p = await editor();
   await p.key('Escape');
   await p.click(field(0));
   const sheet = () => p.eval(() => ({ stats: [...document.querySelectorAll('.sheet dl > div')].map(d => d.textContent), text: document.querySelector('.sheet').textContent }));
@@ -105,17 +99,6 @@ test('Campioni: la scheda scudo mostra i valori del prototipo, i capi e le magie
   await done(p);
 });
 
-test('Campioni: funziona anche con il parametro esplicito ?modalita=campioni', async () => {
-  const p = await browser.newPage();
-  await p.goto(mockUrl('creazione-scudo.html') + '?modalita=campioni');
-  await p.key('Escape'); await p.click(field(0));
-  assert.deepEqual(await p.eval(() => [...document.querySelectorAll('.sheet dl > div dt')].map(d => d.textContent)), ['Salute', 'Danno', 'Passi']);
-  await p.key('Escape');
-  const load = p.nextLoad(); await p.click('#btnPlay'); await p.click('#goCpu'); await load;
-  assert.match(await p.eval(() => location.pathname), /campioni\.html$/);
-  await done(p);
-});
-
 test('easter egg: un clic sulla scheda del gigante già scelto mostra la gigantessa, che resta e arriva in battaglia', async () => {
   const p = await browser.newPage();
   await p.goto(mockUrl('creazione-scudo.html'));
@@ -127,12 +110,10 @@ test('easter egg: un clic sulla scheda del gigante già scelto mostra la gigante
   let l = p.nextLoad(); await p.eval(() => location.reload()); await l;
   assert.match(await hd(0), /\/gigante-femmina-oro\.png$/, 'la scelta è salvata');
   const stemma = await p.eval(() => localStorage.getItem('hornm.stemma.v05'));
-  for (const page of ['plancia.html', 'campioni.html']) {
-    await p.goto(mockUrl(page, '#stemma=' + Buffer.from(stemma).toString('base64url')));
-    await p.waitFor(() => document.querySelector('#tk-gigante-femmina-oro') && document.querySelector('[data-u] use[href="#tk-gigante-femmina-oro"]'));
-    assert.match(await p.eval(() => document.querySelector('[data-u] use[href="#tk-gigante-femmina-oro"]').getAttribute('transform')), /scale\(-/, 'guarda verso il nemico');
-    if (process.env.SHOTS) await p.screenshot(`${process.env.SHOTS}/gigantessa-${page}.png`);
-  }
+  await p.goto(mockUrl('campioni.html', '#stemma=' + Buffer.from(stemma).toString('base64url')));
+  await p.waitFor(() => document.querySelector('#tk-gigante-femmina-oro') && document.querySelector('[data-u] use[href="#tk-gigante-femmina-oro"]'));
+  assert.match(await p.eval(() => document.querySelector('[data-u] use[href="#tk-gigante-femmina-oro"]').getAttribute('transform')), /scale\(-/, 'guarda verso il nemico');
+  if (process.env.SHOTS) await p.screenshot(`${process.env.SHOTS}/gigantessa.png`);
   await p.goto(mockUrl('creazione-scudo.html'));
   await p.key('Escape'); await p.click(field(0));
   await p.click(opt('c:gigante'));
@@ -146,23 +127,23 @@ test('uno scudo salvato con le creature di prima si apre lo stesso', async () =>
   const p = await browser.newPage();
   await p.goto(mockUrl('creazione-scudo.html', hash));
   assert.deepEqual(await p.eval(() => JSON.parse(localStorage.getItem('hornm.stemma.v05')).campi.map(f => f.cre)), ['cinghiale', 'leone']);
-  await p.goto(mockUrl('plancia.html', hash));
-  assert.match(await p.eval(() => document.getElementById('houseA').title), /Cinghiale d'oro.*Leone rosso/);
+  await p.goto(mockUrl('campioni.html', hash));
+  assert.deepEqual(await p.eval(() => window.Campioni.COMP.A.fields.map(f => f.cre)), ['cinghiale', 'leone']);
   await done(p);
 });
 
-test('il capo si sceglie in cima allo scudo, cambia i numeri, si toglie e arriva alla plancia', async () => {
+test('il capo si sceglie in cima allo scudo, cambia i numeri, si toglie e arriva in battaglia', async () => {
   const p = await editor();
   await p.click(field(0));
-  const health = () => p.eval(() => +document.querySelectorAll('.sheet dd')[2].textContent), full = await health();
+  const health = () => p.eval(() => +document.querySelectorAll('.sheet dd')[0].textContent), full = await health();
   await p.key('Escape'); await p.click('.chief'); assert.ok(await p.popOpen());
-  assert.equal(await p.eval(() => document.querySelectorAll('.capo').length), 9);
+  assert.equal(await p.eval(() => document.querySelectorAll('.capo').length), 14);
   await p.click(opt('k:croce')); assert.equal((await p.stemma()).capo, 'croce');
   if (process.env.SHOTS) await p.screenshot(`${process.env.SHOTS}/capo.png`);
   assert.equal(await p.eval(() => document.querySelectorAll('#shield .beast').length), 4);
   await p.key('Escape'); assert.equal(await p.eval(() => document.activeElement.dataset.i), 'capo');
   await p.click(field(0)); assert.ok(await health() < full);
-  assert.match(await p.eval(() => document.querySelector('.sheet').textContent), /Capo di Malta.*−\d+% salute/);
+  assert.match(await p.eval(() => document.querySelector('.sheet').textContent), /Capo di Malta.*−1 salute/);
   let load = p.nextLoad(); await p.click('#btnPlay'); await p.click('#goCpu'); await load;
   assert.match(await p.eval(() => document.querySelector('#capoA svg').getAttribute('aria-label')), /Capo di Malta/);
   await p.click('[popovertarget="menu"]'); load = p.nextLoad(); await p.click('#btnEdit'); await load;
@@ -186,8 +167,8 @@ test('in due: la squadra 2 disegna il suo scudo, si può tornare indietro, e in 
   assert.equal(await p.eval(() => document.querySelectorAll('#shield .field').length), 1); assert.deepEqual(await p.stemma(), one);
   await p.click('#btnPlay'); await p.click('#goDuo'); assert.deepEqual(await second(), two);
   const load = p.nextLoad(); await p.click('#btnPlay'); await load;
-  const names = await p.eval(() => ['houseA', 'houseB'].map(i => [document.getElementById(i).textContent, document.getElementById(i).title]));
-  assert.deepEqual(names.map(n => n[0]), ['Squadra 1', 'Squadra 2']); assert.match(names[1][1], /Gigante/);
+  assert.deepEqual(await p.eval(() => ['houseA', 'houseB'].map(i => document.getElementById(i).textContent)), ['Squadra 1', 'Squadra 2']);
+  assert.equal(await p.eval(() => window.Campioni.COMP.B.fields[0].cre), 'gigante');
   await done(p);
 });
 
@@ -236,15 +217,15 @@ test('300 scudi a caso rispettano tutti le regole', async () => {
   await done(p);
 });
 
-test('lo stemma arriva alla plancia e torna uguale', async () => {
+test('lo stemma arriva in battaglia e torna uguale', async () => {
   const p = await editor();
   await p.click('[data-form="quadripartito"]');
   await p.click(field(3)); await p.click(opt('t:nat'));
-  /* al naturale la tinta non conta e la plancia non la conserva */
+  /* al naturale la tinta non conta e la battaglia non la conserva */
   const fields = async () => (await p.stemma()).campi.map(f => f.nat ? { ...f, animale: null } : f);
   const sent = await fields();
   let load = p.nextLoad(); await p.click('#btnPlay'); await p.click('#goCpu'); await load;
-  assert.ok(await p.eval(() => location.pathname.endsWith('plancia.html')));
+  assert.ok(await p.eval(() => location.pathname.endsWith('campioni.html')));
   assert.equal(await p.eval(() => document.querySelectorAll('#spells [data-spell]').length), 4);
   await p.click('[popovertarget="menu"]');
   load = p.nextLoad(); await p.click('#btnEdit'); await load;
@@ -271,9 +252,8 @@ test('ogni colore mostra vantaggio e svantaggio, e i numeri della scheda cambian
   await p.click(opt('t:nat')); const nat = await read();
   assert.deepEqual([nat.up, nat.down], [undefined, undefined]);
   await p.click(opt('t:rosso')); const red = await read();
-  assert.ok(red.atk > nat.atk); assert.deepEqual([red.up, red.down], ['Attacco', 'Salute']);
-  assert.equal(await p.eval(() => document.querySelectorAll('.tints .sway svg').length), 12);
-  assert.equal(await p.eval(() => document.querySelector('.wheel')), null);
+  assert.ok(red.atk > nat.atk); assert.deepEqual([red.up, red.down], ['Danno', 'Salute']);
+  assert.equal(await p.eval(() => document.querySelectorAll('.tints .sway svg').length), 13);      // il nero ne ha tre
   await done(p);
 });
 
