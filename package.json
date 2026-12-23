@@ -1,0 +1,24 @@
+{
+  "name": "herald-of-might-and-magic",
+  "version": "0.6.0",
+  "private": true,
+  "description": "Tattico a turni su esagoni: lo scudo araldico che disegni è il tuo esercito.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test --test-timeout=300000 tests/*.test.mjs",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-html": "^8.2.1",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3"
+  }
+}

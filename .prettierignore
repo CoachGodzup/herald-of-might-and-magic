@@ -1,0 +1,4 @@
+assets/
+tests/golden/
+package-lock.json
+*.md
