@@ -170,7 +170,7 @@ Ogni capo costa **1 di salute a ogni pedina** (mai alla torre) e vale per tutte 
 | Capo | Vantaggio | Vittorie misurate |
 |---|---|---|
 | Spada | +1 danno a chi attacca da vicino (non quando risponde), aquile comprese | 51% |
-| Aquila | +4 passi a tutti; +1 ai giganti | 55% |
+| Aquila | +4 passi a tutti; +2 ai giganti | 55% |
 | Malta | a inizio round ogni pedina ferita recupera 2 di salute | 49% |
 | Cannone | chi attacca fa 1 danno anche ai nemici accanto al bersaglio | 47% |
 | Api | una recluta ogni 2 round invece di 3, con 1 di salute in più | 49% |
@@ -178,7 +178,7 @@ Ogni capo costa **1 di salute a ogni pedina** (mai alla torre) e vale per tutte 
 | Arco | +1 danno a chi tira: arcieri, centauri e fucilieri | 50% |
 | Giglio | +1 mana a round | 55% |
 
-- **Aquila**: dà +4 passi a tutti e +1 ai giganti; con +4 anche ai giganti diventano troppo veloci.
+- **Aquila**: dà +4 passi a tutti e metà del bonus ai giganti (+2).
 - **Cannone**: con 2 danni di scoppio il vantaggio cresce troppo; resta a 1, il capo più debole della lista.
 - Nel prototipo il **gigante** si muove di **2 esagoni** e ha **Terremoto**: quando si muove, i nemici accanto alla casella d'arrivo perdono 1 di salute (le reclute ancora al riparo non contano). Nelle squadre miste arriva al 78%; con tre giganti all'88% (400 partite): è molto forte, da tenere d'occhio.
 - Una pedina **intrappolata** (radicata o bloccata) che non può muoversi, attaccare né lanciare perde il turno e non compare tra quelle da muovere. La radice dura fino alla sua prossima mossa, anche se salta il turno. Quando una pedina non ha più azioni, la sua mossa si chiude subito.

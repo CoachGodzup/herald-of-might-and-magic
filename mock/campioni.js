@@ -28,7 +28,7 @@
   const CAPO_COSTO = 1;
   const CAPI = {
     spada:   { lama:1,     text:'+1 danno a chi attacca da vicino (non quando risponde), aquile comprese' },
-    aquila:  { passi:4, passiLento:1, text:'+4 passi a tutti; +1 ai giganti' },
+    aquila:  { passi:4, passiLento:2, text:'+4 passi a tutti; +2 ai giganti' },
     croce:   { cura:2,     text:'a inizio round ogni pedina ferita recupera 2 di salute' },
     cannone: { scoppio:1,  text:'chi attacca fa 1 danno anche ai nemici accanto al bersaglio' },
     api:     { ogni:2, recluta:1, text:'una recluta ogni 2 round invece di 3, con 1 di salute in più' },

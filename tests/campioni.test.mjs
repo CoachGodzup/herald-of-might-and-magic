@@ -100,7 +100,7 @@ test('capo d\'aquila: più passi a tutti, giganti compresi, mai alla torre', () 
   const vel = cre => g.alive('A').find(u => u.cre === cre).vel;
   assert.equal(vel('leone'), g.CREATURES.leone.vel + g.CAPI.aquila.passi);
   assert.equal(g.CREATURES.gigante.vel, 2);
-  assert.ok(g.CAPI.aquila.passiLento > 0); assert.equal(vel('gigante'), g.CREATURES.gigante.vel + g.CAPI.aquila.passiLento);
+  assert.equal(g.CAPI.aquila.passiLento, 2); assert.equal(vel('gigante'), g.CREATURES.gigante.vel + g.CAPI.aquila.passiLento);
   assert.equal(g.towerOf('A').vel, 0, 'la torre non si muove');
   const d = duel('cinghiale', [2, 4], 'gigante', [3, 4]); g.COMP.A.capo = 'aquila';
   assert.equal(g.outcome(d.u, d.e).land, null, 'il gigante resta fermo: il capo non lo fa spostare');
