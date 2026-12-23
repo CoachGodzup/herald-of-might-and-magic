@@ -147,9 +147,25 @@ Lo sfondo di ogni campo dà la magia del suo colore; la **forza** (1, 2 o 3) è 
 
 `node tools/campioni.mjs` misura ogni magia da sola (`Magie, scudo intero` e `metà scudo`). Valori approssimativi, perché l'IA sfrutta poco le difese; da rifinire provando a giocare.
 
+### Colori della figura in Campioni
+
+Ogni figura ha un colore che le dà un piccolo vantaggio e uno svantaggio, con numeri interi pensati per le pedine (minimo 1; il **gigante ignora i colori che toccano la velocità**, cioè nero, oro, azzurro e argento). `node tools/campioni.mjs colori` misura ogni colore contro lo stesso scudo al naturale: 50 = pari (200-250 partite, valori indicativi).
+
+| Colore | Vantaggio | Svantaggio | Vittorie misurate |
+|---|---|---|---:|
+| Rosso | +1 danno da vicino (non in risposta) | −1 salute | 45% |
+| Verde | +1 salute | −1 danno (minimo 1) | 44% |
+| Nero | +1 danno | −1 passo, −1 salute | 57% |
+| Oro | +1 salute | −2 passi | 50% |
+| Azzurro | +2 passi | −1 danno (minimo 1) | 43% |
+| Argento | +2 passi | −1 salute | 51% |
+| Al naturale | – | – | 50% |
+
+- Un punto di danno o di salute pesa molto più di un passo: per questo i colori veloci danno +2 passi e rosso colpisce solo da vicino.
+
 ### Capi del prototipo Campioni (`mock/campioni.js`)
 
-Ogni capo costa **1 di salute a ogni pedina** (mai alla torre) e vale per tutte le truppe, reclute comprese. `node tools/campioni.mjs` misura ogni capo contro scudi senza capo: 50 significa che il vantaggio vale il prezzo (600 partite).
+Ogni capo costa **1 di salute a ogni pedina** (mai alla torre) e vale per tutte le truppe, reclute comprese. `node tools/campioni.mjs` misura ogni capo contro scudi senza capo: 50 significa che il vantaggio vale il prezzo (600 partite; misure precedenti ai colori della figura).
 
 | Capo | Vantaggio | Vittorie misurate |
 |---|---|---|

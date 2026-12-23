@@ -14,7 +14,7 @@ Si aprono direttamente nel browser (doppio clic sul file):
 |---|---|
 | [`mock/creazione-scudo.html`](mock/creazione-scudo.html) | **Editor dello scudo**: si clicca un campo e si scelgono figura, colore e sfondo. Tre forme: 3 truppe uguali, 2 + 2, oppure 4 diverse. Ogni scudo a caso ha un **seme**: riscriverlo lo rigenera uguale. |
 | [`mock/plancia.html`](mock/plancia.html) | **Battaglia** contro il computer o in due sullo stesso schermo: truppe numerate, una torre per squadra, magie con una riserva di mana. Avversario e mappa generati da un seed riutilizzabile (`#seed=...`). |
-| [`mock/campioni.html`](mock/campioni.html) | **Prototipo Campioni**: una pedina per figura con poca salute, spinte e urti, e si sceglie chi muovere. Usa l'ultimo scudo salvato; i colori delle figure non danno bonus, capi e magie sì. Regole in `mock/campioni.js`, prove con `node tools/campioni.mjs`. |
+| [`mock/campioni.html`](mock/campioni.html) | **Prototipo Campioni**: una pedina per figura con poca salute, spinte e urti, e si sceglie chi muovere. Usa l'ultimo scudo salvato; i colori delle figure danno un piccolo vantaggio e svantaggio, e capi e magie funzionano. Regole in `mock/campioni.js`, prove con `node tools/campioni.mjs`. |
 
 **Sono collegati**: nell'editor il pulsante **Gioca** salva lo stemma e apre la plancia con la compagnia appena creata; dalla plancia **Modifica scudo** (nel menu e a fine partita) riporta all'editor con lo stemma e la compagnia correnti. Lo stesso collegamento funziona anche via `localStorage` (ultimo stemma salvato). Per l'editor in modalità Campioni si può usare `?campioni` oppure `?modalita=campioni`; di default (o con `?modalita=plancia`) vale la plancia classica.
 

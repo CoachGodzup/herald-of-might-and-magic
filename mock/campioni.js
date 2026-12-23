@@ -37,6 +37,16 @@
   };
   const capoOf = side => CAPI[COMP[side].capo] || {};
   CAPI.giglio = { mana:1, text:'+1 mana a round' };
+  /* Colori della figura: vantaggio e svantaggio in punti interi; minimo 1. Il gigante ignora i colori che toccano la velocità. */
+  const TINT = {
+    rosso:   { lama:1, salute:-1,           text:'+1 danno da vicino (non in risposta), −1 salute' },
+    verde:   { salute:1, danno:-1,          text:'+1 salute, −1 danno (minimo 1)' },
+    nero:    { danno:1, vel:-1, salute:-1,  text:'+1 danno, −1 passo, −1 salute' },
+    oro:     { salute:1, vel:-2,            text:'+1 salute, −2 passi' },
+    azzurro: { vel:2, danno:-1,             text:'+2 passi, −1 danno (minimo 1)' },
+    argento: { vel:2, salute:-1,            text:'+2 passi, −1 salute' }
+  };
+  const tintFor = (cre, tint) => { const M = TINT[tint]; if (!M) return null; return CREATURES[cre]?.fermo && M.vel ? null : M; };
 
   /* ---------- Magie ----------
      Lo sfondo di un campo dà la magia del suo colore; la forza (1, 2 o 3) è quanto scudo occupa quel colore: un quarto 1, metà 2, tre quarti o tutto 3.
@@ -291,10 +301,13 @@
   const hearts = n => `${n} di salute`;
 
   function muster(side, f, at, recruit = false) {
-    const D = CREATURES[f.cre], tower = f.cre === 'torre', K = tower ? {} : capoOf(side), lama = D.range ? 0 : K.lama || 0;
-    const full = Math.max(1, D.cuori + (tower ? 0 : FORMS[COMP[side].forma].bonus) - (K.text ? CAPO_COSTO : 0)), hp = full + (recruit && K.recluta || 0);      // le reclute escono sempre con tutta la salute
-    const u = { id: S.units.length + 1, side, cre: f.cre, donna: f.donna, tower: f.cre === 'torre', tid: f.nat ? null : f.animal || null, recruit, hp, maxHp: hp, vel: D.vel + (D.vel ? (D.fermo && K.passiLento != null ? K.passiLento : K.passi || 0) : 0),
-      danno: D.danno + (D.ruolo === 'tiro' && K.mira || 0), vicino: D.vicino || D.danno, lama,
+    const D = CREATURES[f.cre], tower = f.cre === 'torre', K = tower ? {} : capoOf(side);
+    const M = tower || f.nat ? {} : tintFor(f.cre, f.animal) || {};
+    const lama = D.range ? 0 : (K.lama || 0) + (M.lama || 0);
+    const cuori = Math.max(1, D.cuori + (M.salute || 0));
+    const full = Math.max(1, cuori + (tower ? 0 : FORMS[COMP[side].forma].bonus) - (K.text ? CAPO_COSTO : 0)), hp = full + (recruit && K.recluta || 0);      // le reclute escono sempre con tutta la salute
+    const u = { id: S.units.length + 1, side, cre: f.cre, donna: f.donna, tower: f.cre === 'torre', tid: f.nat ? null : f.animal || null, recruit, hp, maxHp: hp, vel: D.vel + (D.vel ? (M.vel || 0) + (D.fermo && K.passiLento != null ? K.passiLento : K.passi || 0) : 0),
+      danno: Math.max(1, D.danno + (M.danno || 0)) + (D.ruolo === 'tiro' && K.mira || 0), vicino: Math.max(1, (D.vicino || D.danno) + (M.danno || 0)), lama,
       q: at.q, r: at.r, moved: 0, attacked: false, done: false, answered: false, stunned: false, reload: false, awake: false, idle: '', from: null, stomped: false };
     S.units.push(u);
     return u;
@@ -710,6 +723,6 @@
     return to && to.d ? to : null;
   }
 
-  globalThis.Campioni = { CREATURES, ROSTER, FORMS, PER_FIGURA, COMP, FOCUS, DIFFICULTY, MAX_ROUNDS, RECRUIT_EVERY, TINTS, on, company, hashSeed, randomSeed, opponentFromSeed, COLS, ROWS, HW, HH, FL, PR, VBW, VBH, hexCenter, key, inBoard, neighbors, hexDist,
+  globalThis.Campioni = { CREATURES, ROSTER, FORMS, PER_FIGURA, TINT, tintFor, COMP, FOCUS, DIFFICULTY, MAX_ROUNDS, RECRUIT_EVERY, TINTS, on, company, hashSeed, randomSeed, opponentFromSeed, COLS, ROWS, HW, HH, FL, PR, VBW, VBH, hexCenter, key, inBoard, neighbors, hexDist,
     TERRAIN, makeMap, isWall, newGame, startRound, unitById, unitAt, alive, towerOf, ready, canAct, sideOf, activeUnit, reachable, canHit, isStone, targetsOf, CAPI, CAPO_COSTO, SITE, siteAt, SPELLS, MANA_MAX, DIRS, magie, spellCells, spellTargets, canCast, cast, warded, burning, shove, lineCells, treeCells, stompTargets, outcome, closeHit, select, move, undo, attack, endMove, plan, retreat, hearts };
 })();

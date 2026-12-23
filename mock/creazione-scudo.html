@@ -323,14 +323,16 @@ h3{font-size:1rem;margin:12px 0 6px}
   const swayText = (tid, cre) => cre && TINT_FX[tid].vel && CREATURES[cre].lento ? ['nessun effetto su chi è lento'] : Object.entries(TINT_FX[tid]).map(([k, d]) => `${d > 0 ? '+' : '−'}${Math.abs(d)}${k === 'vel' ? '' : '%'} ${SWAY_NAME[k]}`);
   const capoCost = CAMP ? CAMP.CAPO_COSTO : CAPO_COSTO;
   const capoText = k => (CAMP ? CAMP.CAPI[k]?.text : CAPI[k]?.text) || '';
-  /* In Campioni ogni figura mette due pedine, i colori non cambiano i valori e il capo costa 1 di salute */
-  function campStats(cre, capo) {
-    const D = CAMP.CREATURES[cre], K = capo ? CAMP.CAPI[capo] || {} : {};
-    const cuori = Math.max(1, D.cuori + CAMP.FORMS[state.form].bonus - (capo ? CAMP.CAPO_COSTO : 0));
-    const danno = D.range ? D.danno + (K.mira || 0) : D.danno + (K.lama || 0);
-    const vel = D.vel + (D.vel ? (D.fermo && K.passiLento != null ? K.passiLento : K.passi || 0) : 0);
+  /* In Campioni ogni figura mette due pedine, il colore dà un piccolo vantaggio e svantaggio, il capo costa 1 di salute */
+  function campStats(cre, capo, tint) {
+    const D = CAMP.CREATURES[cre], K = capo ? CAMP.CAPI[capo] || {} : {}, M = tint ? CAMP.tintFor(cre, tint) || {} : {};
+    const cuori = Math.max(1, Math.max(1, D.cuori + (M.salute || 0)) + CAMP.FORMS[state.form].bonus - (capo ? CAMP.CAPO_COSTO : 0));
+    const base = Math.max(1, D.danno + (M.danno || 0));
+    const danno = D.range ? base + (K.mira || 0) : base + (K.lama || 0) + (M.lama || 0);
+    const vel = D.vel + (D.vel ? (M.vel || 0) + (D.fermo && K.passiLento != null ? K.passiLento : K.passi || 0) : 0);
     return { danno, cuori, vel, range: D.range || 0 };
   }
+  const campColor = (tint, cre) => !tint ? 'al naturale, nessun effetto' : `${dot(tint)}, ${CAMP.tintFor(cre, tint)?.text || 'nessun effetto sul gigante'}`;
 
   const FORMS = {
     semplice:      { label:'Un campo, 3 truppe uguali e una magia forte',   fields:1, figures:3, bulk:1.18, cut:'' },
@@ -461,8 +463,7 @@ h3{font-size:1rem;margin:12px 0 6px}
   ];
   if (CAMP) {
     TUTORIAL[0].text = 'Ogni figura che disegni scende in campo come due pedine. Scegli una forma: tre figure uguali, due coppie o quattro figure diverse.';
-    TUTORIAL[1].art = () => ['rosso', 'oro', 'azzurro'].map(t => `<div class="trait">${token('leone', t)}</div>`).join('');
-    TUTORIAL[1].text = 'In Campioni il colore della figura non cambia i valori: serve a darle un aspetto, e deve restare diverso dallo sfondo.';
+    TUTORIAL[1].text = 'Ogni colore dà un piccolo vantaggio e uno svantaggio: rosso e nero colpiscono più forte, verde e oro resistono di più, azzurro e argento sono più veloci. Al naturale non cambia nulla; sul gigante i colori che toccano la velocità non hanno effetto.';
     TUTORIAL[2].text = 'I metalli proteggono, gli smalti attaccano. Più scudo occupa un colore, più la sua magia è forte: costa quanto la sua forza e si lancia al posto dell\'attacco di una pedina. Guadagni 1 mana a round.';
     TUTORIAL[3].text = 'Vinci se cade la torre nemica o se elimini tutte le pedine. La torre tira a chi si avvicina, cura le pedine accanto e ogni tre round manda una recluta.';
   }
@@ -522,14 +523,14 @@ h3{font-size:1rem;margin:12px 0 6px}
       tile('c:' + id, f.creature === id, k.name, `<span class="pic" style="background:${bg.hex}">${img(id, tokenOf(f))}</span>`, `title="${CAMP ? CAMP.CREATURES[id].abil : k.abil}"`)).join('') + '</div>').join('');
 
     const tid = f.nat ? null : f.tint, K = CAPI[state.capo];
-    const st = CAMP ? campStats(f.creature, state.capo) : statsOf(f.creature, tid, state.capo), nat = CAMP ? campStats(f.creature, null) : statsOf(f.creature, null);
+    const st = CAMP ? campStats(f.creature, state.capo, tid) : statsOf(f.creature, tid, state.capo), nat = CAMP ? campStats(f.creature, null, null) : statsOf(f.creature, null);
     const n = CAMP ? form().figures * CAMP.PER_FIGURA : sizeOf(f.creature);
     const stats = CAMP
       ? [['Salute', st.cuori, 'cuori', 'salute'], ['Danno', st.danno, 'danno', 'attacco'], ['Passi', st.vel, 'vel', 'velocita'], ...(st.range ? [['Gittata', st.range, '', 'tiro']] : [])]
       : [['Truppa', n, '', 'truppa'], ['Attacco', Math.round(n * st.forza), 'forza', 'attacco'], ['Salute', Math.round(n * st.res), 'res', 'salute'], ['Velocità', st.vel, 'vel', 'velocita'], ['Raggio', c.range || 1, '', 'tiro']];
     const abil = CAMP ? CAMP.CREATURES[f.creature].abil : c.abil;
     const colorText = CAMP
-      ? (f.nat ? 'al naturale, nessun effetto sui valori' : `${dot(f.tint)}, in Campioni il colore non cambia i valori`)
+      ? campColor(tid, f.creature)
       : (f.nat ? 'al naturale, nessun cambio' : `${dot(f.tint)}, ${swayText(f.tint, f.creature).join(', ')}`);
     const capoLine = K ? CAMP
       ? `<p><strong>${K.name}:</strong> ${capoText(state.capo)}, −${capoCost} salute</p>`
@@ -538,11 +539,16 @@ h3{font-size:1rem;margin:12px 0 6px}
       <p>${abil}</p>${CAMP ? '' : `<p>${ROLE_HINT[c.ruolo]}</p>`}
       <p><strong>Colore:</strong> ${colorText}</p>${capoLine}</div>`;
 
+    const swayCamp = t => {
+      if (t === 'nat') return [];
+      const M = CAMP.tintFor(f.creature, t); if (!M) return [];
+      return [['forza', (M.danno || 0) + (M.lama || 0)], ['res', M.salute], ['vel', M.vel]].filter(([, d]) => d);
+    };
     const tintTitle = t => t === 'nat'
-      ? (CAMP ? 'Al naturale: nessun effetto sui valori' : 'Al naturale: nessun cambio')
-      : CAMP ? `${cap(T[t].it)}: nessun effetto sui valori in Campioni` : `${cap(T[t].it)}: ${swayText(t, f.creature).join(', ')}`;
+      ? (CAMP ? 'Al naturale: nessun effetto' : 'Al naturale: nessun cambio')
+      : CAMP ? `${cap(T[t].it)}: ${CAMP.tintFor(f.creature, t)?.text || 'nessun effetto sul gigante'}` : `${cap(T[t].it)}: ${swayText(t, f.creature).join(', ')}`;
     const tints = `<h3>Colore</h3><div class="grid tints">` + [...ORDER, 'nat'].map(t =>
-      tile('t:' + t, tokenOf(f) === t, t === 'nat' ? 'Natura' : cap(T[t].it), `<span class="pic">${img(f.creature, t)}</span><span class="sway">${t === 'nat' || CAMP ? '–' : Object.entries(tintFx(f.creature, t)).map(swayIcon).join('')}</span>`,
+      tile('t:' + t, tokenOf(f) === t, t === 'nat' ? 'Natura' : cap(T[t].it), `<span class="pic">${img(f.creature, t)}</span><span class="sway">${t === 'nat' ? '–' : CAMP ? swayCamp(t).map(swayIcon).join('') : Object.entries(tintFx(f.creature, t)).map(swayIcon).join('')}</span>`,
         `title="${tintTitle(t)}"`)).join('') + '</div>';
 
     const magicName = t => CAMP ? CAMP.SPELLS[t].name : T[t].magic;

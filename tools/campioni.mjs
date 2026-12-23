@@ -26,10 +26,27 @@ export function play(a, b, seed, stats) {
   return S.over === 'win' ? 1 : S.over === 'lose' ? 0 : .5;
 }
 export const newStats = () => ({ partite: 0, magie: 0, round: 0, attacchi: 0, spinte: 0, urti: 0, annegati: 0, torre: 0, pedine: 0, tempo: 0, 'vince chi inizia': 0 });
-/* bgs: gli sfondi dei campi (di solito a caso, tutti diversi) */
+/* bgs: gli sfondi dei campi (di solito a caso, tutti diversi); il colore della figura è a caso e diverso dallo sfondo */
 export function squad(rnd, forma, first, bgs) {
   const beasts = g.ROSTER.filter(c => c !== first), tints = g.TINTS.slice();
-  return g.company('x', forma, Array.from({ length: g.FORMS[forma].fields }, (_, i) => ({ bg: bgs?.[i] ?? tints.splice(rnd.n(tints.length), 1)[0], animal: 'rosso', cre: i === 0 && first ? first : beasts.splice(rnd.n(beasts.length), 1)[0] })));
+  return g.company('x', forma, Array.from({ length: g.FORMS[forma].fields }, (_, i) => {
+    const bg = bgs?.[i] ?? tints.splice(rnd.n(tints.length), 1)[0], nat = rnd.n(100) < 15;
+    const animals = g.TINTS.filter(t => t !== bg);
+    return { bg, nat, animal: nat ? null : animals[rnd.n(animals.length)], cre: i === 0 && first ? first : beasts.splice(rnd.n(beasts.length), 1)[0] };
+  }));
+}
+/* Colori della figura: ogni tinta contro lo stesso scudo al naturale; 50 = pari */
+export function colors(n, forms = Object.keys(g.FORMS)) {
+  return Object.fromEntries([...g.TINTS, 'nat'].map(t => {
+    const rnd = random(7), half = Math.ceil(n / 2); let s = 0;
+    for (let k = 0; k < half; k++) {
+      const base = squad(rnd, rnd.of(forms));
+      const like = tint => ({ ...base, fields: base.fields.map(f => ({ ...f, nat: !tint, animal: tint || null })) });
+      const me = t === 'nat' ? like(null) : like(t), foe = like(null);
+      s += play(me, foe, 's' + k) + 1 - play(foe, me, 's' + k);
+    }
+    return [t, +(50 * s / half).toFixed(1)];
+  }));
 }
 /* Ogni magia con la sua forza: scudo semplice (forza 3) o bipartito (forza 2, l'altra metà di un colore a caso), contro squadre a caso */
 export function spells(n, forma = 'semplice') {
@@ -54,6 +71,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   console.log('Creature (metà di uno scudo bipartito):', measure(g.ROSTER, n, (c, rnd) => squad(rnd, 'bipartito', c), st));
   console.log('Tre uguali:', measure(g.ROSTER, n, (c, rnd) => squad(rnd, 'semplice', c)));
   console.log('Forme:', measure(Object.keys(g.FORMS), n, (f, rnd) => squad(rnd, f)));
+  console.log('Colori (figura):', colors(n));
   console.log('Capi:', chiefs(n));
   console.log('Magie, scudo intero (forza 3):', spells(n));
   console.log('Magie, metà scudo (forza 2):', spells(n, 'bipartito'));

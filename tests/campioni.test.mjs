@@ -6,7 +6,7 @@ import { launch, mockUrl } from './browser.mjs';
 import { g, play, squad, newStats } from '../tools/campioni.mjs';
 import { random } from '../tools/balance.mjs';
 
-const f = cre => ({ bg: 'oro', animal: 'rosso', cre });
+const f = cre => ({ bg: 'oro', animal: null, nat: true, cre });
 const FAR = [[0, 0], [0, 8], [8, 0], [8, 8]];
 /* Una pedina per parte dove serve, le altre via dal centro. Mappa 'classico': rocce in (2,3), (5,3), (5,5), (2,5). */
 function duel(a, at, b, foeAt) {
@@ -117,6 +117,28 @@ test('gigante: terremoto quando si muove, una volta per turno, e non si torna in
   g.move(tower.u, 7, 4, 1); assert.equal(T.hp, 11, 'anche la torre accanto alla casella d\'arrivo perde 1');
 });
 
+test('colori della figura: +1/−1 su danno, salute, passi, minimo 1; il gigante ignora i colori di velocità', () => {
+  const one = (cre, animal, nat = false) => {
+    g.COMP.A = g.company('a', 'quadripartito', [f('leone'), f('leone'), f('leone'), f('leone')]);
+    g.COMP.A.fields[0] = { bg: 'oro', cre, animal: nat ? null : animal, nat };
+    g.COMP.B = g.company('b', 'quadripartito', [f('leone'), f('leone'), f('leone'), f('leone')]);
+    g.newGame('classico'); g.startRound(1);
+    return g.alive('A')[0];
+  };
+  const stat = u => [u.hp, u.danno, u.vicino, u.vel, u.lama];
+  assert.deepEqual(stat(one('leone', null, true)), [4, 2, 2, 4, 0], 'al naturale');
+  assert.deepEqual(stat(one('leone', 'rosso')), [3, 2, 2, 4, 1]);
+  assert.deepEqual(stat(one('leone', 'verde')), [5, 1, 1, 4, 0]);
+  assert.deepEqual(stat(one('leone', 'nero')), [3, 3, 3, 3, 0]);
+  assert.deepEqual(stat(one('leone', 'oro')), [5, 2, 2, 2, 0]);
+  assert.deepEqual(stat(one('leone', 'azzurro')), [4, 1, 1, 6, 0]);
+  assert.deepEqual(stat(one('leone', 'argento')), [3, 2, 2, 6, 0]);
+  assert.deepEqual(stat(one('cinghiale', 'verde')), [7, 1, 1, 5, 0], 'il danno non scende sotto 1');
+  assert.deepEqual(stat(one('gigante', 'oro')), [5, 3, 3, 2, 0], 'il gigante ignora un colore di velocità');
+  assert.deepEqual(stat(one('gigante', 'rosso')), [4, 3, 3, 2, 1]);
+  assert.deepEqual(stat(one('gigante', 'verde')), [6, 2, 2, 2, 0]);
+});
+
 test('ogni figura mette in campo due pedine: otto a testa, sei con lo scudo semplice', () => {
   for (const [forma, n] of [['semplice', 6], ['bipartito', 8], ['quadripartito', 8]]) {
     g.COMP.A = g.company('a', forma, ['leone', 'aquila', 'angelo', 'arciere'].slice(0, g.FORMS[forma].fields).map(f)); g.COMP.B = g.COMP.A;
@@ -178,7 +200,7 @@ test('cento partite tra IA finiscono, quasi mai a tempo', () => {
 
 /* ---------- Pagina ---------- */
 let chrome; before(async () => { chrome = await launch(); }); after(() => chrome.close());
-const shield = (cres, nome) => Buffer.from(JSON.stringify({ forma: 'quadripartito', nome, campi: cres.map((cre, i) => ({ cre, animale: ['oro', 'argento', 'rosso', 'nero'][i], sfondo: ['rosso', 'azzurro', 'oro', 'argento'][i] })) })).toString('base64url');
+const shield = (cres, nome) => Buffer.from(JSON.stringify({ forma: 'quadripartito', nome, campi: cres.map((cre, i) => ({ cre, animale: null, nat: true, sfondo: ['rosso', 'azzurro', 'oro', 'argento'][i] })) })).toString('base64url');
 const hex = (q, r) => `.hex[data-q="${q}"][data-r="${r}"]`;
 const shot = (p, n) => process.env.SHOTS ? p.screenshot(`${process.env.SHOTS}/${n}.png`) : null;
 const tap = (p, q, r) => p.eval(s => document.querySelector(s).dispatchEvent(new MouseEvent('click', { bubbles: true })), hex(q, r));
@@ -215,7 +237,7 @@ test('gigante: l\'anteprima dello spostamento mostra il terremoto', async () => 
 test('quando una pedina non ha più azioni, la mossa si chiude subito', async () => {
   const p = await chrome.newPage();
   const pack = o => Buffer.from(JSON.stringify(o)).toString('base64url');
-  const one = nome => pack({ forma: 'semplice', nome, campi: [{ cre: 'leone', animale: 'nero', sfondo: 'oro' }] });
+  const one = nome => pack({ forma: 'semplice', nome, campi: [{ cre: 'leone', animale: null, nat: true, sfondo: 'oro' }] });
   await p.goto(mockUrl('campioni.html', `#stemma=${one('Uno')}&stemma2=${one('Due')}&seed=classico`));
   await p.eval(() => {
     const C = window.Campioni, mine = C.alive('A'), foes = C.alive('B');
@@ -262,7 +284,7 @@ test('recluta: al riparo nel round in cui esce dalla torre, colpibile dal round 
 /* ---------- Magie ---------- */
 /* Una partita a due vuota in cui servono solo le pedine indicate: a e b sono [creatura, q, r]; bgs sono gli sfondi della squadra 1 */
 function arena(bgs, forma, mine = [['leone', 3, 4]], foes = [['leone', 5, 4]]) {
-  const tint = bg => ({ bg, animal: 'rosso', cre: 'leone' });
+  const tint = bg => ({ bg, animal: null, nat: true, cre: 'leone' });
   g.COMP.A = g.company('a', forma, bgs.map(tint)); g.COMP.B = g.company('b', 'semplice', [tint('oro')]);
   const S = g.newGame('classico'); g.startRound(1);
   const keep = [];
@@ -275,7 +297,7 @@ function arena(bgs, forma, mine = [['leone', 3, 4]], foes = [['leone', 5, 4]]) {
 }
 
 test('la forza di una magia è la quota di scudo del suo colore, e costa altrettanto mana', () => {
-  const m = (forma, bgs) => { g.COMP.A = g.company('a', forma, bgs.map(bg => ({ bg, animal: 'rosso', cre: 'leone' }))); return g.magie('A'); };
+  const m = (forma, bgs) => { g.COMP.A = g.company('a', forma, bgs.map(bg => ({ bg, animal: null, nat: true, cre: 'leone' }))); return g.magie('A'); };
   assert.deepEqual(m('semplice', ['rosso']), [{ bg: 'rosso', forza: 3, costo: 3 }]);
   assert.deepEqual(m('bipartito', ['rosso', 'oro']).map(x => x.forza), [2, 2]);
   assert.deepEqual(m('bipartito', ['rosso', 'rosso']), [{ bg: 'rosso', forza: 3, costo: 3 }], 'due metà dello stesso colore = una magia da forza 3');
