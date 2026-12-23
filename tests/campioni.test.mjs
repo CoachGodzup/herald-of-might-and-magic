@@ -393,6 +393,21 @@ test('bosco vivo: crescono alberi attorno al bersaglio e i nemici accanto restan
   g.select(foe); g.endMove(foe); assert.equal(foe.rooted, false, 'dopo la sua mossa torna libero');
 });
 
+test('contro il bosco: il Rogo brucia gli alberi e il Terremoto del gigante li sradica', () => {
+  const { S, me, foe } = arena(['verde', 'rosso'], 'bipartito', [['leone', 2, 4], ['leone', 8, 8]], [['leone', 6, 4]]);
+  assert.ok(g.cast(me, 'verde', { q: 6, r: 4 }));
+  const trees = [...S.map.cells.values()].filter(c => c.tree);
+  assert.equal(trees.length, 2, 'forza 2: due alberi');
+  const second = g.alive('A').find(u => u !== me);
+  g.select(second); assert.ok(g.cast(second, 'rosso', { q: trees[0].q, r: trees[0].r }));
+  assert.equal(trees[0].wall, undefined); assert.equal(trees[0].tree, undefined, 'Rogo brucia l\'albero');
+
+  const d = duel('gigante', [2, 4], 'leone', [8, 8]), tree = d.S.map.cells.get('4,4');
+  Object.assign(tree, { wall: 'roccia', prop: 'pino', rock: 1, tree: true });
+  g.move(d.u, 3, 4, 1);
+  assert.equal(tree.wall, undefined); assert.equal(tree.tree, undefined, 'Terremoto sradica l\'albero accanto');
+});
+
 test('l\'IA lancia magie e le partite finiscono', () => {
   const rnd = random(11), st = newStats();
   for (let k = 0; k < 6; k++) play(squad(rnd, rnd.of(Object.keys(g.FORMS))), squad(rnd, rnd.of(Object.keys(g.FORMS))), 'm' + k, st);

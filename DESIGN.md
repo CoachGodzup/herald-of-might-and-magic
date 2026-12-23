@@ -143,7 +143,7 @@ Lo sfondo di ogni campo dà la magia del suo colore; la **forza** (1, 2 o 3) è 
 | Gueules | Rogo | 1 / 2 / 3 danni ai nemici su 1 / 7 / 7 esagoni; il fuoco resta 1 / 2 / 2 round e brucia 1 a chi ci finisce |
 | Azur | Maremoto | un'onda su una riga di 3 / 5 / 9 esagoni spinge i nemici di 1 / 2 / 3 e fa 0 / 1 / 3 danni |
 | Sable | Abisso | 2 / 4 danni a un nemico, a forza 3 muore (il gigante perde 4) e si apre una voragine per 2 round |
-| Sinople | Bosco Vivo | 1 / 2 / 3 alberi accanto al bersaglio: i nemici vicini restano radicati e perdono 1 / 2 / 3 |
+| Sinople | Bosco Vivo | 1 / 2 / 3 alberi accanto al bersaglio: i nemici vicini restano radicati e perdono 1 / 2 / 3; Rogo o il Terremoto del gigante li sradicano |
 
 `node tools/campioni.mjs` misura ogni magia da sola (`Magie, scudo intero` e `metà scudo`). Valori approssimativi, perché l'IA sfrutta poco le difese; da rifinire provando a giocare.
 
@@ -186,7 +186,8 @@ Ogni capo costa **1 di salute a ogni pedina** (mai alla torre) e vale per tutte 
 - **Nuovi capi**: Leone, Cinghiale, Gigante, Lupo e Viverna usano i token del bestiario come insegna e non sono ancora stati misurati nel bilanciamento.
 - **Aquila**: dà +4 passi a tutti e metà del bonus ai giganti (+2).
 - **Cannone**: con 2 danni di scoppio il vantaggio cresce troppo; resta a 1, il capo più debole della lista.
-- Nel prototipo il **gigante** si muove di **2 esagoni** e ha **Terremoto**: quando si muove, i nemici accanto alla casella d'arrivo perdono 1 di salute (le reclute ancora al riparo non contano). Nelle squadre miste arriva al 78%; con tre giganti all'88% (400 partite): è molto forte, da tenere d'occhio.
+- Nel prototipo il **gigante** si muove di **2 esagoni** e ha **Terremoto**: quando si muove, i nemici accanto alla casella d'arrivo perdono 1 di salute (le reclute ancora al riparo non contano) e gli alberi lì accanto vengono sradicati. Nelle squadre miste arriva al 78%; con tre giganti all'88% (400 partite): è molto forte, da tenere d'occhio.
+- **Bosco Vivo**: gli alberi creati dalla magia sono ostacoli come rocce, ma si possono togliere dal campo: il Rogo li brucia nell'area colpita e il Terremoto del gigante li sradica accanto alla casella d'arrivo.
 - Una pedina **intrappolata** (radicata o bloccata) che non può muoversi, attaccare né lanciare perde il turno e non compare tra quelle da muovere. La radice dura fino alla sua prossima mossa, anche se salta il turno. Quando una pedina non ha più azioni, la sua mossa si chiude subito.
 
 ## 5. Equilibrio

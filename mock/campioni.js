@@ -8,7 +8,7 @@
     leone:     { name:'Leone',     ruolo:'terra', cuori:4, danno:2, vel:4, assalto:1, abil:'Assalto: +1 danno se prima fa almeno 2 passi.' },
     cinghiale: { name:'Cinghiale', ruolo:'terra', cuori:6, danno:1, vel:5, spinge:1, abil:'Spinta: sposta di 1 chi colpisce.' },
     cavallo:   { name:'Cavallo',   ruolo:'terra', cuori:4, danno:2, vel:4, spinge:1, rincorsa:true, abil:'Carica: se prima fa almeno 2 passi, spinge di 1.' },
-    gigante:   { name:'Gigante',   ruolo:'terra', cuori:5, danno:3, vel:2, spinge:2, fermo:true, terremoto:1, abil:'Colosso: spinge di 2 chi colpisce. Nessuno può spostarlo. Terremoto: quando si muove, i nemici accanto alla casella d\'arrivo perdono 1 di salute.' },
+    gigante:   { name:'Gigante',   ruolo:'terra', cuori:5, danno:3, vel:2, spinge:2, fermo:true, terremoto:1, abil:'Colosso: spinge di 2 chi colpisce. Nessuno può spostarlo. Terremoto: quando si muove, i nemici accanto alla casella d\'arrivo perdono 1 di salute e gli alberi lì accanto vengono sradicati.' },
     aquila:    { name:'Aquila',    ruolo:'volo',  cuori:4, danno:1, vel:6, fly:true, fugge:3, distrae:true, torri:2, fem:true, abil:'Mordi e fuggi: distrae chi colpisce, che per questo round non risponde più a nessuno. Dopo il colpo ha sempre almeno 3 passi per scappare. Contro le torri fa danno doppio.' },
     grifone:   { name:'Grifone',   ruolo:'volo',  cuori:3, danno:2, vel:4, fly:true, spinge:1, abil:'Artigli: spinge di 1 chi colpisce.' },
     angelo:    { name:'Angelo',    ruolo:'volo',  cuori:7, danno:1, vel:4, fly:true, cura:1, abil:'Benedizione: a fine mossa ridà 1 di salute al vicino più ferito.' },
@@ -80,7 +80,7 @@
     rosso:   { name:'Rogo',             kind:'zona',   fx:'rosso',   raggio:[0, 1, 1], danno:[1, 2, 3], brucia:[1, 2, 2], text:f => `${SPELLS.rosso.danno[f - 1]} ${SPELLS.rosso.danno[f - 1] === 1 ? 'danno' : 'danni'} ai nemici su ${[1, 7, 7][f - 1]} ${f === 1 ? 'esagono' : 'esagoni'}; il fuoco resta ${[1, 2, 2][f - 1]} round e brucia (−1) chi ci finisce` },
     azzurro: { name:'Maremoto',         kind:'linea',  fx:'azzurro', lung:[3, 5, 9], spinta:[1, 2, 3], danno:[0, 1, 3], text:f => `Un'onda su una riga di ${[3, 5, 'tutta la'][f - 1]} ${f === 3 ? 'riga' : 'esagoni'} spinge i nemici di ${f} ${f === 1 ? 'esagono' : 'esagoni'}${f > 1 ? ` e fa ${SPELLS.azzurro.danno[f - 1]} ${f === 2 ? 'danno' : 'danni'}` : ''}` },
     nero:    { name:'Abisso',           kind:'nemico', fx:'nero',    danno:[2, 4, 99], voragine:[0, 0, 2], text:f => ['2 danni a un nemico', '4 danni a un nemico', 'Un nemico muore (il gigante perde 4) e lì si apre una voragine per 2 round'][f - 1] },
-    verde:   { name:'Bosco Vivo',       kind:'zona',   fx:'verde',   alberi:[1, 2, 3], morso:[1, 2, 3], text:f => `${f} ${f === 1 ? 'albero' : 'alberi'}: i nemici accanto restano radicati (non si muovono alla prossima mossa) e perdono ${f}` }
+    verde:   { name:'Bosco Vivo',       kind:'zona',   fx:'verde',   alberi:[1, 2, 3], morso:[1, 2, 3], text:f => `${f} ${f === 1 ? 'albero' : 'alberi'}: i nemici accanto restano radicati (non si muovono alla prossima mossa) e perdono ${f}; Rogo o il Terremoto del gigante li sradicano` }
   };
   const DIRS = [{ x:1, y:-1, z:0 }, { x:1, y:0, z:-1 }, { x:0, y:1, z:-1 }, { x:-1, y:1, z:0 }, { x:-1, y:0, z:1 }, { x:0, y:-1, z:1 }];
   /* Le magie di una squadra: una per colore di sfondo, con la forza che le dà lo scudo */
@@ -460,6 +460,7 @@
   const burning = u => S.zones.some(z => z.kind === 'rogo' && z.side !== u.side && z.until >= S.round && z.cells.some(([q, r]) => q === u.q && r === u.r));
   /* Nemici che il gigante scuote arrivando in (q, r): le reclute al riparo non contano */
   const stompTargets = (u, q, r) => C(u).terremoto ? S.units.filter(e => e.side !== u.side && e.hp > 0 && !e.novice && hexDist(q, r, e.q, e.r) === 1) : [];
+  const fellTree = c => { if (!c?.tree) return false; delete c.wall; delete c.tree; delete c.prop; c.rock = 0; return true; };
 
   function outcome(att, def) {
     const A = C(att), dist = hexDist(att.q, att.r, def.q, def.r), far = dist > 1, ran = att.moved >= 2;
@@ -493,9 +494,11 @@
     const n = d > 0 && !u.stomped ? C(u).terremoto || 0 : 0;
     if (!n) return;
     const foes = stompTargets(u, q, r).filter(e => !warded(e));
-    if (!foes.length) return;
+    const trees = neighbors(q, r).filter(([a, b]) => inBoard(a, b)).map(([a, b]) => S.map.cells.get(key(a, b))).filter(c => c?.tree);
+    if (!foes.length && !trees.length) return;
     u.stomped = true;
-    on.log(u.side, `&nbsp;&nbsp;↳ <b>Terremoto</b>: ${foes.length === 1 ? label(foes[0]) : `${foes.length} nemici`} ${foes.length === 1 ? 'perde' : 'perdono'} ${hearts(n)}.`);
+    if (foes.length) on.log(u.side, `&nbsp;&nbsp;↳ <b>Terremoto</b>: ${foes.length === 1 ? label(foes[0]) : `${foes.length} nemici`} ${foes.length === 1 ? 'perde' : 'perdono'} ${hearts(n)}.`);
+    if (trees.length) { for (const c of trees) fellTree(c); on.log(u.side, `&nbsp;&nbsp;↳ <b>Terremoto</b>: ${trees.length === 1 ? 'un albero viene sradicato' : `${trees.length} alberi vengono sradicati`}.`); }
     for (const e of foes) if (e.hp > 0) hurt(e, n, 160);
     checkOver();
   }
@@ -584,6 +587,8 @@
       if (m.forza === 3 && isStone(other)) { other.stunned = false; if (other.idle === 'pietra') Object.assign(other, { idle: '', done: false, awake: false }); on.log(side, `&nbsp;&nbsp;↳ ${label(other)} <b>torna di carne</b>.`); }
     } else if (bg === 'rosso') {
       S.zones.push({ kind: 'rogo', side, cells, until: S.round + sp.brucia[i] });
+      let burned = 0; for (const [q, r] of cells) if (fellTree(S.map.cells.get(key(q, r)))) burned++;
+      if (burned) on.log(side, `&nbsp;&nbsp;↳ <b>Rogo</b>: ${burned === 1 ? 'un albero brucia' : `${burned} alberi bruciano`}.`);
       for (const e of inside(foes)) hurt(e, sp.danno[i], 250);
     } else if (bg === 'azzurro') {
       const hit = inside(foes).filter(e => !e.tower && !C(e).fermo).sort((a, b) => hexDist(tgt.q, tgt.r, b.q, b.r) - hexDist(tgt.q, tgt.r, a.q, a.r));
@@ -592,7 +597,7 @@
       hurt(other, sp.danno[i] >= 99 ? C(other).fermo ? 4 : other.hp : sp.danno[i], 300);
       if (other.hp <= 0 && sp.voragine[i]) { const c = S.map.cells.get(key(other.q, other.r)); c.wall = 'voragine'; c.until = S.round + sp.voragine[i]; }
     } else if (bg === 'verde') {
-      for (const [q, r] of cells) { const c = S.map.cells.get(key(q, r)); Object.assign(c, { wall: 'roccia', prop: (q + r) % 2 ? 'pino' : 'cipresso', rock: 1 + (q * 3 + r) % 4 }); }
+      for (const [q, r] of cells) { const c = S.map.cells.get(key(q, r)); Object.assign(c, { wall: 'roccia', prop: (q + r) % 2 ? 'pino' : 'cipresso', rock: 1 + (q * 3 + r) % 4, tree: true }); }
       const near = foes.filter(e => e.hp > 0 && !e.tower && cells.some(([q, r]) => hexDist(q, r, e.q, e.r) === 1));
       for (const e of near) { e.rooted = true; e.rootedRound = S.round + (e.done ? 1 : 0); on.log(e.side, `&nbsp;&nbsp;↳ ${label(e)} <b>resta radicato</b>.`); if (sp.morso[i]) hurt(e, sp.morso[i], 300); }
     }
