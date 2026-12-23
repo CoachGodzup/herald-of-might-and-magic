@@ -8,7 +8,7 @@
     leone:     { name:'Leone',     ruolo:'terra', cuori:4, danno:2, vel:4, assalto:1, abil:'Assalto: +1 danno se prima fa almeno 2 passi.' },
     cinghiale: { name:'Cinghiale', ruolo:'terra', cuori:6, danno:1, vel:5, spinge:1, abil:'Spinta: sposta di 1 chi colpisce.' },
     cavallo:   { name:'Cavallo',   ruolo:'terra', cuori:4, danno:2, vel:4, spinge:1, rincorsa:true, abil:'Carica: se prima fa almeno 2 passi, spinge di 1.' },
-    gigante:   { name:'Gigante',   ruolo:'terra', cuori:5, danno:3, vel:1, spinge:2, fermo:true, terremoto:1, abil:'Colosso: spinge di 2 chi colpisce. Nessuno può spostarlo. Terremoto: quando si muove, i nemici accanto alla casella d\'arrivo perdono 1 di salute.' },
+    gigante:   { name:'Gigante',   ruolo:'terra', cuori:5, danno:3, vel:2, spinge:2, fermo:true, terremoto:1, abil:'Colosso: spinge di 2 chi colpisce. Nessuno può spostarlo. Terremoto: quando si muove, i nemici accanto alla casella d\'arrivo perdono 1 di salute.' },
     aquila:    { name:'Aquila',    ruolo:'volo',  cuori:4, danno:1, vel:6, fly:true, fugge:3, distrae:true, torri:2, fem:true, abil:'Mordi e fuggi: distrae chi colpisce, che per questo round non risponde più a nessuno. Dopo il colpo ha sempre almeno 3 passi per scappare. Contro le torri fa danno doppio.' },
     grifone:   { name:'Grifone',   ruolo:'volo',  cuori:3, danno:2, vel:4, fly:true, spinge:1, abil:'Artigli: spinge di 1 chi colpisce.' },
     angelo:    { name:'Angelo',    ruolo:'volo',  cuori:7, danno:1, vel:4, fly:true, cura:1, abil:'Benedizione: a fine mossa ridà 1 di salute al vicino più ferito.' },
