@@ -821,21 +821,6 @@ svg.can-move .hex:hover .lit {
 .spell.armed .tip {
   display: none;
 }
-/* Quattro magie: nella scheda nome e Carica, l'effetto passa nel tooltip */
-.spells.many {
-  gap: 8px;
-}
-.spells.many .spell {
-  gap: 7px;
-  padding-right: 6px;
-}
-.spells.many .crest {
-  width: 42px;
-  height: 50px;
-}
-.spells.many .eff {
-  display: none;
-}
 .tip em {
   display: block;
   font-style: normal;
@@ -1028,13 +1013,29 @@ svg.can-move .hex:hover .lit {
     max-width: 100%;
   }
 }
+.spell-row {
+  display: contents;
+}
 @media (max-width: 1100px) {
   .hud {
     grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'hint hint' 'spells spells' 'abil abil' 'card side';
+  }
+  .hint {
+    grid-area: hint;
   }
   .spells {
-    grid-column: 1/-1;
-    grid-row: 2;
+    grid-area: spells;
+  }
+  .abil {
+    grid-area: abil;
+    min-height: 0;
+  }
+  .unit-card {
+    grid-area: card;
+  }
+  .side-btns {
+    grid-area: side;
   }
   .spell {
     height: 78px;
@@ -1053,17 +1054,8 @@ svg.can-move .hex:hover .lit {
     width: 46px;
     height: 54px;
   }
-  .abil {
-    grid-column: 1/-1;
-    grid-row: 2;
-    min-height: 0;
-  }
 }
 @media (max-width: 760px) {
-  .zoom {
-    flex-direction: row;
-    bottom: 0;
-  }
   .scene {
     padding: 24px 8px 12px;
     height: auto;
@@ -1078,6 +1070,20 @@ svg.can-move .hex:hover .lit {
     grid-column: 1/-1;
     grid-row: 2;
   }
+  .queue li.active {
+    flex-basis: 34px;
+  }
+  /* i pulsanti dello zoom stanno sotto la plancia: non coprono caselle */
+  .board-wrap {
+    padding-bottom: 42px;
+  }
+  .zoom {
+    flex-direction: row;
+    bottom: 0;
+  }
+}
+/* Telefoni, in piedi o sdraiati: tutti i comandi devono stare sullo schermo senza scorrere */
+@media (max-width: 760px), (max-height: 500px) and (orientation: landscape) {
   .team-num {
     width: 32px;
     height: 32px;
@@ -1093,32 +1099,132 @@ svg.can-move .hex:hover .lit {
   .rival {
     font-size: 0.74rem;
   }
-  .queue li.active {
-    flex-basis: 34px;
+  .hud {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'hint' 'spells' 'side' 'card' 'abil';
+    gap: 6px;
   }
+  /* le magie stanno su una riga sola, che scorre di lato: la terza spunta per dire che ce ne sono altre */
   .spells {
-    flex-wrap: wrap;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 0;
+    min-width: 0;
+  }
+  .manabar {
+    justify-content: center;
+  }
+  .spell-row {
+    display: flex;
     gap: 8px;
+    min-width: 0;
+    overflow-x: auto;
+    padding: 8px 2px; /* spazio per l'ombra e per la magia armata, che si alza */
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
   }
-  .spell {
-    flex: 1 1 calc(50% - 8px);
-    height: auto;
-    min-height: 78px;
+  .spells .spell {
+    flex: 0 0 152px;
+    scroll-snap-align: start;
+    height: 52px;
+    min-height: 0;
+    gap: 6px;
+    padding: 2px 6px;
   }
-  .tip {
-    width: 44vw;
+  .spells .crest {
+    width: 28px;
+    height: 34px;
+  }
+  .spells .spell b {
+    font-size: 0.86rem;
+  }
+  .spells .eff {
+    margin-top: 0;
+    font-size: 0.72rem;
   }
   .unit-card {
     height: auto;
-    min-height: 78px;
+    min-height: 72px;
   }
   .side-btns {
+    grid-template-columns: 2fr 1fr 1fr;
     gap: 8px;
+  }
+  #btnWait {
+    grid-column: auto;
+    height: 44px;
+    font-size: 1.05rem;
   }
   .side-btns .chunk {
     padding: 0 8px;
   }
-  .side-btns .chunk:not(#btnWait) .ico {
+  .side-btns .chunk:not(#btnWait) {
+    height: 44px;
+  }
+  .side-btns .chunk .ico {
+    display: none;
+  }
+}
+/* Schermi molto stretti: tutte le pedine della coda devono starci */
+@media (max-width: 400px) {
+  .turns {
+    gap: 4px;
+  }
+  .round {
+    font-size: 0.85rem;
+  }
+  .queue {
+    gap: 1px;
+  }
+  .queue li {
+    min-width: 12px;
+    border-width: 2px;
+  }
+  .queue li.vs {
+    flex-basis: 6px;
+    border-width: 0;
+  }
+  .queue li.active {
+    margin: 0 3px;
+  }
+}
+/* Telefono sdraiato: plancia a sinistra, comandi a destra */
+@media (max-height: 500px) and (orientation: landscape) {
+  .scene {
+    height: 100dvh;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) minmax(290px, 42vw);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 10px;
+    padding: 24px 8px 6px;
+  }
+  .top {
+    grid-column: 1/-1;
+  }
+  .board-wrap {
+    grid-column: 1;
+    grid-row: 2;
+    padding: 0 44px 0 0;
+  }
+  .zoom {
+    flex-direction: column;
+    right: 0;
+    bottom: 0;
+  }
+  .hud {
+    grid-column: 2;
+    grid-row: 2;
+    min-height: 0;
+    overflow-y: auto;
+    align-content: start;
+    grid-template-rows: repeat(5, max-content);
+    padding-top: 2px;
+  }
+}
+/* Col tocco non si passa sopra: niente popup di testo, l'effetto si legge nel suggerimento */
+@media (hover: none), (max-width: 760px), (max-height: 500px) {
+  .spell .tip {
     display: none;
   }
 }

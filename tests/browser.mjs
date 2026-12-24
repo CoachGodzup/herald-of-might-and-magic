@@ -46,7 +46,7 @@ export async function launch() {
 
   /* Ogni pagina ha un contesto isolato: localStorage sempre vuoto.
      speed > 1 accorcia i timer (IA, effetti) senza cambiarne l'ordine. */
-  async function newPage({ width = 1440, height = 900, speed = 1 } = {}) {
+  async function newPage({ width = 1440, height = 900, speed = 1, touch = false } = {}) {
     const { browserContextId } = await send('Target.createBrowserContext');
     const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId });
     const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
@@ -57,6 +57,7 @@ export async function launch() {
       if (m.method === 'Page.loadEventFired') onLoad.splice(0).forEach(f => f());
     });
     await c('Page.enable'); await c('Runtime.enable');
+    if (touch) await c('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
     if (speed !== 1) await c('Page.addScriptToEvaluateOnNewDocument', { source: `{ const st = window.setTimeout; window.setTimeout = (f, ms = 0, ...a) => st(f, ms / ${speed}, ...a); }` });
     const page = {
       errors,
@@ -95,6 +96,16 @@ export async function launch() {
           return { x, y };
         }, selector);
         for (const type of ['mousePressed', 'mouseReleased']) await c('Input.dispatchMouseEvent', { type, ...p, button: 'left', clickCount: 1 });
+      },
+      /* Clic reale in un punto qualsiasi: arriva a quello che c'è sotto */
+      async clickAt(x, y) {
+        await c('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y }); // un mouse vero ci arriva prima di premere
+        for (const type of ['mousePressed', 'mouseReleased']) await c('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+      },
+      /* Tocco vero: il browser ne ricava gli eventi del mouse nel suo ordine */
+      async tapAt(x, y) {
+        await c('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+        await c('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
       },
       async hover(selector) {
         const p = await page.eval(sel => { const b = document.querySelector(sel).getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; }, selector);

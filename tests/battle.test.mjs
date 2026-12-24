@@ -216,6 +216,9 @@ for (const [w, h] of [[1440, 900], [1280, 680], [1024, 768], [390, 844]])
         const out = [];
         if (document.documentElement.scrollWidth > innerWidth) out.push('scroll orizzontale');
         for (const el of document.querySelectorAll('.house, .rival, .unit-card, .spell, .hint, .chunk, .queue')) {
+          // sui telefoni le magie scorrono di lato nella loro fila: che ci si arrivi lo controlla mobile.test.mjs
+          const row = el.closest('.spell-row');
+          if (row && row.scrollWidth > row.clientWidth) continue;
           const b = el.getBoundingClientRect();
           if (b.width && (b.left < 0 || b.right > innerWidth + 1)) out.push('fuori schermo: ' + (el.id || el.className));
         }

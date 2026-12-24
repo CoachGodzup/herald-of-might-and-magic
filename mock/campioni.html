@@ -150,7 +150,7 @@
   }
   let S = null, duo = false, lockUntil = 0, aiTimer = null, currentSeed = 'classico', log = [], floats = [], trails = [];
   const sound = window.HeraldAudio, now = () => performance.now();
-  const ui = { hover: null, show: null, spell: null };         // spell: magia scelta, in attesa del bersaglio         // show: colpo che il computer sta per dare
+  const ui = { hover: null, show: null, spell: null, note: null };   // note: magia che non si può lanciare, spiegata nel suggerimento         // spell: magia scelta, in attesa del bersaglio         // show: colpo che il computer sta per dare
   const seat = () => duo ? S.turn : 'A';
   const mine = () => !S.over && S.turn === seat() && now() >= lockUntil;
   const unitName = u => u.tower ? 'Torre' : `${CREATURES[u.cre].name} ${u.tid ? T[u.tid][CREATURES[u.cre].fem ? 'adjF' : 'adjM'] : 'al naturale'}`;
@@ -233,7 +233,7 @@
     clearTimeout(aiTimer);
     currentSeed = seed ? String(seed).trim().toLowerCase().slice(0, 32) || randomSeed() : randomSeed();
     if (!duo) COMP.B = opponentFromSeed(currentSeed);
-    log = []; floats = []; trails = []; ui.hover = ui.show = ui.spell = null; anims.clear(); lastPos.clear();
+    log = []; floats = []; trails = []; ui.hover = ui.show = ui.spell = ui.note = null; anims.clear(); lastPos.clear();
     S = G.newGame(currentSeed); S.fx = [];
     on.log('sys', `<b>${S.map.name}</b>: ${esc(COMP.A.name)} contro ${esc(COMP.B.name)}. Abbatti la torre nemica o elimina tutte le pedine. Ai bordi: ${S.map.edge === 'vuoto' ? '<b>il vuoto</b>, chi viene spinto fuori è eliminato' : '<b>un muro</b>, chi vi viene spinto perde 1 di salute'}.`);
     for (const s of ['A', 'B']) {
@@ -254,7 +254,7 @@
     if (!S.over && !duo && S.turn === 'B') aiTimer = setTimeout(aiTurn, 650);
   }
   function endMove(u) {
-    const was = S.turn; ui.spell = null;
+    const was = S.turn; ui.spell = ui.note = null;
     G.endMove(u);
     if (duo && S.turn !== was) lockUntil = now() + 350;          // cambio di mano: un doppio clic non muove la pedina dell'altro
     nextTurn();
@@ -565,6 +565,8 @@
       const ask = sp.kind === 'amico' ? 'tocca un alleato' : sp.kind === 'nemico' ? 'tocca un nemico' : sp.kind === 'linea' ? (st ? "tocca l'esagono accanto che dà la direzione dell'onda" : "tocca l'esagono da cui parte l'onda") : "tocca l'esagono centrale";
       return `<b>${sp.name}</b> (forza ${m.forza}): ${sp.text(m.forza)}. ${ask[0].toUpperCase() + ask.slice(1)} (Esc annulla)`;
     }
+    const note = ui.note && magie(seat()).find(x => x.bg === ui.note);
+    if (note) return `<b>${SPELLS[note.bg].name}</b>: ${SPELLS[note.bg].text(note.forza)}. ${spellWhy(note)}`;
     if (!duo && S.turn === 'B' && !a.foe) return 'Tocca al nemico';
     if (a.foe) {
       const { o, foe } = a, bits = [o.fall ? '<b class="good">cade nel vuoto, fuori gioco</b>' : o.drown ? '<b class="good">finisce in acqua, fuori gioco</b>' : o.kill ? `<b class="good">${foe.tower ? 'la torre cade' : 'fuori gioco'}</b>` : `perde <b>${hearts(o.lost)}</b>`];
@@ -601,9 +603,13 @@
   }
   /* ---------- Magie della squadra di turno ---------- */
   const SPELL_ICON = { oro: 'scudo-cupola', argento: 'cura-cuore', rosso: 'fuoco-colonna', azzurro: 'onda-cresta', nero: 'ombra-vortice', verde: 'radice-viticcio' };
-  function spellButton(m, act) {
-    const sp = SPELLS[m.bg], side = seat(), mana = S.mana[side], armed = !!ui.spell && ui.spell.bg === m.bg;
-    const why = S.over ? 'La partita è finita' : !mine() ? 'Aspetta il tuo turno' : mana < m.costo ? `Servono ${m.costo} mana, ne hai ${mana}` : !act ? 'Scegli prima una pedina: la magia prende il posto del suo attacco' : act.attacked ? 'Questa pedina ha già agito' : '';
+  /* Perché questa magia ora non si può lanciare ('' se si può) */
+  function spellWhy(m) {
+    const side = seat(), mana = S.mana[side], act = activeUnit()?.side === side ? activeUnit() : null;
+    return S.over ? 'La partita è finita' : !mine() ? 'Aspetta il tuo turno' : mana < m.costo ? `Servono ${m.costo} mana, ne hai ${mana}` : !act ? 'Scegli prima una pedina: la magia prende il posto del suo attacco' : act.attacked ? 'Questa pedina ha già agito' : '';
+  }
+  function spellButton(m) {
+    const sp = SPELLS[m.bg], armed = !!ui.spell && ui.spell.bg === m.bg, why = spellWhy(m);
     const ready = armed || !why, dark = m.bg === 'argento' || m.bg === 'oro';
     return `<button type="button" class="card spell${armed ? ' armed' : ''}${ready ? ' ready' : ''}" data-spell="${m.bg}" aria-pressed="${armed}" aria-disabled="${!ready}">
       <svg class="crest" viewBox="30 12 240 342" aria-hidden="true"><path d="${SHIELD_PATH}" fill="${T[m.bg].hex}" stroke="#8d6414" stroke-width="16" stroke-linejoin="round"/><image href="${vfxSrc(SPELL_ICON[m.bg])}" x="50" y="50" width="200" height="200"${dark ? ' style="filter:brightness(0) opacity(.6)"' : ''}/></svg>
@@ -611,15 +617,19 @@
       <span class="tip">${why ? `<em>${why}</em>` : ''}${sp.text(m.forza)}.</span></button>`;
   }
   function renderSpells() {
-    const side = seat(), act = activeUnit(), box = $('spells'), mana = S.mana[side];
+    const side = seat(), box = $('spells'), mana = S.mana[side];
     const focused = box.contains(document.activeElement) ? document.activeElement.dataset.spell : null;
-    box.innerHTML = `<span class="manabar" title="+1 mana a round, al massimo ${MANA_MAX}. Una magia costa tanto mana quanto la sua forza">Mana<span class="pips" role="img" aria-label="Mana ${mana} su ${MANA_MAX}">${Array.from({ length: MANA_MAX }, (_, i) => `<i${i < mana ? ' class="on"' : ''}></i>`).join('')}</span></span>` + magie(side).map(m => spellButton(m, act && act.side === side ? act : null)).join('');
+    const scrolled = box.querySelector('.spell-row')?.scrollLeft || 0;      // sui telefoni le magie scorrono: ridisegnando si resta dov'eri
+    box.innerHTML = `<span class="manabar" title="+1 mana a round, al massimo ${MANA_MAX}. Una magia costa tanto mana quanto la sua forza">Mana<span class="pips" role="img" aria-label="Mana ${mana} su ${MANA_MAX}">${Array.from({ length: MANA_MAX }, (_, i) => `<i${i < mana ? ' class="on"' : ''}></i>`).join('')}</span></span><div class="spell-row">${magie(side).map(spellButton).join('')}</div>`;
+    box.querySelector('.spell-row').scrollLeft = scrolled;
     if (focused) box.querySelector(`[data-spell="${focused}"]`)?.focus({ preventScroll: true });
   }
   function toggleSpell(bg) {
-    const act = activeUnit(), m = magie(seat()).find(x => x.bg === bg);
-    if (!m || !act || act.attacked || !mine() || S.mana[seat()] < m.costo) return;
-    ui.spell = ui.spell && ui.spell.bg === bg ? null : { bg, start: null };
+    const m = magie(seat()).find(x => x.bg === bg);
+    if (!m) return;
+    ui.note = null;
+    if (spellWhy(m)) ui.note = bg;      // non si può lanciare: il suggerimento dice che cosa fa e perché
+    else ui.spell = ui.spell && ui.spell.bg === bg ? null : { bg, start: null };
     render();
   }
   function spellClick(q, r) {
@@ -674,6 +684,7 @@
   }
   function boardClick(q, r) {
     if (!S || !mine()) return;
+    ui.note = null;
     if (ui.spell) return spellClick(q, r);
     const act = activeUnit(), tgt = unitAt(q, r);
     if (tgt && tgt.side === S.turn) return pick(tgt);
@@ -692,6 +703,7 @@
   }
   const pass = () => { const u = activeUnit(); if (u && mine()) endMove(u); };
   function back() {
+    ui.note = null;
     if (ui.spell) { if (ui.spell.start) ui.spell.start = null; else ui.spell = null; return render(); }
     const u = activeUnit();
     if (!u || !mine()) return;
@@ -734,7 +746,7 @@
     initZoom(board);
     const hexOf = e => { const g = e.target.closest?.('[data-hex]'); return g ? [+g.dataset.q, +g.dataset.r] : null; };
     board.addEventListener('click', e => { const h = hexOf(e); if (h) boardClick(...h); });
-    board.addEventListener('mouseover', e => { const h = hexOf(e); if (String(h) !== String(ui.hover)) { ui.hover = h; ui.spell ? render() : renderHint(); } });
+    board.addEventListener('mouseover', e => { const h = hexOf(e); if (String(h) !== String(ui.hover)) { ui.hover = h; ui.note = null; ui.spell ? render() : renderHint(); } });
     board.addEventListener('mouseleave', () => { if (ui.hover) { ui.hover = null; ui.spell ? render() : renderHint(); } });
     new Set(Object.values(VFX).flat().map(l => l[0])).forEach(name => { new Image().src = vfxSrc(name); });
     $('initiative').addEventListener('click', e => { const c = e.target.closest('[data-chip]'); if (c && mine()) pick(unitById(+c.dataset.chip)); });

@@ -850,6 +850,20 @@ h3 {
     padding: 0 18px;
   }
 }
+@media (max-width: 400px) {
+  .bar {
+    gap: 4px;
+  }
+  .forms {
+    gap: 3px;
+  }
+  .chunk {
+    padding: 0 5px;
+  }
+  #btnPlay {
+    padding: 0 10px;
+  }
+}
 @media (max-height: 640px) and (min-width: 821px) {
   .name input {
     font-size: 1.05rem;
