@@ -268,7 +268,7 @@
     document.querySelectorAll('.team-num').forEach((el, i) => el.classList.toggle('now', !S.over && S.turn === 'AB'[i]));
     for (const s of ['A', 'B']) { const n = ready(s).length; $(s === 'A' ? 'ownMagic' : 'rivalMagic').textContent = `Mana ${S.mana[s]}/${MANA_MAX} · ` + (n ? `${n === 1 ? 'resta 1 pedina' : `restano ${n} pedine`}` : 'ha finito il round'); }
     const chip = u => { const stuck = !u.done && !G.canAct(u), t = `${unitName(u)}, squadra ${u.side === 'A' ? 1 : 2}, ${hearts(u.hp)}${u.done ? ', ha già mosso' : stuck ? ', intrappolata: perde il turno' : ''}`; return `<li class="${u.id === S.active ? 'active' : u.done || stuck ? 'done' : ''}" data-chip="${u.id}" style="--c:${SIDE_COL[u.side]}" title="${t}" aria-label="${t}"><img src="${tokenFor(drawn(u), u.tid)}" alt="" draggable="false"${artFlip(drawn(u), u.side) ? ' style="transform:scaleX(-1)"' : ''}></li>`; };
-    $('initiative').innerHTML = G.alive('A').map(chip).join('') + '<li class="vs" aria-hidden="true"></li>' + G.alive('B').map(chip).join('');
+    paint($('initiative'), G.alive('A').map(chip).join('') + '<li class="vs" aria-hidden="true"></li>' + G.alive('B').map(chip).join(''));
     const ov = $('overlay');
     if (!S.over) { ov.innerHTML = ''; return; }
     const lost = S.over === 'lose' && !duo, draw = S.over === 'draw', side = S.over === 'lose' ? 'B' : 'A';
@@ -466,8 +466,10 @@
     }
     return out.length ? `<g pointer-events="none">${out.join('')}</g>` : '';
   }
+  /* Riscrive un contenitore solo se è cambiato: rifarlo uguale butterebbe via l'elemento che si sta premendo, e il clic andrebbe perso */
+  const paint = (el, html) => { if (el.painted !== html) { el.innerHTML = html; el.painted = html; } };
   function renderBoard() {
-    const svg = $('board'), layer = (c, html) => { svg.querySelector('.' + c).innerHTML = html; }, ctx = boardCtx(), t = now();
+    const svg = $('board'), layer = (c, html) => paint(svg.querySelector('.' + c), html), ctx = boardCtx(), t = now();
     let hexes = '';
     for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++) if (inBoard(q, r)) hexes += hexSvg(q, r, ctx);
     const rim = S.map.edge === 'muro' ? [...S.map.cells.values()].map(c => edgePath(c.q, c.r, (a, b) => !inBoard(a, b))).join('') : '';
@@ -620,7 +622,7 @@
     const side = seat(), box = $('spells'), mana = S.mana[side];
     const focused = box.contains(document.activeElement) ? document.activeElement.dataset.spell : null;
     const scrolled = box.querySelector('.spell-row')?.scrollLeft || 0;      // sui telefoni le magie scorrono: ridisegnando si resta dov'eri
-    box.innerHTML = `<span class="manabar" title="+1 mana a round, al massimo ${MANA_MAX}. Una magia costa tanto mana quanto la sua forza">Mana<span class="pips" role="img" aria-label="Mana ${mana} su ${MANA_MAX}">${Array.from({ length: MANA_MAX }, (_, i) => `<i${i < mana ? ' class="on"' : ''}></i>`).join('')}</span></span><div class="spell-row">${magie(side).map(spellButton).join('')}</div>`;
+    paint(box, `<span class="manabar" title="+1 mana a round, al massimo ${MANA_MAX}. Una magia costa tanto mana quanto la sua forza">Mana<span class="pips" role="img" aria-label="Mana ${mana} su ${MANA_MAX}">${Array.from({ length: MANA_MAX }, (_, i) => `<i${i < mana ? ' class="on"' : ''}></i>`).join('')}</span></span><div class="spell-row">${magie(side).map(spellButton).join('')}</div>`);
     box.querySelector('.spell-row').scrollLeft = scrolled;
     if (focused) box.querySelector(`[data-spell="${focused}"]`)?.focus({ preventScroll: true });
   }

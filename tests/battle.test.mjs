@@ -24,8 +24,7 @@ async function battle({ seed = 'classico', stemma, stemma2, ...opts } = {}) {
   await page.goto(mockUrl('campioni.html', '#' + hash.filter(Boolean).join('&')));
   page.text = sel => page.eval(s => document.querySelector(s).textContent.trim(), sel);
   page.unit = id => page.eval(i => ({ ...window.Campioni.unitById(i) }), id);
-  page.put = (id, q, r) =>
-    page.eval((i, q, r) => void Object.assign(window.Campioni.unitById(i), { q, r }), id, q, r);
+  page.put = (id, q, r) => page.eval((i, q, r) => void Object.assign(window.Campioni.unitById(i), { q, r }), id, q, r);
   page.tap = (q, r) =>
     page.eval(s => void document.querySelector(s).dispatchEvent(new MouseEvent('click', { bubbles: true })), hex(q, r));
   page.lines = () => page.eval(() => document.querySelectorAll('#logList .log-line').length);
@@ -206,8 +205,16 @@ const QUARTERED = shield(['leone', 'grifone', 'cinghiale', 'centauro'], 'Casa de
   'azzurro',
   'argento'
 ]);
-for (const [w, h] of [[1440, 900], [1280, 680], [1024, 768], [390, 844]])
-  for (const [spells, stemma] of [[1, shield(['leone'])], [4, QUARTERED]]) {
+for (const [w, h] of [
+  [1440, 900],
+  [1280, 680],
+  [1024, 768],
+  [390, 844]
+])
+  for (const [spells, stemma] of [
+    [1, shield(['leone'])],
+    [4, QUARTERED]
+  ]) {
     test(`a ${w}×${h} con ${spells} magie niente è tagliato o coperto`, async () => {
       const p = await battle({ width: w, height: h, stemma });
       await p.settle();
@@ -220,7 +227,8 @@ for (const [w, h] of [[1440, 900], [1280, 680], [1024, 768], [390, 844]])
           const row = el.closest('.spell-row');
           if (row && row.scrollWidth > row.clientWidth) continue;
           const b = el.getBoundingClientRect();
-          if (b.width && (b.left < 0 || b.right > innerWidth + 1)) out.push('fuori schermo: ' + (el.id || el.className));
+          if (b.width && (b.left < 0 || b.right > innerWidth + 1))
+            out.push('fuori schermo: ' + (el.id || el.className));
         }
         for (const el of document.querySelectorAll('.spell-txt')) {
           const b = el.getBoundingClientRect(),
@@ -251,35 +259,43 @@ test('zoom: pulsanti, tasti, rotellina e trascinamento', async () => {
   await p.key('0');
   assert.deepEqual(await viewBox(), full);
   /* la rotellina ingrandisce tenendo fermo il punto sotto il puntatore */
-  const moved = await p.eval(sel => {
-    const b = document.getElementById('board'),
-      centre = () => {
-        const r = document.querySelector(sel).getBoundingClientRect();
-        return [r.x + r.width / 2, r.y + r.height / 2];
-      };
-    const [x, y] = centre();
-    b.dispatchEvent(new WheelEvent('wheel', { deltaY: -400, clientX: x, clientY: y, bubbles: true, cancelable: true }));
-    const [x2, y2] = centre();
-    return Math.hypot(x - x2, y - y2);
-  }, hex(4, 4));
+  const moved = await p.eval(
+    sel => {
+      const b = document.getElementById('board'),
+        centre = () => {
+          const r = document.querySelector(sel).getBoundingClientRect();
+          return [r.x + r.width / 2, r.y + r.height / 2];
+        };
+      const [x, y] = centre();
+      b.dispatchEvent(
+        new WheelEvent('wheel', { deltaY: -400, clientX: x, clientY: y, bubbles: true, cancelable: true })
+      );
+      const [x2, y2] = centre();
+      return Math.hypot(x - x2, y - y2);
+    },
+    hex(4, 4)
+  );
   assert.ok(moved < 4, `spostato di ${moved} px`);
   /* trascinare sposta la vista e non muove la pedina */
   const start = await viewBox(),
     lines = await p.lines();
-  await p.eval(sel => {
-    const el = document.querySelector(sel),
-      r = el.getBoundingClientRect(),
-      x = r.x + r.width / 2,
-      y = r.y + r.height / 2;
-    document.getElementById('board').setPointerCapture = () => {};
-    const ev = (type, dx) =>
-      el.dispatchEvent(new PointerEvent(type, { pointerId: 1, clientX: x + dx, clientY: y, bubbles: true }));
-    ev('pointerdown', 0);
-    ev('pointermove', 20);
-    ev('pointermove', 60);
-    ev('pointerup', 60);
-    el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-  }, hex(3, 4));
+  await p.eval(
+    sel => {
+      const el = document.querySelector(sel),
+        r = el.getBoundingClientRect(),
+        x = r.x + r.width / 2,
+        y = r.y + r.height / 2;
+      document.getElementById('board').setPointerCapture = () => {};
+      const ev = (type, dx) =>
+        el.dispatchEvent(new PointerEvent(type, { pointerId: 1, clientX: x + dx, clientY: y, bubbles: true }));
+      ev('pointerdown', 0);
+      ev('pointermove', 20);
+      ev('pointermove', 60);
+      ev('pointerup', 60);
+      el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    },
+    hex(3, 4)
+  );
   assert.ok((await viewBox())[0] < start[0]);
   assert.equal(await p.lines(), lines);
   for (let i = 0; i < 8; i++) await p.eval(() => document.getElementById('zoomOut').click());
@@ -362,7 +378,11 @@ test('a fine partita compare lo stemma del vincitore, dentro lo schermo', async 
   const p = await battle({ speed: 40 });
   const rival = await p.text('#houseB');
   assert.equal(await passToTheEnd(p), 'Sconfitta');
-  for (const [w, h] of [[1440, 900], [1280, 680], [390, 844]]) {
+  for (const [w, h] of [
+    [1440, 900],
+    [1280, 680],
+    [390, 844]
+  ]) {
     await p.resize(w, h);
     await p.settle();
     const got = await p.eval(() => {
@@ -381,7 +401,7 @@ test('a fine partita compare lo stemma del vincitore, dentro lo schermo', async 
   await done(p);
 });
 
-test("aquila: dopo il colpo può ancora allontanarsi, poi la mossa passa", async () => {
+test('aquila: dopo il colpo può ancora allontanarsi, poi la mossa passa', async () => {
   const p = await battle({ stemma: shield(['aquila']), stemma2: shield(['gigante']) });
   const foe = await p.eval(() => window.Campioni.alive('B')[0].id);
   await p.put(1, 3, 4);
@@ -390,8 +410,44 @@ test("aquila: dopo il colpo può ancora allontanarsi, poi la mossa passa", async
   await p.hover(hex(4, 4));
   assert.match(await p.text('#hintbar'), /^Squadra 1Gigante.*perde 1 di salute, non risponde più/);
   await p.click(hex(4, 4));
-  assert.equal((await p.eval(() => window.Campioni.activeUnit()?.id)), 1, "tocca ancora all'aquila");
+  assert.equal(await p.eval(() => window.Campioni.activeUnit()?.id), 1, "tocca ancora all'aquila");
   await p.hover(hex(0, 0));
   assert.match(await p.text('#hintbar'), /Muovi/);
+  await done(p);
+});
+
+test('un clic lento non si perde se intanto finisce un effetto e la pagina si ridisegna', async () => {
+  // quattro campi: magie di forza 1, che si possono lanciare già al primo round
+  const p = await battle({
+    stemma: shield(['leone', 'leone', 'leone', 'leone'], 'Uno'),
+    stemma2: shield(['leone', 'leone', 'leone', 'leone'], 'Due')
+  });
+  const [first, second] = await p.eval(() => {
+    const G = window.Campioni,
+      mine = G.ready('A').length && !document.querySelector('.hint .turno').textContent.endsWith('2') ? 'A' : 'B';
+    return G.ready(mine).map(u => ({ id: u.id, q: u.q, r: u.r }));
+  });
+  /* Un effetto parte, e mentre il tasto è giù finisce: la pagina si ridisegna */
+  const slowClick = async selector => {
+    await p.settle();
+    const [x, y] = await p.eval(sel => {
+      const b = document.querySelector(sel).getBoundingClientRect();
+      return [b.x + b.width / 2, b.y + b.height / 2];
+    }, selector);
+    await p.eval(() => window.Campioni.on.fx({ q: 4, r: 4 }, 'cura', 0));
+    await p.clickAt(x, y, 2500);
+  };
+  const active = () => p.eval(() => window.Campioni.activeUnit()?.id);
+
+  await slowClick(hex(first.q, first.r));
+  assert.equal(await active(), first.id, 'sulla plancia');
+  await slowClick(`[data-chip="${second.id}"]`);
+  assert.equal(await active(), second.id, 'sulla coda dei turni');
+  await slowClick('[data-spell="rosso"]');
+  assert.equal(
+    await p.eval(() => document.querySelector('[data-spell="rosso"]').getAttribute('aria-pressed')),
+    'true',
+    'sulle magie'
+  );
   await done(p);
 });

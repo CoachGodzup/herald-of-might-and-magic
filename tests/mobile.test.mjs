@@ -185,6 +185,34 @@ test('col tocco vero si sceglie la pedina, si arma una magia e la si lancia', as
   await page.close();
 });
 
+test('la plancia sta ferma mentre si tocca: se si spostasse, il clic finirebbe su un’altra casella', async () => {
+  // anche tablet e scrivania: lì la plancia si stringe o si allarga se le schede sotto cambiano altezza
+  for (const [w, h] of [...PHONES, [768, 1024], [820, 1180], [1000, 700], [1100, 800], [1280, 680], [1440, 900]]) {
+    const page = await battle(w, h);
+    await page.waitFor(() => window.Campioni.ready('A').length && !document.querySelector('.hint.ai'));
+    const sweep = () =>
+      page.eval(() => {
+        const board = document.getElementById('board'),
+          where = () => JSON.stringify(board.getBoundingClientRect()),
+          first = where(),
+          moved = [];
+        // tutte le caselle: pedine con schede lunghe e corte, torri, caselle vuote e speciali
+        for (const hex of [...document.querySelectorAll('.hex')]) {
+          const { q, r } = hex.dataset;
+          document
+            .querySelector(`.hex[data-q="${q}"][data-r="${r}"]`)
+            .dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+          if (where() !== first) moved.push(q + ',' + r);
+        }
+        return moved.slice(0, 5);
+      });
+    assert.deepEqual(await sweep(), [], `${w}×${h}, nessuna pedina scelta`);
+    await select(page);
+    assert.deepEqual(await sweep(), [], `${w}×${h}, con una pedina scelta`);
+    await page.close();
+  }
+});
+
 test('editor sui telefoni: bottoni visibili, e le scelte dei popup si raggiungono', async () => {
   for (const [w, h] of PHONES) {
     const page = await browser.newPage({ width: w, height: h, touch: true });

@@ -46,7 +46,7 @@ export async function launch() {
 
   /* Ogni pagina ha un contesto isolato: localStorage sempre vuoto.
      speed > 1 accorcia i timer (IA, effetti) senza cambiarne l'ordine. */
-  async function newPage({ width = 1440, height = 900, speed = 1, touch = false } = {}) {
+  async function newPage({ width = 1440, height = 900, speed = 1, touch = false, seed } = {}) {
     const { browserContextId } = await send('Target.createBrowserContext');
     const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId });
     const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
@@ -57,6 +57,11 @@ export async function launch() {
       if (m.method === 'Page.loadEventFired') onLoad.splice(0).forEach(f => f());
     });
     await c('Page.enable'); await c('Runtime.enable');
+    // con un seme, il caso di ogni pagina aperta qui è sempre lo stesso
+    if (seed !== undefined)
+      await c('Page.addScriptToEvaluateOnNewDocument', {
+        source: `{ let s = ${seed}; Math.random = () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; }`
+      });
     if (touch) await c('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
     if (speed !== 1) await c('Page.addScriptToEvaluateOnNewDocument', { source: `{ const st = window.setTimeout; window.setTimeout = (f, ms = 0, ...a) => st(f, ms / ${speed}, ...a); }` });
     const page = {
@@ -98,9 +103,12 @@ export async function launch() {
         for (const type of ['mousePressed', 'mouseReleased']) await c('Input.dispatchMouseEvent', { type, ...p, button: 'left', clickCount: 1 });
       },
       /* Clic reale in un punto qualsiasi: arriva a quello che c'è sotto */
-      async clickAt(x, y) {
+      async clickAt(x, y, hold = 0) {
         await c('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y }); // un mouse vero ci arriva prima di premere
-        for (const type of ['mousePressed', 'mouseReleased']) await c('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+        const button = { x, y, button: 'left', clickCount: 1 };
+        await c('Input.dispatchMouseEvent', { type: 'mousePressed', ...button });
+        if (hold) await new Promise(r => setTimeout(r, hold)); // quanto resta premuto il tasto
+        await c('Input.dispatchMouseEvent', { type: 'mouseReleased', ...button });
       },
       /* Tocco vero: il browser ne ricava gli eventi del mouse nel suo ordine */
       async tapAt(x, y) {
