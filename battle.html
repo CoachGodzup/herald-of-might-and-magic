@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="license"
+      content="Bestiario in stile Sodacan (Wikimedia Commons, CC BY-SA 3.0/4.0, CC0, CC BY 4.0); scenografia ed effetti Kenney (CC0); vedi CREDITS.md"
+    />
+    <title>Herald of Might and Magic: battaglia</title>
+    <script type="module" src="/src/battle/main.ts"></script>
+  </head>
+  <body>
+    <div class="valance"></div>
+    <main class="scene">
+      <h1 class="sr">Schermaglia</h1>
+      <header class="top">
+        <div class="side a">
+          <span class="team-num" role="img" aria-label="Squadra 1">1</span>
+          <div class="side-txt">
+            <div class="house" id="houseA"></div>
+            <div class="rival" id="ownMagic"></div>
+          </div>
+          <span class="insegna" id="capoA"></span>
+        </div>
+        <div class="mid">
+          <div class="turns">
+            <span class="round" id="roundLabel"></span>
+            <ol class="queue" id="initiative" aria-label="Ordine dei turni"></ol>
+          </div>
+          <div class="balance" id="balanceBar"></div>
+        </div>
+        <div class="side b">
+          <span class="insegna" id="capoB"></span
+          ><span class="team-num team-2" role="img" aria-label="Squadra 2">2</span>
+          <div class="side-txt">
+            <div class="house" id="houseB"></div>
+            <div class="rival" id="rivalMagic"></div>
+          </div>
+        </div>
+      </header>
+
+      <section class="board-wrap">
+        <div id="banner" aria-hidden="true"></div>
+        <svg id="board" role="img" aria-label="Plancia di gioco esagonale, 9 colonne per 9 righe"></svg>
+        <div class="zoom" role="group" aria-label="Zoom della plancia">
+          <button type="button" class="chunk" id="zoomIn" aria-label="Ingrandisci" title="Ingrandisci (+ o rotellina)">
+            +
+          </button>
+          <button type="button" class="chunk" id="zoomOut" aria-label="Riduci" title="Riduci (−)">−</button>
+          <button
+            type="button"
+            class="chunk"
+            id="zoomFit"
+            aria-label="Mostra tutta la plancia"
+            title="Tutta la plancia (0)"
+            data-ico="plancia"
+          ></button>
+        </div>
+        <div id="overlay"></div>
+      </section>
+
+      <section class="hud">
+        <div class="spells" id="spells"></div>
+        <div class="hint" id="hintbar" aria-live="polite"></div>
+        <div class="card unit-card" id="unitCard"></div>
+        <div class="card abil" id="abil"></div>
+        <div class="side-btns">
+          <button
+            type="button"
+            class="chunk gold"
+            id="btnWait"
+            data-ico="attendi"
+            title="Finisci la mossa di questa pedina (Spazio)"
+          >
+            Fine mossa
+          </button>
+          <button type="button" class="chunk" popovertarget="logPanel" data-ico="registro">Registro</button>
+          <button type="button" class="chunk" popovertarget="menu" data-ico="menu">Menu</button>
+        </div>
+      </section>
+    </main>
+
+    <aside class="cornice" id="logPanel" popover="manual" aria-label="Registro degli eventi">
+      <h2 class="titolo">Registro</h2>
+      <div class="log-list" id="logList"></div>
+    </aside>
+    <nav id="menu" popover aria-label="Menu">
+      <button type="button" class="chunk gold" popovertarget="menu" popovertargetaction="hide">Continua</button>
+      <button type="button" class="chunk" id="btnNew" data-ico="attacco">Nuova battaglia</button>
+      <button type="button" class="chunk" id="btnRematch" data-ico="ancora">Stesso avversario</button>
+      <a class="chunk" id="btnEdit" data-ico="scudo" href="index.html">Modifica scudo</a>
+      <div class="toggles" role="group" aria-label="Audio">
+        <button type="button" class="chunk" data-audio="music">
+          <img class="on" src="/assets/kenney/ui/musicOn.png" alt="" /><img
+            class="off"
+            src="/assets/kenney/ui/musicOff.png"
+            alt=""
+          />Musica</button
+        ><button type="button" class="chunk" data-audio="sfx">
+          <img class="on" src="/assets/kenney/ui/audioOn.png" alt="" /><img
+            class="off"
+            src="/assets/kenney/ui/audioOff.png"
+            alt=""
+          />Suoni
+        </button>
+      </div>
+      <div class="toggles" role="group" aria-label="Difficoltà">
+        <button type="button" class="chunk" data-diff="facile">Facile</button
+        ><button type="button" class="chunk" data-diff="normale">Normale</button
+        ><button type="button" class="chunk" data-diff="difficile">Difficile</button>
+      </div>
+      <p id="seedLine"></p>
+      <a href="https://github.com/CoachGodzup/herald-of-might-and-magic/blob/main/CREDITS.md">Crediti</a>
+    </nav>
+  </body>
+</html>

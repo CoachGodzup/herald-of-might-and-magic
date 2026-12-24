@@ -1,38 +1,27 @@
 # Herald of Might and Magic: avvio in locale, test e strumenti.
 # Uso: make <comando>   (make o make help elenca i comandi)
 
-PORT ?= 8000
-BASE := http://localhost:$(PORT)
-PIDFILE := /tmp/herald-http-$(PORT).pid
-
 .DEFAULT_GOAL := help
-.PHONY: help serve start stop editor campioni test balance clean
+.PHONY: help start build preview test balance clean
 
 help: ## Elenca i comandi disponibili
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z_-]+:.*## / {printf "  %-10s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-serve: ## Avvia il server locale in primo piano (PORT=8000)
-	@echo "Server su $(BASE) — Ctrl+C per fermarlo"
-	@python3 -m http.server $(PORT)
+node_modules: package-lock.json
+	npm ci
+	@touch node_modules
 
-start: ## Avvia il server in secondo piano e apre l'editor
-	@python3 -m http.server $(PORT) >/dev/null 2>&1 & echo $$! > $(PIDFILE)
-	@sleep 1
-	@open "$(BASE)/mock/creazione-scudo.html"
-	@echo "Server su $(BASE) (PID $$(cat $(PIDFILE))). Per fermarlo: make stop"
+start: node_modules ## Avvia il gioco in locale e lo apre nel browser
+	npm run dev -- --open
 
-stop: ## Ferma il server avviato con make start
-	@[ -f $(PIDFILE) ] && kill $$(cat $(PIDFILE)) 2>/dev/null; rm -f $(PIDFILE)
-	@echo "Server fermato"
+build: node_modules ## Controlla i tipi e costruisce il sito in dist/
+	npm run build
 
-editor: ## Apre l'editor dello scudo nel browser (serve avviato)
-	@open "$(BASE)/mock/creazione-scudo.html"
+preview: build ## Costruisce il sito e lo mostra com'è una volta pubblicato
+	npm run preview -- --open
 
-campioni: ## Apre la battaglia nel browser (serve avviato)
-	@open "$(BASE)/mock/campioni.html"
-
-test: ## Esegue tutti i test (Node 22+ e Chrome)
-	node --test --test-timeout=300000 tests/*.test.mjs
+test: node_modules ## Costruisce il sito ed esegue tutti i test (serve Chrome)
+	npm test
 
 balance: ## Simula il bilanciamento (es. make balance ARGS=200)
 	node tools/balance.mjs $(ARGS)

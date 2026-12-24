@@ -1,6 +1,6 @@
 # Herald of Might and Magic — Equilibrio
 
-Misure del 23 dicembre 2026. Le regole sono in [`DESIGN.md`](DESIGN.md) e in [`mock/campioni.js`](mock/campioni.js).
+Misure del 23 dicembre 2026. Le regole sono in [`DESIGN.md`](DESIGN.md) e in [`src/core/`](src/core).
 
 ## Metodo
 

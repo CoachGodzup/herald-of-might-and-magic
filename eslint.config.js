@@ -1,24 +1,21 @@
 import js from '@eslint/js';
-import html from 'eslint-plugin-html';
 import prettier from 'eslint-config-prettier';
 import globals from 'globals';
+import ts from 'typescript-eslint';
 
-export default [
-  { ignores: ['assets/**', 'node_modules/**'] },
+export default ts.config(
+  { ignores: ['assets/**', 'dist/**', 'node_modules/**'] },
   js.configs.recommended,
-  // Pagine e script del gioco: girano nel browser, senza moduli
   {
-    files: ['mock/**/*.{js,html}', 'campioni/**/*.html'],
-    plugins: { html },
-    languageOptions: {
-      sourceType: 'script',
-      globals: { ...globals.browser, Capo: 'readonly', Campioni: 'readonly', HeraldAudio: 'readonly', icona: 'readonly', ICONE: 'readonly' }
-    }
+    files: ['src/**/*.ts'],
+    extends: [ts.configs.recommendedTypeChecked],
+    languageOptions: { parserOptions: { projectService: true } }
   },
-  // Test e strumenti: girano in Node, ma passano funzioni da eseguire nella pagina
+  // Tests and tools run in Node, but pass functions that run in the page
   {
     files: ['tests/**/*.mjs', 'tools/**/*.mjs'],
-    languageOptions: { sourceType: 'module', globals: { ...globals.node, ...globals.browser, HeraldAudio: 'readonly' } }
+    languageOptions: { globals: { ...globals.node, ...globals.browser } }
   },
+  { files: ['*.config.{js,ts}'], extends: [ts.configs.recommended], languageOptions: { globals: globals.node } },
   prettier
-];
+);

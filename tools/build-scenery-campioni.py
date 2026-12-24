@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """Estrae dall'Hexagon Pack di Kenney (CC0) gli oggetti delle mappe: alberi, cactus, cristallo, chiesetta (tempio) e torre di guardia.
 
-Scrive un SVG per oggetto in assets/kenney/hexagon-pack/, i data URL in assets/kenney/scenery-campioni.json e li incorpora
-in mock/campioni.html (costante SCENERY_EXTRA). Stesso uso di tools/build-scenery.py:
+Scrive un SVG per oggetto in assets/kenney/hexagon-pack/ e i data URL
+in assets/kenney/scenery-campioni.json, letto da src/battle/scenery.ts. Stesso uso di tools/build-scenery.py:
     python3 tools/build-scenery-campioni.py cartella/Vector
 """
 import importlib.util
 import json
 import os
-import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -35,12 +34,7 @@ def main():
         scenery[name] = {'w': w, 'h': h, 'src': base.data_url(path, 'image/svg+xml')}
     text = json.dumps(scenery, separators=(',', ':'), sort_keys=True)
     open(os.path.join(base.KENNEY, 'scenery-campioni.json'), 'w', encoding='utf-8').write(text)
-    page_path = os.path.join(base.ROOT, 'mock', 'campioni.html')
-    page = open(page_path, encoding='utf-8').read()
-    page, n = re.subn(r'^  const SCENERY_EXTRA = .*$', lambda _: f'  const SCENERY_EXTRA = {text};', page, flags=re.M)
-    if n:
-        open(page_path, 'w', encoding='utf-8').write(page)
-    print(f'{len(scenery)} disegni, {len(text) // 1024} KB' + ('' if n else ' (SCENERY_EXTRA non trovata in campioni.html)'))
+    print(f'{len(scenery)} disegni, {len(text) // 1024} KB')
 
 
 if __name__ == '__main__':

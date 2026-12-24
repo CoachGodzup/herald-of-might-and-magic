@@ -11,7 +11,7 @@
 /* ---------- Finestre: assi di legno con angoli dorati, pergamena al centro ---------- */
 .cornice {
   border: 26px solid transparent;
-  border-image: url(../assets/kenney/ui/cornice.svg) 28 fill/26px;
+  border-image: url(../../assets/kenney/ui/cornice.svg) 28 fill/26px;
   background: none;
   border-radius: 0;
   box-shadow: none;
@@ -30,7 +30,7 @@
   flex: 1 1 20px;
   max-width: 84px;
   height: 20px;
-  background: url(../assets/kenney/ui/fregio.svg) right center/88px 20px no-repeat;
+  background: url(../../assets/kenney/ui/fregio.svg) right center/88px 20px no-repeat;
 }
 .titolo::after {
   transform: scaleX(-1);
@@ -50,7 +50,7 @@
   inset: 0;
   z-index: -1;
   border: 12px solid transparent;
-  border-image: url(../assets/kenney/ui/pergamena.svg) 12 fill;
+  border-image: url(../../assets/kenney/ui/pergamena.svg) 12 fill;
 }
 
 /* ---------- Pulsanti: un'asse di legno; dorata per la scelta principale ---------- */
@@ -74,7 +74,7 @@
   z-index: -1;
   border: solid transparent;
   border-width: 12px 12px 14px;
-  border-image: url(../assets/kenney/ui/legno.svg) 12 12 14 fill;
+  border-image: url(../../assets/kenney/ui/legno.svg) 12 12 14 fill;
   filter: drop-shadow(0 4px 4px rgba(15, 4, 20, 0.4));
 }
 .chunk:hover:not(:disabled)::before {
@@ -86,7 +86,7 @@
 }
 .chunk:active:not(:disabled)::before {
   bottom: -1px;
-  border-image-source: url(../assets/kenney/ui/legno-premuto.svg);
+  border-image-source: url(../../assets/kenney/ui/legno-premuto.svg);
 }
 .chunk.gold,
 .chunk[aria-pressed='true'] {
@@ -94,12 +94,12 @@
   text-shadow: 0 1px 0 rgba(255, 244, 205, 0.6);
 }
 .chunk.gold::before {
-  border-image-source: url(../assets/kenney/ui/oro.svg);
+  border-image-source: url(../../assets/kenney/ui/oro.svg);
 }
 .chunk.gold:active:not(:disabled)::before,
 .chunk[aria-pressed='true']::before {
   bottom: -1px;
-  border-image-source: url(../assets/kenney/ui/oro-premuto.svg);
+  border-image-source: url(../../assets/kenney/ui/oro-premuto.svg);
 }
 .chunk:disabled {
   cursor: default;
@@ -131,7 +131,7 @@
 }
 .toggles .chunk[aria-pressed='true']::before {
   bottom: -5px;
-  border-image-source: url(../assets/kenney/ui/legno.svg);
+  border-image-source: url(../../assets/kenney/ui/legno.svg);
 }
 .toggles .chunk[aria-pressed='false'] {
   color: var(--wood-muted);

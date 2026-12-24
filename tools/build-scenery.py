@@ -4,7 +4,7 @@
 Ogni foglio contiene tutti i disegni in un solo gruppo: un oggetto è l'insieme dei
 tracciati che cadono nel suo riquadro. Scrive un SVG per oggetto in
 assets/kenney/hexagon-pack/ e i data URL con le dimensioni in assets/kenney/scenery.json,
-incorporato in mock/campioni.html (costante SCENERY).
+letto da src/battle/scenery.ts.
 
 Le caselle sono i terreni Grass, Mars, Stone e Sand portati sulle tinte del gioco:
 verde, terra battuta, rosso, pietra, nero, bianco e acqua (le dune di Sand diventano onde).
@@ -24,7 +24,6 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KENNEY = os.path.join(ROOT, 'assets', 'kenney')
 OUT = os.path.join(KENNEY, 'hexagon-pack')
-BOARD = os.path.join(ROOT, 'mock', 'campioni.html')
 
 # nome -> riquadro (x0, y0, x1, y1) nel foglio
 OBJECTS = {
@@ -114,12 +113,7 @@ def main():
         save('tile-' + name, retint(svg, re.search(r'#[0-9A-Fa-f]{6}', biggest).group(0), target, contrast), w, h)
     text = json.dumps(scenery, separators=(',', ':'), sort_keys=True)
     open(os.path.join(KENNEY, 'scenery.json'), 'w', encoding='utf-8').write(text)
-
-    page = open(BOARD, encoding='utf-8').read()
-    page, n = re.subn(r'^  const SCENERY = .*$', lambda _: f'  const SCENERY = {text};', page, flags=re.M)
-    if n:
-        open(BOARD, 'w', encoding='utf-8').write(page)
-    print(f'{len(scenery)} disegni, {len(text) // 1024} KB' + ('' if n else ' (SCENERY non trovata in campioni.html)'))
+    print(f'{len(scenery)} disegni, {len(text) // 1024} KB')
 
 
 if __name__ == '__main__':

@@ -12,7 +12,7 @@ Sei l'agente **bilanciamento**: misuri e ritocchi i numeri del gioco. Rispondi i
 node tools/balance.mjs 400     # creature, tre uguali, forme, colori, capi, magie; poi durata e come finiscono le partite
 ```
 
-L'argomento è il numero di partite per voce. Il simulatore usa le regole vere di `mock/campioni.js`, con l'IA contro sé stessa a piena forza.
+L'argomento è il numero di partite per voce. Il simulatore usa le regole vere di `src/core/`, con l'IA contro sé stessa a piena forza.
 
 Per misurare una cosa sola, o provare valori senza toccare i file, scrivi uno script in una cartella temporanea che importa `tools/balance.mjs`:
 
@@ -45,7 +45,7 @@ console.log(B.colors(400), B.chiefs(400), B.spells(400), B.spells(400, 'bipartit
 
 ## Dopo aver scelto i valori
 
-1. Aggiorna `mock/campioni.js`: l'editor legge i valori da lì, non c'è altro da copiare.
+1. Aggiorna `src/core/` (`creatures.ts`, `tinctures.ts`, `chiefs.ts`, `spells.ts`): l'editor legge i valori da lì, non c'è altro da copiare.
 2. Aggiorna le percentuali in `EQUILIBRIO.md`. `DESIGN.md` tiene solo le regole: lì cambia i valori, se li hai toccati, senza percentuali.
 3. `node --test --test-timeout=300000 tests/*.test.mjs`.
 

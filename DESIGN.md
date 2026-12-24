@@ -1,6 +1,6 @@
 # Herald of Might and Magic — Design
 
-Bozza 0.6. Tattico a turni su esagoni: disegni uno scudo araldico e quello che disegni scende in campo. Si gioca aprendo due pagine nel browser, senza installare niente: [`mock/creazione-scudo.html`](mock/creazione-scudo.html) (editor) e [`mock/campioni.html`](mock/campioni.html) (battaglia). Le regole stanno in [`mock/campioni.js`](mock/campioni.js). La versione con le truppe numerate è nel tag git `plancia-classica`, quella della bozza 0.5 nel tag `pre-rebalancing`.
+Bozza 0.6. Tattico a turni su esagoni: disegni uno scudo araldico e quello che disegni scende in campo. Si gioca nel browser, in due pagine: [`index.html`](index.html) (editor) e [`battle.html`](battle.html) (battaglia). Le regole stanno in [`src/core/`](src/core). La versione con le truppe numerate è nel tag git `plancia-classica`, quella della bozza 0.5 nel tag `pre-rebalancing`.
 
 ## 1. Principio
 
@@ -144,7 +144,7 @@ Le percentuali di vittoria di creature, forme, colori, capi e magie, con il meto
 
 ## 6. Interfaccia
 
-- **Aspetto**: tutto è un oggetto sul tavolo. Finestre in cornice di legno con angoli dorati, pulsanti intagliati (dorato solo quello principale), schede di pergamena, sigillo di ceralacca per chiudere, icone piene da gioco da tavolo. Niente angoli tondi, ombre da sito o interruttori barrati. Lo stile sta nei fogli di `mock/`: `tokens.css` (colori), `base.css`, `components.css` (finestre e pulsanti), `battle.css` ed `editor.css`.
+- **Aspetto**: tutto è un oggetto sul tavolo. Finestre in cornice di legno con angoli dorati, pulsanti intagliati (dorato solo quello principale), schede di pergamena, sigillo di ceralacca per chiudere, icone piene da gioco da tavolo. Niente angoli tondi, ombre da sito o interruttori barrati. Lo stile sta nei fogli di `src/styles/`: `tokens.css` (colori), `base.css`, `components.css` (finestre e pulsanti), `battle.css` ed `editor.css`.
 - **Easter egg**: nel popup dell'editor, un clic sulla scheda del gigante già scelto alterna gigante e gigantessa. Vale per quel campo, resta nello scudo salvato e arriva in battaglia. Cambia solo il disegno.
 - **Editor**: uno scudo gigante da cliccare. Ogni campo apre un popup con figure divise per ruolo, scheda, colore, sfondo. Tutorial in 4 schede, riaperto dal pulsante *?*. **Gioca** apre la battaglia.
 - **Battaglia**: la plancia è la scena e riempie lo spazio. In alto round, salute delle due torri e chi deve ancora muovere; in basso le magie, il suggerimento, la scheda della pedina e *Fine mossa*. Prima di colpire si vedono danni, spinta e caduti previsti.
@@ -195,7 +195,7 @@ Gli asset del bestiario sono SVG in **stile Sodacan** da Wikimedia Commons, scel
 
 ### Pipeline degli asset
 
-- `tools/build-bestiary-tokens.py` ricolora gli SVG di `assets/sodacan/src/` (con `tools/sodacan.py`), li rasterizza e incorpora i token nell'editor.
+- `tools/build-bestiary-tokens.py` ricolora gli SVG di `assets/sodacan/src/` (con `tools/sodacan.py`), e li rasterizza.
 - `tools/build-scenery.py` e `tools/build-scenery-campioni.py` estraggono rocce, terreno e oggetti delle mappe dai pacchetti Kenney.
 - `tools/build-ui.py`, `tools/build-fx.py` e `tools/build-insegne.py` preparano cornici e icone, animazioni e suoni, insegne dei capi.
 

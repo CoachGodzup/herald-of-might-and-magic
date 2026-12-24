@@ -503,7 +503,7 @@ h3 {
   content: '';
   flex: 1;
   height: 20px;
-  background: url(../assets/kenney/ui/fregio.svg) left center/88px 20px no-repeat;
+  background: url(../../assets/kenney/ui/fregio.svg) left center/88px 20px no-repeat;
   transform: scaleX(-1);
 }
 .grid {

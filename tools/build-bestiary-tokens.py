@@ -4,19 +4,16 @@
 Legge assets/sodacan/manifest.json, ricolora ogni SVG sorgente con la palette
 Sodacan tramite tools/sodacan.py (3 sfumature Inside + Outline) e rasterizza
 con Inkscape un PNG trasparente 128×128 (o --size) in assets/tokens/.
-Scrive anche assets/tokens.json con i data URL base64 e aggiorna la copia nell'editor.
 
 Uso: python3 tools/build-bestiary-tokens.py [--size 96] [--only leone,serpente]
 
-Con --out i PNG vanno in un'altra cartella e tokens.json non viene toccato.
+Con --out i PNG vanno in un'altra cartella.
 I token grandi dell'editor dello stemma si generano con:
   python3 tools/build-bestiary-tokens.py --size 512 --out assets/tokens-hd
 """
 import argparse
-import base64
 import json
 import os
-import re
 import shutil
 import subprocess
 import sys
@@ -28,7 +25,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MANIFEST = os.path.join(ROOT, 'assets', 'sodacan', 'manifest.json')
 SRC_DIR = os.path.join(ROOT, 'assets', 'sodacan', 'src')
 OUT_DIR = os.path.join(ROOT, 'assets', 'tokens')
-TOKENS_JSON = os.path.join(ROOT, 'assets', 'tokens.json')
 SODACAN = os.path.join(ROOT, 'tools', 'sodacan.py')
 
 # tinte del gioco -> tinta della palette Sodacan
@@ -83,7 +79,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--size', type=int, default=96)
     ap.add_argument('--only', default='')
-    ap.add_argument('--out', default='', help='cartella alternativa per i PNG (non aggiorna tokens.json)')
+    ap.add_argument('--out', default='', help='cartella alternativa per i PNG')
     args = ap.parse_args()
     only = set(x.strip() for x in args.only.split(',') if x.strip())
     inkscape = find_inkscape()
@@ -117,30 +113,7 @@ def main():
             print(f"{key:<10} 7 token ({args.size}px), {sz/1024:.0f} KB")
     finally:
         shutil.rmtree(tmpdir, ignore_errors=True)
-    if args.out:
-        print(f"Token generati in {out_dir}: {total/1024:.0f} KB (tokens.json invariato).")
-        return
-    # aggiorna tokens.json (mantiene eventuali creature non rigenerate)
-    data = {}
-    if os.path.exists(TOKENS_JSON):
-        try:
-            data = json.load(open(TOKENS_JSON, encoding='utf-8'))
-        except Exception:
-            data = {}
-    for key, entry in tokens.items():
-        data[key] = {}
-        for tid, png in entry.items():
-            b64 = base64.b64encode(open(png, 'rb').read()).decode('ascii')
-            data[key][tid] = 'data:image/png;base64,' + b64
-    json.dump(data, open(TOKENS_JSON, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-    # copia incorporata nell'editor
-    text = open(TOKENS_JSON, encoding='utf-8').read()
-    path = os.path.join(ROOT, 'mock', 'creazione-scudo.html')
-    html, n = re.subn(r'^  const SODACAN_TOKENS = .*;$', lambda _: f'  const SODACAN_TOKENS = {text};', open(path, encoding='utf-8').read(), flags=re.M)
-    if n != 1:
-        raise SystemExit('creazione-scudo.html: costante SODACAN_TOKENS non trovata')
-    open(path, 'w', encoding='utf-8').write(html)
-    print(f"Token generati: {sum(len(v) for v in tokens.values())} PNG, {total/1024:.0f} KB; {TOKENS_JSON} aggiornato ({os.path.getsize(TOKENS_JSON)//1024} KB).")
+    print(f"Token generati in {out_dir}: {sum(len(v) for v in tokens.values())} PNG, {total/1024:.0f} KB.")
 
 
 if __name__ == '__main__':

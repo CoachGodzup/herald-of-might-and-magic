@@ -1,10 +1,10 @@
 # Crediti e licenze degli asset
 
-Questo file documenta **autori, fonti e licenze** delle immagini usate nei mock e nel progetto. Riguarda gli **asset grafici** (bestiario); per il codice e la documentazione vedi la nota in fondo.
+Questo file documenta **autori, fonti e licenze** delle immagini usate nel progetto. Riguarda gli **asset grafici** (bestiario); per il codice e la documentazione vedi la nota in fondo.
 
 ## Bestiario in stile Sodacan
 
-Le creature di `mock/creazione-scudo.html` e `mock/campioni.html` sono ricavate da SVG in **stile Sodacan** di Wikimedia Commons, ricolorati con le palette Sodacan e rasterizzati in token PNG 96×96 trasparenti (`assets/tokens/`). Riferimenti di stile e palette:
+Le creature di `index.html` (editor) e `battle.html` (battaglia) sono ricavate da SVG in **stile Sodacan** di Wikimedia Commons, ricolorati con le palette Sodacan e rasterizzati in token PNG 96×96 trasparenti (`assets/tokens/`). Riferimenti di stile e palette:
 
 - [User:Ashoppio/sodacan](https://commons.wikimedia.org/wiki/User:Ashoppio/sodacan)
 - [Gallery of Sodacan-style assets](https://commons.wikimedia.org/wiki/User:SaluteVII/Gallery_of_Sodacan-style_assets)
@@ -34,18 +34,18 @@ Le creature di `mock/creazione-scudo.html` e `mock/campioni.html` sono ricavate 
 
 **Versioni al naturale** (palette non comune): leone con i colori originali di Sodacan (corpo fulvo, criniera bruna); aquila Brunatre con becco e zampe Buff e lingua Gules; grifone con corpo Tenne e i colori dell'aquila americana (testa Argent, ali Brunatre, becco e zampe Or, artigli Sable, lingua Gules, occhi naturali); cinghiale con corpo Brunatre, setole e zoccoli Sable; lupo Brunatre (marrone); viverna Orange (creatura fantastica, scelta a contrasto) con corna e placche ventrali Buff, spine e artigli Sable, lingua Gules, denti Argent; serpente Celestial Azure; centauro con manto Brunatre, pelle Carnation, capelli Buff, arco Brunatre, punta di freccia Eisenfarbe e zoccoli Sable; cavallo con manto Brunatre, occhi Argent/Sable e zoccoli Sable. **Versioni colorate**: 6 tinte del gioco (oro/Or, argento/Argent, rosso/Gules, azzurro/Azure, nero/Sable, verde/Vert) con 3 sfumature Inside + Outline; becco e zampe dell'aquila (Buff), becco e zampe anteriori del grifone (Or), artigli (Sable), lingua (Gules), occhi del grifone (bianco Argent, iride Or, pupilla e contorno Sable), setole e zoccoli del cinghiale (Sable), occhi e zoccoli del cavallo (Argent/Sable), zoccoli del centauro (Sable), corna e placche della viverna (Buff), spine e artigli della viverna (Sable), denti della viverna (Argent) restano fissi in tutte le tinte.
 
-**Origine e modifiche**: i file sorgente sono in `assets/sodacan/src/`; i metadati completi in `assets/sodacan/manifest.json`. La pipeline (`tools/build-bestiary-tokens.py` + `tools/sodacan.py`) ricolora gli SVG sostituendo i gruppi di colore con le tinte della palette e rasterizza con Inkscape PNG 96×96 trasparenti, incorporati in base64 nell'editor (che resta utilizzabile offline). I token derivati da opere CC BY-SA restano **CC BY-SA 3.0 / 4.0** (opere derivate, con attribuzione e condivisione allo stesso modo); il wolf è CC0; il biscione derivato da CC BY 4.0 resta CC BY 4.0 con attribuzione a CoachGodzup. Il file `Lion passant Azure.svg` (CC BY-SA 4.0) è stato consultato solo come esempio di mappatura dei colori, non è incluso nel repository.
+**Origine e modifiche**: i file sorgente sono in `assets/sodacan/src/`; i metadati completi in `assets/sodacan/manifest.json`. La pipeline (`tools/build-bestiary-tokens.py` + `tools/sodacan.py`) ricolora gli SVG sostituendo i gruppi di colore con le tinte della palette e rasterizza con Inkscape PNG 96×96 trasparenti. I token derivati da opere CC BY-SA restano **CC BY-SA 3.0 / 4.0** (opere derivate, con attribuzione e condivisione allo stesso modo); il wolf è CC0; il biscione derivato da CC BY 4.0 resta CC BY 4.0 con attribuzione a CoachGodzup. Il file `Lion passant Azure.svg` (CC BY-SA 4.0) è stato consultato solo come esempio di mappatura dei colori, non è incluso nel repository.
 
 ## Agente e tool di ricoloro
 
 - `tools/sodacan.py`: comandi `palette`, `list`, `recolor` (`--tincture`, `--source`, `--outline`, `--uncommon`, `--flatten`), `creature` (ruoli espliciti del manifest, con tinte fisse per parte), `render`.
-- `tools/build-bestiary-tokens.py`: genera i 126 token (17 creature + gigantessa × 7 varianti) e `assets/tokens.json`.
+- `tools/build-bestiary-tokens.py`: genera i 126 token (17 creature + gigantessa × 7 varianti).
 - `assets/kenney/`: sprite degli effetti magie (Kenney Particle Pack, CC0), dati in `assets/kenney/sprites.json`.
 - `.opencode/agents/sodacan.md`: agente di ricoloro (palette principale e non comune per dettagli/al naturale, regole di attribuzione).
 
 ## Effetti delle magie — Kenney Particle Pack
 
-Le animazioni e le icone delle magie in `mock/campioni.html` usano sprite del **Particle Pack** di **Kenney** (Kenney Vleugels, [kenney.nl/assets/particle-pack](https://kenney.nl/assets/particle-pack)), rilasciato con licenza **CC0 1.0** ([license](https://creativecommons.org/publicdomain/zero/1.0/)). Credito gradito ma non obbligatorio: *Kenney (www.kenney.nl)*.
+Le animazioni e le icone delle magie in `battle.html` usano sprite del **Particle Pack** di **Kenney** (Kenney Vleugels, [kenney.nl/assets/particle-pack](https://kenney.nl/assets/particle-pack)), rilasciato con licenza **CC0 1.0** ([license](https://creativecommons.org/publicdomain/zero/1.0/)). Credito gradito ma non obbligatorio: *Kenney (www.kenney.nl)*.
 
 Animazioni (`assets/kenney/vfx/`, 192×192 px, tinte con `tools/build-fx.py`; pacchetto scaricato da [OpenGameArt](https://opengameart.org/content/particle-pack-80-sprites)): `fuoco-alone.png` da `light_01.png`, `fuoco-scoppio.png` da `scorch_03.png`, `fuoco-colonna.png` da `muzzle_04.png`, `fuoco-fiamma.png` da `flame_05.png`, `onda-anello.png` da `circle_03.png`, `onda-cresta.png` da `slash_04.png`, `onda-gocce.png` da `dirt_02.png`, `onda-vortice.png` da `twirl_01.png`, `ombra-fumo.png` da `smoke_07.png`, `ombra-vortice.png` da `twirl_03.png`, `ombra-spirale.png` da `twirl_02.png`, `ombra-lampo.png` da `star_08.png`, `radice-viticcio.png` da `trace_04.png`, `radice-terra.png` da `dirt_01.png`, `radice-cerchio.png` da `magic_01.png`, `cura-alone.png` da `light_03.png`, `cura-raggio.png` da `trace_06.png`, `cura-cuore.png` da `symbol_01.png`, `scudo-cupola.png` da `circle_01.png`, `scudo-rune.png` da `magic_02.png`, `scudo-stella.png` da `star_09.png`, `ko-fumo.png` da `smoke_09.png`, `colpo-lampo.png` da `scorch_01.png`, `colpo-fendente.png` da `slash_03.png`.
 
@@ -53,7 +53,7 @@ Animazioni (`assets/kenney/vfx/`, 192×192 px, tinte con `tools/build-fx.py`; pa
 
 [Molony Achievement.png](https://commons.wikimedia.org/wiki/File:Molony_Achievement.png) di **Robin S. Taylor**, con elementi del cimiero di **Sodacan**, licenza [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). File `assets/victory/molony-achievement.png`, non modificato. Opera derivata, sotto la stessa licenza: nella plancia il cimiero (braccio armato, giglio e cercine) e il cartiglio del motto sono ritagliati via, al loro posto ci sono la corona `corona.png` e il nome della casata su un nastro Kenney (`assets/kenney/ui/nastro.svg`), e lo scudo è coperto dallo stemma vincitore. I lambrecchini rossi vengono ritinti con la maschera `assets/victory/molony-mantling.png`, ricavata dal PNG (luminanza e alpha dei soli pixel rossi) e applicata in SVG con il colore del primo campo dello stemma.
 
-Icone ridisegnate per la schermata di vittoria (`assets/victory/`, incorporate in `mock/icone.js` da `tools/build-ui.py`):
+Icone ridisegnate per la schermata di vittoria (`assets/victory/`, incorporate in `src/shared/icons.json` da `tools/build-ui.py`):
 
 | Icona | Opera | Autore | Licenza | Modifiche |
 |---|---|---|---|---|
@@ -109,7 +109,7 @@ Da cinque pacchetti di **Kenney** ([kenney.nl](https://kenney.nl)), tutti **CC0 
 |---|---|---|
 | `legno*.svg`, `oro*.svg`, `pergamena.svg` | [UI Pack: RPG Extension](https://opengameart.org/content/ui-pack-rpg-extension) | Estratti dal foglio vettoriale; quelli dorati ricolorati |
 | `cornice.svg`, `fregio.svg` | [Fantasy UI Borders](https://opengameart.org/content/fantasy-ui-borders) | Angoli e fregio convertiti in SVG e dorati; assi di legno disegnate attorno |
-| `mock/icone.js` | [Board Game Icons](https://opengameart.org/content/board-game-icons) | 13 icone, colorate dalla pagina; croce di Malta, alloro e teschio sono disegnati per il gioco (alloro e teschio: vedi *Schermata della vittoria*) |
+| `src/shared/icons.json` | [Board Game Icons](https://opengameart.org/content/board-game-icons) | 13 icone, colorate dalla pagina; croce di Malta, alloro e teschio sono disegnati per il gioco (alloro e teschio: vedi *Schermata della vittoria*) |
 | `nastro.svg` | [UI Pack: Adventure](https://opengameart.org/content/ui-pack-adventure) | Nessuna (`banner_classic_curtain.svg`) |
 | `music*.png`, `audio*.png` | [Game Icons](https://opengameart.org/content/game-icons) | Nessuna |
 
@@ -128,10 +128,10 @@ Rocce, sassi e le trame del terreno vengono dall'**Hexagon Pack** di **Kenney** 
 | `pino.svg`, `cipresso.svg`, `cactus.svg`, `cristallo.svg` | oggetti | Alberi, cactus e cristallo: ostacoli in battaglia, estratti dal foglio vettoriale |
 | `tempio.svg`, `vedetta.svg` | oggetti | La chiesetta e la torre di guardia: caselle con bonus |
 
-La `License.txt` originale è nella cartella. `tools/build-scenery.py` rifà gli SVG, scrive `assets/kenney/scenery.json` e aggiorna la copia incorporata in `mock/campioni.html`. Gli oggetti sulle mappe li estrae `tools/build-scenery-campioni.py`, che scrive `assets/kenney/scenery-campioni.json` e aggiorna `mock/campioni.html`.
+La `License.txt` originale è nella cartella. `tools/build-scenery.py` rifà gli SVG, scrive `assets/kenney/scenery.json`. Gli oggetti sulle mappe li estrae `tools/build-scenery-campioni.py`, che scrive `assets/kenney/scenery-campioni.json`.
 
 ## Note
 
 - La scheda completa degli asset è nel §4.4 di [`DESIGN.md`](DESIGN.md).
-- **Codice e documentazione** (`DESIGN.md`, `README.md`, `mock/*.html` come codice): al momento **nessuna licenza è stata scelta**; tutti i diritti sono riservati all'autore del repository finché non viene aggiunto un file `LICENSE`. Le licenze degli asset qui sopra restano valide a prescindere dalla licenza del codice.
+- **Codice e documentazione** (`DESIGN.md`, `README.md`, `*.html`, `src/`): al momento **nessuna licenza è stata scelta**; tutti i diritti sono riservati all'autore del repository finché non viene aggiunto un file `LICENSE`. Le licenze degli asset qui sopra restano valide a prescindere dalla licenza del codice.
 - Se in futuro si aggiungeranno immagini con licenze diverse, andranno annotate in questo file con autore, licenza e link alla fonte.

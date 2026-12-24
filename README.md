@@ -1,25 +1,36 @@
 # Herald of Might and Magic
 
-> Titolo di lavoro — tattico a turni su griglia esagonale isometrica, schermaglia 1v1 nel browser (desktop), senza installazione.
+> Titolo di lavoro — tattico a turni su griglia esagonale isometrica, schermaglia 1v1 nel browser, su computer e telefono.
 
 Disegni uno **scudo araldico** e quello che disegni scende in campo: ogni **figura** schiera due pedine, il suo **colore** dà un piccolo vantaggio e un piccolo svantaggio, lo **sfondo** è la magia, e il **capo** (la fascia in cima, facoltativa) aiuta tutto l'esercito in cambio di 1 di salute a pedina. Vince chi **abbatte la torre** dell'altra casata o ne elimina le pedine.
 
-**Stato attuale: bozza 0.6**, due pagine giocabili senza dipendenze, collegate tra loro.
+**Stato attuale: bozza 0.6**. TypeScript e Vite, nessuna libreria nel gioco.
 
-## Mock interattivi
+## Si gioca qui
 
-Si aprono direttamente nel browser (doppio clic sul file):
+**<https://coachgodzup.github.io/herald-of-might-and-magic/>**
 
-| File | Cosa fa |
+| Pagina | Cosa fa |
 |---|---|
-| [`mock/creazione-scudo.html`](mock/creazione-scudo.html) | **Editor dello scudo**: si clicca un campo e si scelgono figura, colore e sfondo. Tre forme: 3 figure uguali, 2 + 2, oppure 4 diverse. Ogni scudo a caso ha un **seme**: riscriverlo lo rigenera uguale. |
-| [`mock/campioni.html`](mock/campioni.html) | **Battaglia** contro il computer o in due sullo stesso schermo: pedine con poca salute, spinte e urti, magie con una riserva di mana, una torre per squadra. Avversario e mappa generati da un seed riutilizzabile (`#seed=...`). Regole in `mock/campioni.js`. |
+| [`index.html`](index.html) | **Editor dello scudo**: si clicca un campo e si scelgono figura, colore e sfondo. Tre forme: 3 figure uguali, 2 + 2, oppure 4 diverse. Ogni scudo a caso ha un **seme**: riscriverlo lo rigenera uguale. |
+| [`battle.html`](battle.html) | **Battaglia** contro il computer o in due sullo stesso schermo: pedine con poca salute, spinte e urti, magie con una riserva di mana, una torre per squadra. Avversario e mappa generati da un seed riutilizzabile (`#seed=...`). |
 
-**Sono collegati**: nell'editor il pulsante **Gioca** salva lo stemma e apre la battaglia con la compagnia appena creata; dalla battaglia **Modifica scudo** (nel menu e a fine partita) riporta all'editor con lo stemma corrente. Lo stesso collegamento funziona anche via `localStorage` (ultimo stemma salvato).
-
-Per avviarli in locale c'è un `Makefile`: `make start` apre il server su `http://localhost:8000` e l'editor nel browser (`make stop` lo ferma); `make serve` lo avvia in primo piano. `make help` elenca anche test e bilanciamento.
+**Gioca** salva lo stemma e apre la battaglia; **Modifica scudo** (nel menu e a fine partita) riporta all'editor. Lo scudo viaggia nell'indirizzo, quindi un link basta a condividerlo.
 
 La prima versione della battaglia, con le truppe numerate, è nel tag git `plancia-classica`.
+
+## In locale
+
+Servono **Node 22.18+** e, per i test, **Chrome**.
+
+```
+npm install
+npm run dev        # gioco in locale, si aggiorna a ogni modifica
+npm run build      # controllo dei tipi e sito in dist/
+npm test           # costruisce il sito ed esegue tutti i test
+npm run lint
+npm run balance    # simulatore del bilanciamento
+```
 
 ## Documentazione
 
@@ -33,14 +44,13 @@ La prima versione della battaglia, con le truppe numerate, è nel tag git `planc
 DESIGN.md                        # documento di design (bozza 0.6)
 EQUILIBRIO.md                    # misure del bilanciamento
 CREDITS.md                       # crediti e licenze degli asset
-mock/creazione-scudo.html        # mock standalone dell'editor dello stemma
-mock/campioni.html               # mock standalone della battaglia
-mock/campioni.js                 # le regole, senza grafica
-mock/capo.js                     # la fascia in cima allo scudo, disegnata per entrambe le pagine
+index.html, battle.html          # le due pagine: editor e battaglia
+src/core/                        # le regole, senza grafica: creature, magie, mappe, partita, computer
+src/battle/, src/editor/         # il codice di ciascuna pagina
+src/shared/                      # stemmi, icone, suoni e salvataggi usati da entrambe
+src/styles/                      # colori, componenti e stile delle pagine
+public/                          # reindirizzamenti dai vecchi indirizzi
 assets/insegne/                  # insegne dei capi, da stemmi di Wikimedia Commons (tools/build-insegne.py)
-mock/tokens.css, mock/base.css   # colori e fondamenta comuni
-mock/components.css, mock/icone.js  # finestre, pulsanti e icone condivisi
-mock/battle.css, mock/editor.css # lo stile proprio di ciascuna pagina
 assets/sodacan/                  # SVG sorgente Sodacan + manifest (autori, licenze)
 assets/tokens/                   # 126 token PNG (17 creature + gigantessa × 6 tinte + al naturale)
 assets/tokens-hd/                # gli stessi token a 512px, per lo scudo gigante dell'editor
@@ -52,30 +62,27 @@ tools/build-ui.py                # prepara cornici, pulsanti e icone dai pacchet
 tools/build-fx.py                # prepara animazioni delle magie e suoni dai pacchetti originali
 tools/balance.mjs                # misura l'equilibrio di creature, forme, colori, capi e magie simulando partite
 assets/audio/                    # musica (Frank Schröter, CC BY 4.0) e suoni (CC0)
-tests/                           # test automatici dei mock (Node + Chrome)
+tests/                           # test automatici (Node + Chrome)
 .opencode/agents/sodacan.md      # agente di ricoloro
 .claude/agents/bilanciamento.md  # agente di bilanciamento (creature e magie, con tools/balance.mjs)
 ```
 
 ## Test
 
-```
-node --test --test-timeout=300000 tests/*.test.mjs
-```
-
-Servono **Node 22+** e **Chrome** (altro percorso: `CHROME_PATH=...`), nessuna dipendenza da installare. I test aprono i mock in un Chrome invisibile e usano clic e tasti veri.
+`npm test` costruisce il sito e lo prova in un Chrome invisibile, con clic, tocchi e tasti veri (altro percorso di Chrome: `CHROME_PATH=...`). Le regole si provano anche da sole, senza browser.
 
 | File | Cosa controlla |
 |---|---|
 | `tests/editor.test.mjs` | scelte nel popup, vantaggi dei colori, tutorial, regole dello scudo, scudi salvati in passato, tastiera, passaggio alla battaglia e ritorno |
-| `tests/campioni.test.mjs` | le regole sul motore: spinte, acqua, magie, capi, torri, mappe, vittoria; partite intere nella pagina |
+| `tests/golden.test.mjs` | 200 partite campione: ogni mossa, danno e riga del registro come prima |
+| `tests/rules.test.mjs` | le regole sul motore: spinte, acqua, magie, capi, torri, mappe, vittoria; partite intere nella pagina |
 | `tests/battle.test.mjs` | la pagina della battaglia: movimento, scheda, due giocatori, magie, menu, impaginazione a 4 dimensioni, zoom, suoni, fine partita |
 | `tests/duo.test.mjs` | partite in due da capo a fondo, col mouse e col tocco: dall'editor allo scudo della squadra 2, alla vittoria, rivincita e ritorno |
 | `tests/mobile.test.mjs` | telefoni col tocco: bottoni e magie tutti raggiungibili, niente sopra la plancia, nessun popup di testo |
 | `tests/random.test.mjs` | centinaia di clic a caso su plancia, fuori, bottoni e tasti: nessun errore e partita sempre in uno stato possibile |
-| `tests/assets.test.mjs` | token, ricoloro, terreno incorporato, effetti, suoni, licenze e crediti |
+| `tests/assets.test.mjs` | token, ricoloro, terreno, effetti, suoni, licenze e crediti |
 
-Il controllo statico è `npm run lint` (ESLint; prima serve `npm install`).
+Il controllo statico è `npm run lint` (ESLint).
 
 Per i valori: `node tools/balance.mjs 400` fa giocare l'IA contro sé stessa e stampa le percentuali di vittoria di creature, forme, colori, capi e magie, più durata e modo in cui finiscono le partite. È lento: con 400 partite per voce ci vogliono diversi minuti.
 

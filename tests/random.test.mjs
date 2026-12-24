@@ -2,7 +2,7 @@
    la pagina non deve dare errori e la partita deve restare in uno stato possibile. */
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch, mockUrl } from './browser.mjs';
+import { launch, pageUrl } from './browser.mjs';
 
 let browser;
 before(async () => {
@@ -31,7 +31,7 @@ function random(seed) {
 /* Che cosa c'è di sbagliato nella partita in corso (niente, se va tutto bene) */
 const broken = page =>
   page.eval(() => {
-    const G = window.Campioni;
+    const G = window.herald.rules;
     const units = ['A', 'B'].flatMap(s => [...G.alive(s), G.towerOf(s)]).filter(u => u.hp > 0);
     const out = [],
       taken = new Set();
@@ -52,7 +52,7 @@ const broken = page =>
 const target = (page, kind, pick) =>
   page.eval(
     (kind, pick) => {
-      const G = window.Campioni;
+      const G = window.herald.rules;
       const center = el => {
         const b = el.getBoundingClientRect();
         return [b.x + b.width / 2, b.y + b.height / 2];
@@ -100,7 +100,7 @@ const target = (page, kind, pick) =>
 
 async function monkey({ seed, hash, size, steps, speed }) {
   const page = await browser.newPage({ ...size, speed });
-  await page.goto(mockUrl('campioni.html', hash));
+  await page.goto(pageUrl('battle.html', hash));
   // anche il caso della pagina (nuovo seme, mosse del computer) parte da un seme: un errore si può rifare
   await page.eval(seed => {
     Math.random = () => {
@@ -178,7 +178,7 @@ test("clic a caso nell'editor: nessun errore", async () => {
     [5, SIZES.telefono]
   ]) {
     const page = await browser.newPage(size);
-    await page.goto(mockUrl('creazione-scudo.html'));
+    await page.goto(pageUrl('index.html'));
     const rnd = random(seed);
     for (let i = 0; i < 500; i++) {
       const bottom = rnd.n(4) === 0,
@@ -206,7 +206,7 @@ test("clic a caso nell'editor: nessun errore", async () => {
 
 test('ogni bottone della battaglia si clicca e fa la sua parte', async () => {
   const page = await browser.newPage();
-  await page.goto(mockUrl('campioni.html', `#stemma=${pack(UNO)}&seed=classico`));
+  await page.goto(pageUrl('battle.html', `#stemma=${pack(UNO)}&seed=classico`));
   const menu = () => page.eval(() => document.getElementById('menu').matches(':popover-open'));
   const open = () => page.click('[popovertarget="menu"]');
   const pressed = sel => page.eval(s => document.querySelector(s).getAttribute('aria-pressed'), sel);
@@ -241,7 +241,7 @@ test('ogni bottone della battaglia si clicca e fa la sua parte', async () => {
   const load = page.nextLoad();
   await page.click('#btnEdit');
   await load;
-  assert.match(await page.eval(() => location.pathname), /creazione-scudo\.html$/);
+  assert.match(await page.eval(() => location.pathname), /index\.html$/);
   assert.deepEqual(page.errors, []);
   await page.close();
 });

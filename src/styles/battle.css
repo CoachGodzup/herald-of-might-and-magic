@@ -758,7 +758,7 @@ svg.can-move .hex:hover .lit {
   filter: drop-shadow(0 0 0 #fff) drop-shadow(0 0 9px #ffdf7a);
 }
 .spell.armed::before {
-  border-image-source: url(../assets/kenney/ui/oro-premuto.svg);
+  border-image-source: url(../../assets/kenney/ui/oro-premuto.svg);
 }
 .crest {
   flex: none;
@@ -917,7 +917,7 @@ svg.can-move .hex:hover .lit {
   overflow: visible;
   border: 0;
   padding: calc(var(--w) * 0.42) calc(var(--w) * 0.235) 0;
-  background: url(../assets/menu/manto.png) center/100% 100% no-repeat;
+  background: url(../../assets/menu/manto.png) center/100% 100% no-repeat;
   filter: drop-shadow(0 16px 16px rgba(15, 4, 20, 0.55));
   text-align: center;
   pointer-events: none;

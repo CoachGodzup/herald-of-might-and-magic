@@ -2,7 +2,7 @@
    e sulla battaglia non compaiono popup di testo. */
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch, mockUrl } from './browser.mjs';
+import { launch, pageUrl } from './browser.mjs';
 
 let browser;
 before(async () => {
@@ -68,13 +68,13 @@ const hidden = (page, selector) =>
 async function battle(width, height) {
   const page = await browser.newPage({ width, height, touch: true });
   page.size = [width, height];
-  await page.goto(mockUrl('campioni.html', `#stemma=${pack(QUARTERED)}&seed=classico`));
+  await page.goto(pageUrl('battle.html', `#stemma=${pack(QUARTERED)}&seed=classico`));
   await page.settle();
   return page;
 }
 const select = page =>
   page.eval(() => {
-    const u = window.Campioni.ready('A')[0] || window.Campioni.ready('B')[0];
+    const u = window.herald.rules.ready('A')[0] || window.herald.rules.ready('B')[0];
     document
       .querySelector(`.hex[data-q="${u.q}"][data-r="${u.r}"]`)
       .dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -84,7 +84,7 @@ for (const [w, h] of PHONES) {
   test(`battaglia a ${w}×${h}: bottoni e magie tutti visibili, anche con una pedina scelta`, async () => {
     const page = await battle(w, h);
     // il computer può avere la prima mossa: si aspetta il proprio turno
-    await page.waitFor(() => window.Campioni.ready('A').length && !document.querySelector('.hint.ai'));
+    await page.waitFor(() => window.herald.rules.ready('A').length && !document.querySelector('.hint.ai'));
     assert.equal(await page.eval(() => document.querySelectorAll('.spell').length), 4);
     assert.deepEqual(await hidden(page, 'button'), []);
     const tops = await page.eval(() =>
@@ -99,7 +99,7 @@ for (const [w, h] of PHONES) {
 
   test(`battaglia a ${w}×${h}: nessun bottone sopra la plancia e schede che non si accavallano`, async () => {
     const page = await battle(w, h);
-    await page.waitFor(() => window.Campioni.ready('A').length && !document.querySelector('.hint.ai'));
+    await page.waitFor(() => window.herald.rules.ready('A').length && !document.querySelector('.hint.ai'));
     await select(page);
     await page.settle();
     const bad = await page.eval(width => {
@@ -130,7 +130,7 @@ for (const [w, h] of PHONES) {
 
 test('toccando una magia non si apre nessun popup: il testo va nel suggerimento', async () => {
   const page = await battle(390, 844);
-  await page.waitFor(() => window.Campioni.ready('A').length && !document.querySelector('.hint.ai'));
+  await page.waitFor(() => window.herald.rules.ready('A').length && !document.querySelector('.hint.ai'));
   const hint = () => page.eval(() => document.getElementById('hintbar').textContent);
   const popup = () =>
     page.eval(() => [...document.querySelectorAll('.tip')].some(t => t.checkVisibility({ visibilityProperty: true })));
@@ -148,7 +148,7 @@ test('toccando una magia non si apre nessun popup: il testo va nel suggerimento'
 
 test('scorrendo le magie si arriva all’ultima, e ridisegnando la fila non torna indietro', async () => {
   const page = await battle(360, 640);
-  await page.waitFor(() => window.Campioni.ready('A').length && !document.querySelector('.hint.ai'));
+  await page.waitFor(() => window.herald.rules.ready('A').length && !document.querySelector('.hint.ai'));
   const left = () => page.eval(() => document.querySelector('.spell-row').scrollLeft);
   await page.eval(() => void (document.querySelector('.spell-row').scrollLeft = 999));
   const end = await left();
@@ -162,7 +162,7 @@ test('scorrendo le magie si arriva all’ultima, e ridisegnando la fila non torn
 
 test('col tocco vero si sceglie la pedina, si arma una magia e la si lancia', async () => {
   const page = await battle(390, 844);
-  await page.waitFor(() => window.Campioni.ready('A').length && !document.querySelector('.hint.ai'));
+  await page.waitFor(() => window.herald.rules.ready('A').length && !document.querySelector('.hint.ai'));
   const tap = async selector => {
     await page.settle();
     const [x, y] = await page.eval(sel => {
@@ -172,11 +172,11 @@ test('col tocco vero si sceglie la pedina, si arma una magia e la si lancia', as
     await page.tapAt(x, y);
   };
   const u = await page.eval(() => {
-    const { q, r } = window.Campioni.ready('A')[0];
+    const { q, r } = window.herald.rules.ready('A')[0];
     return { q, r };
   });
   await tap(`.hex[data-q="${u.q}"][data-r="${u.r}"]`);
-  await page.waitFor(() => window.Campioni.activeUnit());
+  await page.waitFor(() => window.herald.rules.activeUnit());
   await tap('[data-spell="rosso"]');
   await page.waitFor(() => document.querySelector('.spell.armed'));
   await tap('.hex[data-q="4"][data-r="4"]');
@@ -189,7 +189,7 @@ test('la plancia sta ferma mentre si tocca: se si spostasse, il clic finirebbe s
   // anche tablet e scrivania: lì la plancia si stringe o si allarga se le schede sotto cambiano altezza
   for (const [w, h] of [...PHONES, [768, 1024], [820, 1180], [1000, 700], [1100, 800], [1280, 680], [1440, 900]]) {
     const page = await battle(w, h);
-    await page.waitFor(() => window.Campioni.ready('A').length && !document.querySelector('.hint.ai'));
+    await page.waitFor(() => window.herald.rules.ready('A').length && !document.querySelector('.hint.ai'));
     const sweep = () =>
       page.eval(() => {
         const board = document.getElementById('board'),
@@ -217,7 +217,7 @@ test('editor sui telefoni: bottoni visibili, e le scelte dei popup si raggiungon
   for (const [w, h] of PHONES) {
     const page = await browser.newPage({ width: w, height: h, touch: true });
     page.size = [w, h];
-    await page.goto(mockUrl('creazione-scudo.html'));
+    await page.goto(pageUrl('index.html'));
     const size = `${w}×${h}`;
     await page.settle();
     assert.deepEqual(await hidden(page, '#tut button'), [], size + ': tutorial');

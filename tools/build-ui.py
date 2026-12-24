@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Prepara cornici, pulsanti e icone dell'interfaccia da cinque pacchetti di Kenney (CC0).
 
-Scrive gli SVG in assets/kenney/ui/ (con le licenze) e le icone in mock/icone.js; li usa mock/components.css.
+Scrive gli SVG in assets/kenney/ui/ (con le licenze) e le icone in src/shared/icons.json; li usa src/styles/components.css.
 L'alloro e il teschio ridisegnati stanno in assets/victory/; la croce è in DRAWN.
 
 Uso: python3 tools/build-ui.py UI-pack-RPG Fantasy-UI-Borders Board-Game-Icons Game-icons UI-pack-adventure
@@ -138,12 +138,8 @@ def main():
     for name, fname in DRAWN_FILES.items():
         art = open(os.path.join(ROOT, 'assets', 'victory', fname), encoding='utf-8').read().strip()
         icons[name] = re.sub(r'^<svg[^>]*>|</svg>$', '', art)
-    open(os.path.join(ROOT, 'mock', 'icone.js'), 'w', encoding='utf-8').write(
-        '/* Icone di Kenney, Board Game Icons (CC0); croce, alloro e teschio ridisegnati per il gioco. File scritto da tools/build-ui.py: non modificarlo a mano. */\n'
-        f'window.ICONE = {json.dumps(icons, separators=(",", ":"), ensure_ascii=False)};\n'
-        '/* icona("scudo") è decorativa; icona("scudo", "Scudo") ha un nome per i lettori di schermo */\n'
-        'window.icona = (nome, label) => `<svg class="ico" viewBox="-32 -32 64 64" ${label ? `role="img" aria-label="${label}"` : \'aria-hidden="true"\'}>${window.ICONE[nome]}</svg>`;\n'
-        'document.querySelectorAll("[data-ico]").forEach(el => el.insertAdjacentHTML("afterbegin", window.icona(el.dataset.ico)));\n')
+    with open(os.path.join(ROOT, 'src', 'shared', 'icons.json'), 'w', encoding='utf-8') as out:
+        out.write(json.dumps(icons, indent=2, ensure_ascii=False) + '\n')
     print(f'{len(os.listdir(OUT))} file in assets/kenney/ui, {len(icons)} icone')
 
 
